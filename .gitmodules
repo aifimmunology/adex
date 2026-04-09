@@ -1,3 +1,0 @@
-[submodule "pkgs/allen_dash_modules"]
-	path = pkgs/allen_dash_modules
-	url = git@github.com:aifimmunology/allen-dash-modules.git
