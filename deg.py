@@ -7,7 +7,7 @@ import argparse
 
 from dash import Dash
 
-import pkgs.src.allen_dash_modules as adm
+import allen_dash_modules as adm
 
 from components.create_deg_components import create_deg_components
 from ui.create_deg_layout import create_deg_layout

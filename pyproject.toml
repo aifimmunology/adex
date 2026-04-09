@@ -13,5 +13,14 @@ dependencies = [
   "mygene",
   "numpy",
   "polars==1.37.1",
-  "plotly==6.5.2"
+  "plotly==6.5.2",
+  "allen-dash-modules",
 ]
+
+[tool.uv.workspace]
+members = [
+    "libs/allen_dash_modules",
+]
+
+[tool.uv.sources]
+allen-dash-modules = { workspace = true }

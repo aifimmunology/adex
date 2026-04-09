@@ -1,6 +1,4 @@
-import os
-
-from dash import Dash, dcc, html
+from dash import dcc, html
 
 import dash_ag_grid as dag
 
@@ -10,7 +8,7 @@ import dash_bootstrap_components as dbc
 
 from dash_iconify import DashIconify
 
-import pkgs.src.allen_dash_modules as adm
+import allen_dash_modules as adm
 
 def create_deg_components(config: adm.ConfigSingleton) -> dict:
 

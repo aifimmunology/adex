@@ -8,7 +8,7 @@ from dash_iconify import DashIconify
 
 import polars as pl
 
-import pkgs.src.allen_dash_modules as adm
+import allen_dash_modules as adm
 
 def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
 

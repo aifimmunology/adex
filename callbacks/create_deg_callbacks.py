@@ -12,16 +12,16 @@ from dash_iconify import DashIconify
 
 import polars as pl
 
-import pkgs.src.allen_dash_modules as adm
+import allen_dash_modules as adm
 
-from pkgs.src.allen_dash_modules.utils import highlight_gene_members
-from pkgs.src.allen_dash_modules.utils import highlight_point_with_label
-from pkgs.src.allen_dash_modules.utils import highlight_selected_gene
-from pkgs.src.allen_dash_modules.utils import make_ag_grid_column_filters
-from pkgs.src.allen_dash_modules.utils import hex_to_rgba
-from pkgs.src.allen_dash_modules.utils import serialize_lazyframe
-from pkgs.src.allen_dash_modules.utils import deserialize_lazyframe
-from pkgs.src.allen_dash_modules.utils import patch_figure_theme
+from allen_dash_modules.utils import highlight_gene_members
+from allen_dash_modules.utils import highlight_point_with_label
+from allen_dash_modules.utils import highlight_selected_gene
+from allen_dash_modules.utils import make_ag_grid_column_filters
+from allen_dash_modules.utils import hex_to_rgba
+from allen_dash_modules.utils import serialize_lazyframe
+from allen_dash_modules.utils import deserialize_lazyframe
+from allen_dash_modules.utils import patch_figure_theme
 
 def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
     """
