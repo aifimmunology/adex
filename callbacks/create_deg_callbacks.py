@@ -153,7 +153,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
             # return barcode if only one match
             if n_barcodes == 1:
-                return df["barcodes"][0]
+                return "_".join(values)
 
             # return None if no match
             elif n_barcodes == 0:
@@ -502,6 +502,9 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     means.select(["Gene", barcode]).rename({barcode: ma_plot.means_col}),
                     log2fc.select(["Gene", barcode]).rename({barcode: ma_plot.es_col}),
                 ], how='align').drop_nulls()
+                
+                # filter away highly-expressing genes
+                df = df.filter(pl.col("means") < 4000)
 
                 # insert foreground/background columns
                 df = df.with_columns(
@@ -783,10 +786,15 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 if file_type == "parquet":
 
-                    # import gsea resrults
-                    df = pl.scan_parquet(results_file).select(
-                        labels + [volcano_gsea.es_col, volcano_gsea.p_col, "Pathway", "Foreground", "Background"]
-                    )
+                    # define input columns to read
+                    df_columns = labels + [volcano_gsea.es_col, volcano_gsea.p_col, "Pathway"]
+                    if "Foreground" not in labels:
+                        df_columns.append("Foreground")
+                    if "Background" not in labels:
+                        df_columns.append("Background")
+
+                    # import gsea results
+                    df = pl.scan_parquet(results_file).select(df_columns)
 
                     # define barcode column and filter for it
                     df = df.with_columns(
@@ -1018,7 +1026,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 if gene is None:
                     gene="PDE4B"
 
-                # return plot with msg if gene was censored from analysis. otherwise proceed as normal
+                # return plot with error message if gene wasn't found.
                 if df[deg_by_covariates_plot.nlp_col].is_null().all():
                     if df[deg_by_covariates_plot.es_col].is_null().all():
                         fig = scatter(data_frame=pl.DataFrame({}), template=template)
@@ -1027,9 +1035,9 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                             y=0.25,
                             xref='x domain',
                             yref='y domain',
-                            text=f"Gene {gene} was masked in the Censored analysis.",
+                            text=f"Gene expression results for {gene} could not <br>be found across experimental conditions.",
                             font=dict(
-                                size=16,
+                                size=18,
                                 weight="bold"
                             ),
                             showarrow=False
