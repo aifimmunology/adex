@@ -1,5 +1,5 @@
 anyio==4.12.1
-allen_dash_modules=/opt/dash/libs/allen_dash_modules
+/opt/dash/libs/allen_dash_modules
 attrs==25.4.0
 biothings-client==0.4.1
 blinker==1.9.0
