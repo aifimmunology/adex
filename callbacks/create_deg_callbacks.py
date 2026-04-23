@@ -234,9 +234,11 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     "<extra></extra>",
             )
 
-            # add gene regulation direction labels
-            fig.add_annotation(text=f'Higher in {df["Foreground"][0]}', showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
-            fig.add_annotation(text=f'Higher in {df["Background"][0]}', showarrow=False, x=0, y=1.05, xanchor='left', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
+            # add gene expression direction labels
+            left_annotation_text = "Higher in <span style='color:{color}'>{text}</span>".format(color=volcano_deg_plot.point_colors["up-regulated"], text=df["Foreground"][0])
+            right_annotation_text = "Higher in <span style='color:{color}'>{text}</span>".format(color=volcano_deg_plot.point_colors["down-regulated"], text=df["Background"][0])
+            fig.add_annotation(text=left_annotation_text, showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
+            fig.add_annotation(text=right_annotation_text, showarrow=False, x=0, y=1.05, xanchor='left', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
 
             # highlight gene members if pathway was selected
             if pathway_selection_store is not None:
@@ -493,18 +495,17 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 log2fc = pl.scan_parquet(config.data.deg.files.log2fc)
                 means = pl.scan_parquet(config.data.deg.files.means)
-                meta_df = pl.scan_parquet(config.data.deg.files.meta).filter(pl.col("barcodes")==barcode)
-                foreground = meta_df.select("Foreground").first().collect().item()
-                background = meta_df.select("Background").first().collect().item()
+                foreground = barcode.split("_")[0]
+                background = barcode.split("_")[1]
 
                 # read gene means and log2fc
                 df = pl.concat([
                     means.select(["Gene", barcode]).rename({barcode: ma_plot.means_col}),
                     log2fc.select(["Gene", barcode]).rename({barcode: ma_plot.es_col}),
                 ], how='align').drop_nulls()
-                
+
                 # filter away highly-expressing genes
-                df = df.filter(pl.col("means") < 4000)
+                # df = df.filter(pl.col("means") < 4000)
 
                 # insert foreground/background columns
                 df = df.with_columns(
@@ -557,8 +558,10 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     custom_data=["Gene", "means", "log2fc"]
                 )
 
-                fig.add_annotation(text=f'Higher in {df["Foreground"][0]}', showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
-                fig.add_annotation(text=f'Higher in {df["Background"][0]}', showarrow=False, x=1, y=0, xanchor='right', yanchor='bottom', xref='paper', yref='paper', font=dict(size=16))
+                left_annotation_text = "Higher in <span style='color:{color}'>{text}</span>".format(color=ma_plot.point_colors["up-regulated"], text=df["Foreground"][0])
+                right_annotation_text = "Higher in <span style='color:{color}'>{text}</span>".format(color=ma_plot.point_colors["down-regulated"], text=df["Background"][0])
+                fig.add_annotation(text=left_annotation_text, showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
+                fig.add_annotation(text=right_annotation_text, showarrow=False, x=1, y=0, xanchor='right', yanchor='bottom', xref='paper', yref='paper', font=dict(size=16))
 
                 if pathway is not None:
 
