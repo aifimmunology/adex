@@ -12,7 +12,7 @@ dependencies = [
   "jsonschema",
   "mygene",
   "numpy",
-  "polars==1.37.1",
+  "polars==1.40.1",
   "plotly==6.5.2",
   "allen-dash-modules",
 ]
