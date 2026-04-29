@@ -1,9 +1,8 @@
 import os
 import polars as pl
-from matplotlib import cm
 
 
-def run(input_file: str, config: dict, output_dir: str = "results", write_means: bool = True) -> None:
+def run(config: dict, output_dir: str = "results", write_means: bool = True) -> None:
     """
     Process DESeq2 results and write output parquet files.
 
@@ -17,14 +16,15 @@ def run(input_file: str, config: dict, output_dir: str = "results", write_means:
         {output_dir}/deg/t-log2fc.parquet
 
     Args:
-        input_file: Path to the DESeq2 results CSV (or CSV.gz).
         config:     Parsed project config dict.
         output_dir: Root output directory (default: "results").
     """
 
     # import important config details
-    deseq2_config = config["deseq2"]
-    covariates = config["project"]["covariates"]
+    sde_config = config["sc-deg-explorer"]
+    deseq2_config = sde_config["preprocess"]["deseq2"]
+    input_file = deseq2_config["file"]
+    covariates = sde_config["experiment"]["covariates"]
     adjp_cutoff = deseq2_config["adjp_cutoff"]
     cell_type_annotation = deseq2_config["cell_type_annotation"]["file"]
     rename_columns = deseq2_config.get("rename_columns")
@@ -43,9 +43,9 @@ def run(input_file: str, config: dict, output_dir: str = "results", write_means:
 
     # import DEG (CSV) results
     df = pl.scan_csv(input_file, null_values=["NA"])
-    
+
     if rename_columns:
-        df = df.rename(rename_columns)
+        df = df.rename(rename_columns, strict=False)
 
     # define barcode column from covariates
     df = df.with_columns(

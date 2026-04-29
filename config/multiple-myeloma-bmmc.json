@@ -1,0 +1,89 @@
+{
+    "app": {
+        "app_title": "Multiple Myeloma - Peripheral Blood",
+        "project_dir": "my-amazing-project",
+        "uuid": "a785ad80-1b15-4efc-942a-f19f46a8f680",
+        "study_space_id": "a7a0ad59-ce58-43c1-a702-8482724eb678",
+        "institute_link": "https://alleninstitute.org/division/immunology",
+        "study_overview_link": "https://apps.allenimmunology.org/aifi/insights/ndmm/",
+        "citation_info_link": "https://apps.allenimmunology.org/aifi/insights/ndmm/cite/",
+        "app_description": "Explore differential genes, pathway enrichment, and pseudobulk trends in (sc)RNA-sequencing data.",
+
+        "default_features": {
+            "Comparison Type": "Cross-Sectional (NDMM vs. Healthy)",
+            "Foreground": "Pre-Treatment (PreTx)",
+            "Background": "Healthy Controls",
+            "Cell Type": "CD14 Mono Core"
+        },
+
+        "modules": {
+            "help_page_content": "assets/markdown/help_page.md",
+            "startup_modal_content": "assets/markdown/startup_modal.md",
+            "schema": "tests/schema.json",
+            "gene_panel": true
+        }
+
+    },
+
+    "sc-deg-explorer": {
+
+        "experiment": {
+            "_comment": "What are the independent variables in your experiment? These must match names after the rename_columns if renaming is necessary.",
+            "covariates": ["Comparison Type", "Foreground", "Background", "Cell Type"]
+        },
+
+        "preprocess": {
+
+            "deseq2": {
+                "file": "data/MM/mm-bmmc.csv",
+                "no-means": false,
+                "adjp_cutoff": 0.05,
+                "cell_type_annotation": {
+                    "_comment": "[file] is either a path to a csv file or null",
+                    "file": "config/AIFI_L2.csv"
+                },
+                "rename_columns": {
+                    "Log2FC": "log2FC"
+                }
+            },
+
+            "pseudobulk": {
+                "file": "data/MM/bmmc_pseudobulk.csv.gz",
+                "depends_on_covariates": ["Cell Type"],
+                "bulk_label": "Donor"
+            }
+
+        },
+
+        "data": {
+            "deseq2": {
+                "specifications": {
+                    "data_type": "deg",
+                    "file_type": "parquet",
+
+                    "ma_plot": true,
+                    "deg_by_covariates": true,
+                    "summaries_plot": true,
+
+                    "p_col": "padj",
+                    "es_col": "log2fc",
+                    "means_col": "means",
+                    "store": "volcano-deg-df"
+                },
+                "files": {
+                    "adjp": "/Users/garth.kong/Desktop/projects/pipeline-applications/parse-deg/results/deg/adjp.parquet",
+                    "log2fc": "/Users/garth.kong/Desktop/projects/pipeline-applications/parse-deg/results/deg/log2fc.parquet",
+                    "t_adjp": "/Users/garth.kong/Desktop/projects/pipeline-applications/parse-deg/results/deg/t-adjp.parquet",
+                    "t_log2fc": "/Users/garth.kong/Desktop/projects/pipeline-applications/parse-deg/results/deg/t-log2fc.parquet",
+                    "meta": "/Users/garth.kong/Desktop/projects/pipeline-applications/parse-deg/results/deg/meta.parquet",
+                    "means": "/Users/garth.kong/Desktop/projects/pipeline-applications/parse-deg/results/deg/means.parquet",
+                    "summaries": "/Users/garth.kong/Desktop/projects/pipeline-applications/parse-deg/results/deg/summaries.parquet"
+                }
+            },
+
+            "pseudobulk": {}
+        }
+
+    }
+
+}
