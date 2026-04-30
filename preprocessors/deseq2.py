@@ -33,6 +33,7 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
     output_folder = os.path.join(output_dir, "deg")
     os.makedirs(output_folder, exist_ok=True)
     
+    parquet_deg = os.path.join(output_dir, "deg/deg.parquet")
     parquet_meta = os.path.join(output_folder, "meta.parquet")
     parquet_summaries = os.path.join(output_folder, "summaries.parquet")
     parquet_adjp = os.path.join(output_folder, "adjp.parquet")
@@ -73,31 +74,39 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
         summaries = summaries.join(celltype_colors, on="Cell Type")
 
     # write monolithic parquet file
-    df.select(covariates + ["barcodes", "adjP", "log2FC", "mean"]).sink_parquet(f"{output_dir}/deg/deg.parquet")
+    print(f"Writing to {parquet_deg}")
+    df.select(covariates + ["barcodes", "adjP", "log2FC", "mean"]).sink_parquet(parquet_deg)
 
     # write metadata (unique barcode-to-covariate mapping)
+    print(f"Writing to {parquet_meta}")
     df.select(["barcodes"] + covariates).unique().sink_parquet(parquet_meta)
 
     # write summaries
+    print(f"Writing to {parquet_summaries}")
     summaries.sink_parquet(parquet_summaries)
 
     # collect for pivot operations (streaming reduces peak memory usage)
     df = df.collect(engine="streaming")
 
     # adjP matrix (genes x barcodes) and its transpose
+    print(f"Writing to {parquet_adjp}")
     df.pivot(on="barcodes", index="Gene", values="adjP").write_parquet(parquet_adjp)
 
+    print(f"Writing to {parquet_tadjp}")
     df.pivot(on="barcodes", index="Gene", values="adjP").transpose(
         include_header=True, column_names="Gene", header_name="Barcode"
     ).write_parquet(parquet_tadjp)
 
     # log2FC matrix (genes x barcodes) and its transpose
+    print(f"Writing to {parquet_log2fc}")
     df.pivot(on="barcodes", index="Gene", values="log2FC").write_parquet(parquet_log2fc)
 
+    print(f"Writing to {parquet_tlog2fc}")
     df.pivot(on="barcodes", index="Gene", values="log2FC").transpose(
         include_header=True, column_names="Gene", header_name="Barcode"
     ).write_parquet(parquet_tlog2fc)
 
     # mean expression matrix (genes x barcodes)
+    print(f"Writing to {parquet_means}")
     if write_means:
         df.pivot(on="barcodes", index="Gene", values="mean").write_parquet(parquet_means)
