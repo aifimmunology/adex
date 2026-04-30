@@ -493,8 +493,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 if barcode is None:
                     return no_update
 
-                log2fc = pl.scan_parquet(config.data.deg.files.log2fc)
-                means = pl.scan_parquet(config.data.deg.files.means)
+                log2fc = pl.scan_parquet(config["sc-deg-explorer"].data.deseq2.files.log2fc)
+                means = pl.scan_parquet(config["sc-deg-explorer"].data.deseq2.files.means)
                 foreground = barcode.split("_")[0]
                 background = barcode.split("_")[1]
 
@@ -596,6 +596,9 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
         if components.get("boxplot_pb"):
 
             boxplot_pb = components["boxplot_pb"]
+            
+            bulk_label = config["sc-deg-explorer"].preprocess.pseudobulk.bulk_label
+            import plotly.express as px
 
             @callback(
                 Output(boxplot_pb.id, "figure"),
@@ -607,10 +610,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
             def plot_pb(df, gene, light):
 
                 # import data
-                df = deserialize_lazyframe(df)
-
-                # cast float64 to float32 then actualize DF
-                df = df.cast({pl.Float64: pl.Float32}).collect()
+                df = deserialize_lazyframe(df).collect()
 
                 # create title
                 gene=df['Gene'].unique()[0]
@@ -619,18 +619,29 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 # define templates
                 template="plotly_white" if light else "plotly_dark"
 
-                # Group by donor and collect their cytokine values
-                # TODO: optimize plotting strategy
-                fig = go.Figure()
-
-                fig = boxplot_pb.plot(
-                    df=df,
+                fig = px.violin(
+                    data_frame=df,
+                    y="Expression",
+                    points='all',
+                    box=True,
+                    hover_data=df.columns,
                     title=plot_title,
-                    template=template,
-                    condition="Cytokine",
-                    perturbation=True,
-                    perturbation_subject_label="Donor",
-                    perturbation_control_label=config.experiment.control
+                    template=template
+                )
+                
+                # additional styling
+                fig.update_layout(
+                    clickmode = 'event',
+                    font_family='Roboto Condensed',
+                    font_size=14,
+
+                    autosize = True,
+
+                    xaxis=dict(title_standoff=10),
+                    yaxis=dict(title_standoff=25),
+
+                    template = template,
+                    showlegend=False
                 )
 
                 return fig
@@ -723,7 +734,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 pathway_label_dict = dict()
 
                 # read the config file to pull up specifications and files
-                gsea_files = config.dict["data"]["gsea"][source]["files"]
+                gsea_files = config.dict["sc-deg-explorer"]["data"]["gsea"][source]["files"]
                 gsea_meta = pl.scan_parquet(gsea_files["meta"])
 
                 # use this loop to populate dicts for tasks #2 and #3
@@ -774,18 +785,18 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 # )
 
                 # given a pre-made volcano plot, adjust its attributes.
-                volcano_gsea.p_col = config.dict["data"]["gsea"][source]["specifications"]["p_col"]
-                volcano_gsea.es_col = config.dict["data"]["gsea"][source]["specifications"]["es_col"]
+                volcano_gsea.p_col = config.dict["sc-deg-explorer"]["data"]["gsea"][source]["specifications"]["p_col"]
+                volcano_gsea.es_col = config.dict["sc-deg-explorer"]["data"]["gsea"][source]["specifications"]["es_col"]
                 volcano_gsea.nlp_col = f"-log2({volcano_gsea.p_col})"
 
                 # dynamically determine the class that will load the data.
-                file_type=config.dict["data"]["gsea"][source]["specifications"]["file_type"]
+                file_type=config.dict["sc-deg-explorer"]["data"]["gsea"][source]["specifications"]["file_type"]
 
-                results_file=config.dict["data"]["gsea"][source]["files"]["results"]
-                meta_file=config.dict["data"]["gsea"][source]["files"]["meta"]
+                results_file=config.dict["sc-deg-explorer"]["data"]["gsea"][source]["files"]["results"]
+                meta_file=config.dict["sc-deg-explorer"]["data"]["gsea"][source]["files"]["meta"]
 
-                p_cutoff = config.dict["data"]["gsea"]["specifications"]["log2_p_cutoff"]
-                es_cutoff = config.dict["data"]["gsea"]["specifications"]["es_cutoff"]
+                p_cutoff = config.dict["sc-deg-explorer"]["data"]["gsea"]["specifications"]["log2_p_cutoff"]
+                es_cutoff = config.dict["sc-deg-explorer"]["data"]["gsea"]["specifications"]["es_cutoff"]
 
                 if file_type == "parquet":
 
@@ -992,7 +1003,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 dropdown_pathway=components["dropdown_pathway"]
             )
 
-        if config.data.deg.specifications.deg_by_covariates:
+        if config["sc-deg-explorer"].data.deseq2.specifications.deg_by_covariates:
 
             deg_by_covariates_plot = components["deg_by_covariates_plot"]
             deg_by_covariates_modal = components["deg_by_covariates_modal"]
@@ -1094,7 +1105,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     # covariates.extend([values[-1]])
                     return covariates
 
-        if config.data.deg.specifications.summaries_plot:
+        if config["sc-deg-explorer"].data.deseq2.specifications.summaries_plot:
 
             deg_summaries_plot = components["deg_summaries_plot"]
             deg_summaries_modal = components["deg_summaries_modal"]
@@ -1124,18 +1135,18 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     return no_update
 
                 # load data
-                df = pl.scan_parquet(config.data.deg.files.summaries)
+                df = pl.scan_parquet(config["sc-deg-explorer"].data.deseq2.files.summaries)
 
                 # get DF using covariates that don't vary like cytokine or treatment.
-                for covariate in deg_summaries_plot.const_covariate:
+                for covariate in deg_summaries_plot.const_covariates:
 
                     # find corresponding value of the covariate we want to make constant
                     v = values[labels.index(covariate)]
 
                     df = df.filter(pl.col(covariate) == v)
 
-                # wide to long format
-                df = df.unpivot(index=["Cytokine", "Cell Type", "Censoring", "N Tested", "Type Color", "N Up", "N Down"])
+                # sort by type order
+                df = df.sort("Type Order")
 
                 df = df.cast({pl.UInt32: pl.Int32})
 
@@ -1180,7 +1191,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 fig = go.Figure(
                     data= [
                         go.Bar(
-                            x=up_df[deg_summaries_plot.vary_covariates[0]],
+                            x=up_df[deg_summaries_plot.vary_covariate[0]],
                             y=up_df["N Up"],
                             marker_color=df["Type Color"],
                             text=up_df["N Up"],
@@ -1193,7 +1204,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 # then add down-regulated genes
                 fig.add_trace(
                     go.Bar(
-                        x=dn_df[deg_summaries_plot.vary_covariates[0]],
+                        x=dn_df[deg_summaries_plot.vary_covariate[0]],
                         y=-1*dn_df["N Down"],
                         marker_color=dn_df["Type Color"],
                         text=dn_df["N Down"],
@@ -1217,7 +1228,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 # add up and down-regulated genes label
                 fig.add_annotation(
-                    text=f"Higher in {values[0]}",
+                    text=f"Higher in Foreground",
                     xref="paper",
                     yref="paper",
                     x=0.5,
@@ -1231,7 +1242,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 )
 
                 fig.add_annotation(
-                    text="Higher in PBS",
+                    text="Higher in Background",
                     xref="paper",
                     yref="paper",
                     x=0.5,

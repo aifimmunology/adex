@@ -36,8 +36,8 @@ if __name__=='__main__':
 
     # initiate dash app here
     app = Dash(
-        name=config.dashboard.project_title,
-        external_stylesheets=config.dashboard.stylesheets,
+        name=config.app.app_title,
+        external_stylesheets=config.app.stylesheets,
         update_title=""
     )
     app._favicon = "images/aifi_logo.png"

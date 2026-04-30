@@ -19,7 +19,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
         """
 
         # read and encode DEG meta.parquet file
-        deg_meta_parquet = pl.scan_parquet(config.data.deg.files.meta)
+        deg_meta_parquet = pl.scan_parquet(config["sc-deg-explorer"].data.deseq2.files.meta)
         deg_meta_parquet = b64encode(deg_meta_parquet.serialize()).decode('utf-8')
 
         return [
@@ -32,7 +32,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
 
             dcc.Store("covariates", data=None),
             dcc.Store("covariate-values"),
-            dcc.Store("covariate-labels", data=config.experiment.covariates),
+            dcc.Store("covariate-labels", data=config["sc-deg-explorer"].experiment.covariates),
             dcc.Store("barcode"),
             dcc.Store("covariates-df-store", data=deg_meta_parquet),
 
@@ -58,14 +58,14 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
         )
 
         header.ui = header.build_app_header(
-            title=config.dashboard.project_title,
-            institute_url=config.dashboard.institute_homepage,
-            study_url=config.dashboard.project_homepage
+            title=config.app.app_title,
+            institute_url=config.app.institute_link,
+            study_url=config.app.study_overview_link
         )
 
         # instantiate help page with a markdown file
         header.help_page.ui = header.help_page.build_help_panel(
-            markdown_file=config.dashboard.help_page_content
+            markdown_file=config.app.modules.help_page_content
         )
 
         # instantiate components to append to settings page
@@ -89,10 +89,10 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
 
         def make_startup_modal(config: adm.ConfigSingleton) -> adm.StartupModal:
 
-            if config.dashboard.startup_modal:
+            if config.app.modules.startup_modal_content:
                 startup_modal = adm.StartupModal()
                 startup_modal.ui = startup_modal.build_startup_modal(
-                    markdown_file=config.dashboard.startup_modal_content
+                    markdown_file=config.app.modules.startup_modal_content
                 )
                 return startup_modal
             else:
