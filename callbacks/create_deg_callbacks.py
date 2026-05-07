@@ -1105,7 +1105,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     # covariates.extend([values[-1]])
                     return covariates
 
-        if config["sc-deg-explorer"].data.deseq2.specifications.summaries_plot:
+        if config["sc-deg-explorer"].data.deseq2.specifications.summaries_plot.make:
 
             deg_summaries_plot = components["deg_summaries_plot"]
             deg_summaries_modal = components["deg_summaries_modal"]
