@@ -2,7 +2,7 @@ import os
 import polars as pl
 
 
-def run(input_file: str, config: dict, output_dir: str = "results") -> None:
+def run(config: dict, output_dir: str = "results") -> None:
     """
     Process combined GSEA results and write per-source parquet files.
 
@@ -16,20 +16,20 @@ def run(input_file: str, config: dict, output_dir: str = "results") -> None:
         {output_dir}/gsea/{source}_summaries.parquet
 
     Args:
-        input_file: Path to the combined GSEA results TSV (or TSV.gz).
         config:     Parsed project config dict.
         output_dir: Root output directory (default: "results").
     """
-    gsea_config = config["gsea"]
+    gsea_config = config["sc-deg-explorer"]["preprocess"]["gsea"]
+    input_file = gsea_config["file"]
     adjp_col = gsea_config["adjp_col"]
     nes_col = gsea_config["nes_col"]
     adjp_cutoff = gsea_config["adjp_cutoff"]
     nes_cutoff = gsea_config["nes_cutoff"]
-    covariates = config["project"]["covariates"]
+    covariates = config["sc-deg-explorer"]["experiment"]["covariates"]
     sources = gsea_config["sources"]
     rename_columns = gsea_config.get("rename_columns", {})
 
-    out = f"{output_dir}/gsea"
+    out = os.path.join(output_dir, "gsea")
     os.makedirs(out, exist_ok=True)
 
     df = pl.scan_csv(input_file, null_values="NA", separator="\t")
@@ -40,13 +40,18 @@ def run(input_file: str, config: dict, output_dir: str = "results") -> None:
     # add barcode column and drop rows without a pathway name
     df = df.with_columns(
         pl.concat_str([pl.col(c) for c in covariates], separator="_").alias("barcodes")
-    ).drop_nulls("Pathway")
+    ).drop_nulls("Pathway Label")
 
     for source in sources:
+        source_lower = source.lower()
+        parquet_results = os.path.join(out, f"{source_lower}.parquet")
+        parquet_meta = os.path.join(out, f"{source_lower}_meta.parquet")
+        parquet_summaries = os.path.join(out, f"{source_lower}_summaries.parquet")
+
         source_df = df.filter(pl.col("Source") == source)
 
         # pathway-to-gene-members mapping
-        pathway_gene_df = source_df.select(["Pathway", "Pathway Genes"]).unique()
+        pathway_gene_df = source_df.select(["Pathway", "Pathway Label", "Pathway Genes"]).unique()
 
         # summary counts per covariate group
         summary = source_df.group_by(covariates).agg(
@@ -61,6 +66,11 @@ def run(input_file: str, config: dict, output_dir: str = "results") -> None:
             ).sum().alias("N Down"),
         )
 
-        source_df.sink_parquet(f"{out}/{source}.parquet")
-        pathway_gene_df.sink_parquet(f"{out}/{source}_meta.parquet")
-        summary.sink_parquet(f"{out}/{source}_summaries.parquet")
+        print(f"Writing to {parquet_results}")
+        source_df.sink_parquet(parquet_results)
+
+        print(f"Writing to {parquet_meta}")
+        pathway_gene_df.sink_parquet(parquet_meta)
+
+        print(f"Writing to {parquet_summaries}")
+        summary.sink_parquet(parquet_summaries)
