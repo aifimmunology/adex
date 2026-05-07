@@ -77,6 +77,13 @@ uv sync
 python deg.py --config config/reflex.json
 ```
 
+### Test build with Docker
+
+```bash
+docker build --platform=linux/arm64/v8 -t rheumatoid-arthritis . # 'rheumatoid-arthritis' can be any string
+docker run -p 8050:8050 rheumatoid-arthritis
+```
+
 The app will be available at `http://localhost:8050`.
 
 ### Optional arguments
