@@ -32,7 +32,7 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
     # define output folder and files
     output_folder = os.path.join(output_dir, "deg")
     os.makedirs(output_folder, exist_ok=True)
-    
+
     parquet_deg = os.path.join(output_dir, "deg/deg.parquet")
     parquet_meta = os.path.join(output_folder, "meta.parquet")
     parquet_summaries = os.path.join(output_folder, "summaries.parquet")
@@ -42,8 +42,8 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
     parquet_tlog2fc = os.path.join(output_folder, "t-log2fc.parquet")
     parquet_means = os.path.join(output_folder, "means.parquet")
 
-    # import DEG (CSV) results
-    df = pl.scan_csv(input_file, null_values=["NA"])
+    # import DEG (CSV) results; force baseMean to float to avoid integer inference errors
+    df = pl.scan_csv(input_file, null_values=["NA"], schema_overrides={"baseMean": pl.Float64})
 
     if rename_columns:
         df = df.rename(rename_columns, strict=False)
@@ -70,7 +70,7 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
     # add a color to a cell type for summaries df
     # scenario 1: annotation (CSV) exists + celltype column in DEG (CSV) --> add custom color to cell type
     if os.path.exists(cell_type_annotation):
-        celltype_colors = pl.scan_csv(cell_type_annotation)
+        celltype_colors = pl.scan_csv(cell_type_annotation, schema_overrides={"baseMean": pl.Float32})
         summaries = summaries.join(celltype_colors, on="Cell Type")
 
     # write monolithic parquet file
