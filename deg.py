@@ -4,8 +4,16 @@ efficiently, and uniformly develop Dash apps
 """
 
 import argparse
+import sys
+from pathlib import Path
 
 from dash import Dash
+
+# Use local source tree so allen_dash_modules can be imported without installation.
+PROJECT_ROOT = Path(__file__).resolve().parent
+ADM_SRC = PROJECT_ROOT / "libs" / "allen_dash_modules" / "src"
+if str(ADM_SRC) not in sys.path:
+    sys.path.insert(0, str(ADM_SRC))
 
 import allen_dash_modules as adm
 
