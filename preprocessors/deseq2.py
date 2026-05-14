@@ -109,4 +109,6 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
     # mean expression matrix (genes x barcodes)
     print(f"Writing to {parquet_means}")
     if write_means:
-        df.pivot(on="barcodes", index="Gene", values="mean").write_parquet(parquet_means)
+        df.with_columns(
+            pl.col("mean").log(base=2)
+        ).pivot(on="barcodes", index="Gene", values="mean").write_parquet(parquet_means)
