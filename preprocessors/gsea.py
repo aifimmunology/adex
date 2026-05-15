@@ -39,7 +39,7 @@ def run(config: dict, output_dir: str = "results") -> None:
 
     # add barcode column and drop rows without a pathway name
     df = df.with_columns(
-        pl.concat_str([pl.col(c) for c in covariates], separator="_").alias("barcodes")
+        pl.concat_str([pl.col(c) for c in covariates], separator="_").alias("barcode")
     ).drop_nulls("Pathway Label")
 
     for source in sources:

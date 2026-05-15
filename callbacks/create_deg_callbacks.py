@@ -801,21 +801,14 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 if file_type == "parquet":
 
                     # define input columns to read
-                    df_columns = labels + [volcano_gsea.es_col, volcano_gsea.p_col, "Pathway"]
+                    df_columns = labels + [volcano_gsea.es_col, volcano_gsea.p_col, "Pathway", "barcode"]
                     if "Foreground" not in labels:
                         df_columns.append("Foreground")
                     if "Background" not in labels:
                         df_columns.append("Background")
 
                     # import gsea results
-                    df = pl.scan_parquet(results_file).select(df_columns)
-
-                    # define barcode column and filter for it
-                    df = df.with_columns(
-                        pl.concat_str(labels, separator="_").alias("barcode")
-                    ).filter(
-                        pl.col("barcode") == barcode
-                    )
+                    df = pl.scan_parquet(results_file).select(df_columns).filter(pl.col("barcode") == barcode)
 
                     # assume pval needs negative log2 normalization
                     df = df.with_columns(
