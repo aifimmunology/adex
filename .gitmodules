@@ -1,3 +1,4 @@
 [submodule "libs/allen_dash_modules"]
 	path = libs/allen_dash_modules
 	url = git@github.com:aifimmunology/allen-dash-modules.git
+	branch = main
