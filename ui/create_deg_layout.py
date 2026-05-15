@@ -70,8 +70,9 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
 
         # instantiate components to append to settings page
         # for example, add a checkbox to enable the sticky pathway feature
-        settings_page_content = [html.H2("Plot Options")]
+        settings_page_content = [html.H2("Pathway Settings")]
         settings_page_content.extend(components["sticky_pathway_checkbox"])
+        settings_page_content.extend(components["pathway_gene_set_radio"])
 
         header.settings_page.ui = header.settings_page.build_settings_panel(
             children=dbc.Offcanvas(

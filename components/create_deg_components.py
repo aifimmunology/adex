@@ -18,7 +18,6 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
         # 1. build pvalue and enrichment score dropdowns
         dropdown_pval = create_pval_dropdown(id="dropdown_pval")
         dropdown_es = create_enrichment_score_dropdown(id="dropdown_es")
-        minimal_components["dropdown_plot_filters"] = tuple([dropdown_pval, dropdown_es])
 
         # 2. build dropdowns for covariates
         dropdown_covariates = create_covariate_dropdowns(
@@ -26,11 +25,9 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
             covariates=config["sc-deg-explorer"].experiment.covariates,
             default_features=config.dict["app"]["default_features"]
         )
-        minimal_components["dropdown_covariates"] = dropdown_covariates
 
         # 3. build dropdown for gene selection
         dropdown_gene = create_gene_dropdown(file=config["sc-deg-explorer"].data.deseq2.files.adjp)
-        minimal_components[dropdown_gene.id] = dropdown_gene
 
         # 4. create callback to use covariate values to parse DEG meta.parquet to get a barcode
         barcode_alert = dbc.Alert(
@@ -41,7 +38,6 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
             fade=True,
             dismissable=False
         )
-        minimal_components["barcode_alert"] = barcode_alert
 
         # 5. volcano plot for deg...
         volcano_deg_plot = adm.VolcanoPlot(
@@ -50,7 +46,6 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
             p_col=config["sc-deg-explorer"].data.deseq2.specifications.p_col,
             es_col=config["sc-deg-explorer"].data.deseq2.specifications.es_col
         )
-        minimal_components[volcano_deg_plot.id] = volcano_deg_plot
 
         # 6. define how to load deseq2 data
         adm.Deseq2Factory().select_reader(
@@ -64,11 +59,9 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
 
         # 6. table for deg...
         volcano_deg_grid = dag.AgGrid(id="volcano_deg_grid")
-        minimal_components[volcano_deg_grid.id] = volcano_deg_grid
 
         # 7. table for covariates
         covariates_df_grid = dag.AgGrid(id="covariates_df_grid")
-        minimal_components[covariates_df_grid.id] = covariates_df_grid
 
         # 8. sticky pathway feature
         sticky_pathway_checkbox = [
@@ -101,10 +94,34 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                 body=True
             )
         ]
+        
+        # 9. choose between view pathway members or leadingEdge genes.
+        pathway_gene_set_radio = [
+            dbc.Label("Highlight pathway gene sets", style={'fontSize': '1.25rem'}),
+            dbc.RadioItems(
+                options=[
+                    {"label": "Leading edge genes", "value": "leadingEdge"},
+                    {"label": "Pathway genes", "value": "Pathway Genes"}
+                ],
+                inline=True,
+                value="leadingEdge",
+                id="pathway_gene_set_radio"
+            )
+        ]
+
+        # add components to the minimal_components dictionary
         minimal_components["sticky_pathway_checkbox"] = sticky_pathway_checkbox
+        minimal_components["pathway_gene_set_radio"] = pathway_gene_set_radio
+        minimal_components["dropdown_plot_filters"] = tuple([dropdown_pval, dropdown_es])
+        minimal_components["dropdown_covariates"] = dropdown_covariates
+        minimal_components[dropdown_gene.id] = dropdown_gene
+        minimal_components["barcode_alert"] = barcode_alert
+        minimal_components[volcano_deg_plot.id] = volcano_deg_plot
+        minimal_components[volcano_deg_grid.id] = volcano_deg_grid
+        minimal_components[covariates_df_grid.id] = covariates_df_grid
 
         return minimal_components
-    
+
     def make_optional_components(config: adm.ConfigSingleton) -> dict:
         """
         optional_components is a dictionary that looks like this:
