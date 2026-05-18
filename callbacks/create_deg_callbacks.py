@@ -198,7 +198,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
             Input('toggle-dark-mode', 'value'),
             Input('pathway-selection-store', 'data'),
             Input('gene-selection-store', 'data'),
-            State('pathway-gene-store', 'data'),
+            Input('pathway-gene-store', 'data'),
             prevent_initial_call=True
         )
         def plot_volcano_deg(
@@ -701,11 +701,17 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 Output("dropdown_pathway", "options"),
                 Output("pathway-label-store", "data"),
                 Output("pathway-gene-store", "data"),
-                Input("dropdown_pathway_source", "value")
+                Input("dropdown_pathway_source", "value"),
+                Input("pathway_gene_set_radio", "value"),
             )
-            def update_pathway_options_given_pathway_source(source):
+            def update_pathway_options_given_pathway_source(source, pathway_gene_set_radio):
                 """
                 This callback accomplishes the following tasks:
+
+                    0. Determine which file to read based on viewing leading edge genes or pathway genes.
+                    if leadingEdge, then read from {source}.parquet
+                    if pathway genes, then read from {source}_meta.parquet
+
                     1. Sets the GSEA database options via the config file.
 
                     2. Reads a meta.parquet file to establish
@@ -733,17 +739,27 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 # this dict stores pathway and label (for #3 above)
                 pathway_label_dict = dict()
 
-                # read the config file to pull up specifications and files
+                # read the config file to pull up the correct file with respect to gsea source
                 gsea_files = config.dict["sc-deg-explorer"]["data"]["gsea"][source]["files"]
-                gsea_meta = pl.scan_parquet(gsea_files["meta"])
+
+                # 0. the following pulls the correct set of pathway and genes based on user selection on the radio
+                if pathway_gene_set_radio == 'Pathway Genes':
+                    gsea_meta = pl.read_parquet(gsea_files["meta"], columns=["Pathway", "Pathway Label", "Pathway Genes"])
+                    pathways =  gsea_meta.select("Pathway").to_series()
+                    pathway_labels =  gsea_meta.select("Pathway Label").to_series()
+                    pathway_genes =  gsea_meta.select("Pathway Genes").to_series()
+                elif pathway_gene_set_radio == 'leadingEdge':
+                    gsea_result = pl.read_parquet(gsea_files["results"], columns=["Pathway", "Pathway Label", "leadingEdge"])
+                    pathways =  gsea_result.select("Pathway").to_series()
+                    pathway_labels =  gsea_result.select("Pathway Label").to_series()
+                    pathway_genes =  gsea_result.select("leadingEdge").to_series()
 
                 # use this loop to populate dicts for tasks #2 and #3
-                for pathway, label, genes in gsea_meta.select(
-                    ["Pathway", "Pathway Label", "Pathway Genes"]
-                ).collect().rows():
+                for pathway, label, genes in zip(pathways, pathway_labels, pathway_genes):
                     if label is not None and genes is not None:
                         pathway_label_dict[pathway] = label
-                        pathway_gene_dict[pathway] = tuple(genes.split(";"))
+                        delimiter = ',' if pathway_gene_set_radio == 'leadingEdge' else ';'
+                        pathway_gene_dict[pathway] = tuple(genes.split(delimiter))
 
                 # serialize dictionaries and send as output
                 pathway_label_serialized = b64encode(dumps(pathway_label_dict).encode('utf-8')).decode('utf-8')
@@ -801,7 +817,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 if file_type == "parquet":
 
                     # define input columns to read
-                    df_columns = labels + [volcano_gsea.es_col, volcano_gsea.p_col, "Pathway", "barcode"]
+                    df_columns = labels + [volcano_gsea.es_col, volcano_gsea.p_col, "Pathway", "barcode", "leadingEdge"]
                     if "Foreground" not in labels:
                         df_columns.append("Foreground")
                     if "Background" not in labels:
@@ -809,6 +825,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                     # import gsea results
                     df = pl.scan_parquet(results_file).select(df_columns).filter(pl.col("barcode") == barcode)
+                    if df.head(1).collect().is_empty():
+                        return None
 
                     # assume pval needs negative log2 normalization
                     df = df.with_columns(
@@ -829,10 +847,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                         .alias("Category")
                     )
 
-                    # collect dataframe with minimal info
-                    df = df.select([volcano_gsea.es_col, volcano_gsea.p_col, volcano_gsea.nlp_col, "Pathway", "Category", "Foreground", "Background"])
-
-                    # join df with meta file to get Pathway Label
+                    # join df with meta file to get Pathway Label and gene members
                     meta_df = pl.scan_parquet(meta_file).select(["Pathway", "Pathway Label"])
                     df = df.join(meta_df, on='Pathway', how='inner')
 
@@ -859,6 +874,20 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 pathway_selection_store,
                 pathway_label_store
             ):
+
+                if df is None:
+                    template = "plotly_white" if light else "plotly_dark"
+                    fig = scatter(data_frame=pl.DataFrame({}), template=template)
+                    fig.add_annotation(
+                        x=0.5,
+                        y=0.5,
+                        xref='paper',
+                        yref='paper',
+                        text="No GSEA results available for this set of conditions.",
+                        showarrow=False,
+                        font=dict(size=18)
+                    )
+                    return fig
 
                 # patch figure theme if light toggle
                 if ctx.triggered_id == "toggle-dark-mode":
@@ -930,6 +959,12 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 filter_model
             ):
 
+                # table theme
+                className = "ag-theme-alpine" if light else "ag-theme-alpine-dark"
+
+                if df is None:
+                    return [], [], className, None, None
+
                 # import data
                 df = pl.LazyFrame.deserialize(BytesIO(b64decode(df)))
 
@@ -939,9 +974,6 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 ).filter(
                     pl.col("Pathway Label").is_not_null()
                 )
-
-                # table theme
-                className = "ag-theme-alpine" if light else "ag-theme-alpine-dark"
 
                 if pathway is None:
                     scroll_index = None

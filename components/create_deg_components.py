@@ -63,55 +63,7 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
         # 7. table for covariates
         covariates_df_grid = dag.AgGrid(id="covariates_df_grid")
 
-        # 8. sticky pathway feature
-        sticky_pathway_checkbox = [
-            dbc.Checkbox(
-                id="sticky-pathway-checkbox",
-                label="Enable sticky pathway feature",
-                value=True,
-                input_style={'width': '22px', 'height': '22px'},
-                label_style={'fontSize': '1.25rem', 'marginLeft': '0.25rem'},
-                style={
-                    'display': 'inline-block',
-                }
-            ),
-            DashIconify(
-                id="sticky-pathway-icon",
-                icon="material-symbols:help-outline",
-                height=22,
-                width=22,
-                style={
-                    'display': 'inline-block',
-                    'marginBottom': '0.50rem',
-                    'marginLeft': '0.25rem'
-                }
-            ),
-            dbc.Popover(
-                "Continue highlighting a selected pathway even \
-                after changing dropdowns of independent variables",
-                target="sticky-pathway-icon",
-                trigger="hover",
-                body=True
-            )
-        ]
-        
-        # 9. choose between view pathway members or leadingEdge genes.
-        pathway_gene_set_radio = [
-            dbc.Label("Highlight pathway gene sets", style={'fontSize': '1.25rem'}),
-            dbc.RadioItems(
-                options=[
-                    {"label": "Leading edge genes", "value": "leadingEdge"},
-                    {"label": "Pathway genes", "value": "Pathway Genes"}
-                ],
-                inline=True,
-                value="leadingEdge",
-                id="pathway_gene_set_radio"
-            )
-        ]
-
         # add components to the minimal_components dictionary
-        minimal_components["sticky_pathway_checkbox"] = sticky_pathway_checkbox
-        minimal_components["pathway_gene_set_radio"] = pathway_gene_set_radio
         minimal_components["dropdown_plot_filters"] = tuple([dropdown_pval, dropdown_es])
         minimal_components["dropdown_covariates"] = dropdown_covariates
         minimal_components[dropdown_gene.id] = dropdown_gene
@@ -169,6 +121,7 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
         # include pseudobulk plot if specified
         try:
             if config["sc-deg-explorer"].data.pseudobulk:
+                
                 pb = adm.BoxPlot(
                     id="boxplot_pb",
                     title="Pseudobulk Gene Expression"
@@ -220,6 +173,30 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                     options=gsea_db_options,
                     id="dropdown_pathway_source"
                 )
+                
+                # additional components for gsea settings
+                sticky_pathway_checkbox = [
+                    dbc.Checkbox(
+                        id="sticky-pathway-checkbox",
+                        value=True,
+                        style={
+                            'display': 'inline-block',
+                        }
+                    )
+                ]
+                
+                # 9. choose between view pathway members or leadingEdge genes.
+                pathway_gene_set_radio = [
+                    dbc.RadioItems(
+                        options=[
+                            {"label": "Leading edge genes", "value": "leadingEdge"},
+                            {"label": "Pathway genes", "value": "Pathway Genes"}
+                        ],
+                        inline=True,
+                        value="leadingEdge",
+                        id="pathway_gene_set_radio"
+                    )
+                ]
 
                 # create dd to specify GSEA pathway selection
                 dropdown_pathway = create_pathway_dropdown(id="dropdown_pathway")
@@ -229,6 +206,8 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                 optional_components["gsea-df-store"] = dcc.Store("gsea-df-store")
                 optional_components["gsea_df_grid"] = dag.AgGrid(id="gsea_df_grid")
                 optional_components[dropdown_pathway_source.id] = dropdown_pathway_source
+                optional_components["sticky_pathway_checkbox"] = sticky_pathway_checkbox
+                optional_components["pathway_gene_set_radio"] = pathway_gene_set_radio
 
                 optional_components[volcano_gsea.id] = volcano_gsea
 
