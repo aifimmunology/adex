@@ -646,50 +646,50 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 return fig
 
-        @callback(
-            Output("pb_df_grid", "rowData"),
-            Output("pb_df_grid", "columnDefs"),
-            Output("pb_df_grid", "className"),
-            Output("pb_df_grid", "getRowStyle"),
-            Output("pb_df_grid", "scrollTo"),
-            Input("pb-df-store", "data"),
-            Input("barcode", "data"),
-            Input("toggle-dark-mode", "value"),
-            Input("tertiary-tabs", "active_tab"),
-            prevent_initial_call=True
-        )
-        def pb_df_grid_callback(
-            df,
-            barcode,
-            light,
-            active_tab
-        ):
+            @callback(
+                Output("pb_df_grid", "rowData"),
+                Output("pb_df_grid", "columnDefs"),
+                Output("pb_df_grid", "className"),
+                Output("pb_df_grid", "getRowStyle"),
+                Output("pb_df_grid", "scrollTo"),
+                Input("pb-df-store", "data"),
+                Input("barcode", "data"),
+                Input("toggle-dark-mode", "value"),
+                Input("tertiary-tabs", "active_tab"),
+                prevent_initial_call=True
+            )
+            def pb_df_grid_callback(
+                df,
+                barcode,
+                light,
+                active_tab
+            ):
 
-            # import data
-            df = pl.LazyFrame.deserialize(BytesIO(b64decode(df)))
+                # import data
+                df = pl.LazyFrame.deserialize(BytesIO(b64decode(df)))
 
-            # define all column fields
-            fields = make_ag_grid_column_filters(df, exclude="barcodes")
+                # define all column fields
+                fields = make_ag_grid_column_filters(df, exclude="barcodes")
 
-            # no update if barcode is not formed well
-            if barcode is None:
-                return no_update
+                # no update if barcode is not formed well
+                if barcode is None:
+                    return no_update
 
-            # table theme
-            className = "ag-theme-alpine" if light else "ag-theme-alpine-dark"
+                # table theme
+                className = "ag-theme-alpine" if light else "ag-theme-alpine-dark"
 
-            # make row style
-            row_style = None
+                # make row style
+                row_style = None
 
-            # adjust tbl scroll
-            scroll_index = None
+                # adjust tbl scroll
+                scroll_index = None
 
-            # trigger callback if active tab
-            if active_tab == "Pseudo-Bulk Table":
+                # trigger callback if active tab
+                if active_tab == "Pseudo-Bulk Table":
+                    return df.collect().to_dicts(), fields, className, row_style, scroll_index
+
+                # return tbl properties
                 return df.collect().to_dicts(), fields, className, row_style, scroll_index
-
-            # return tbl properties
-            return df.collect().to_dicts(), fields, className, row_style, scroll_index
 
         # establish callbacks for gsea pathway analysis
         if components.get("volcano_gsea"):
