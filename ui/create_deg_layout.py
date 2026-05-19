@@ -70,35 +70,41 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
 
         # instantiate components to append to settings page
         # use a list group to visually separate each pathway setting block
-        settings_page_content = [
-            html.H3("Pathway Settings", className="mb-3"),
-            dbc.ListGroup(
-                [
-                    dbc.ListGroupItem(
-                        [
-                            html.H6("Pathway Display", className="mb-2"),
-                            *components["sticky_pathway_checkbox"],
-                            dbc.FormText(
-                                "Continue to select a pathway even after changing independent variables. ",
-                                className="mb-2"
-                            )
-                        ]
-                    ),
-                    dbc.ListGroupItem(
-                        [
-                            html.H6("Gene Set Source", className="mb-2"),
-                            dbc.FormText(
-                                "Choose which pathway gene sets to highlight the volcano plot.",
-                                className="mb-2"
-                            ),
-                            *components["pathway_gene_set_radio"]
-                        ]
-                    )
-                ],
-                flush=False,
-                className="shadow-sm"
-            )
-        ]
+        try:
+            config["sc-deg-explorer"].data.gsea
+
+            settings_page_content = [
+                html.H3("Pathway Settings", className="mb-3"),
+                dbc.ListGroup(
+                    [
+                        dbc.ListGroupItem(
+                            [
+                                html.H6("Pathway Display", className="mb-2"),
+                                *components["sticky_pathway_checkbox"],
+                                dbc.FormText(
+                                    "Continue to select a pathway even after changing independent variables. ",
+                                    className="mb-2"
+                                )
+                            ]
+                        ),
+                        dbc.ListGroupItem(
+                            [
+                                html.H6("Gene Set Source", className="mb-2"),
+                                dbc.FormText(
+                                    "Choose which pathway gene sets to highlight the volcano plot.",
+                                    className="mb-2"
+                                ),
+                                *components["pathway_gene_set_radio"]
+                            ]
+                        )
+                    ],
+                    flush=False,
+                    className="shadow-sm"
+                )
+            ]
+
+        except AttributeError:
+            settings_page_content = []
 
         header.settings_page.ui = header.settings_page.build_settings_panel(
             children=dbc.Offcanvas(
