@@ -46,7 +46,8 @@ if __name__=='__main__':
     app = Dash(
         name=config.app.app_title,
         external_stylesheets=config.app.stylesheets,
-        update_title=""
+        update_title="",
+        compress=True
     )
     app._favicon = "images/aifi_logo.png"
 
