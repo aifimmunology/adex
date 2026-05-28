@@ -1124,6 +1124,18 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 fig.add_annotation(text=f'{gene} higher in Foreground', showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
                 fig.add_annotation(text=f'{gene} higher in Background', showarrow=False, x=0, y=1.05, xanchor='left', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
 
+                fig.update_layout(
+                    title={
+                        'subtitle': {
+                            'text': f'Selected gene: <b>{gene}</b>',
+                            'font': {'color': 'gray'}
+                        },
+                    },
+                    margin={
+                        't': 100
+                    }
+                )
+
                 return fig
 
             # allow click to change dropdown covariates. Acts like a mediator!
