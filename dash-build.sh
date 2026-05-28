@@ -1,7 +1,6 @@
 #!/bin/bash
 echo "Starting apt-get"
 apt-get update
-apt-get install -y --no-install-recommends r-base
 apt-get install -y pkg-config python3-venv libhdf5-serial-dev
 cd /opt/dash
 ls -l
