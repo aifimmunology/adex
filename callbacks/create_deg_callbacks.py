@@ -259,16 +259,25 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
             # highlight gene with respect to gene-selection-store
             if gene is not None:
-                highlight_selected_gene(
-                    df = df,
-                    fig = fig,
-                    feature = "Gene",
-                    gene = gene,
-                    x_col=volcano_deg_plot.es_col,
-                    y_col=volcano_deg_plot.nlp_col,
-                    color_map=volcano_deg_plot.point_colors,
-                    title=None
-                )
+
+                # print custom message if gene is not expressed.
+                if df.filter(pl.col("Gene") == gene).shape[0] == 0:
+                    fig.update_layout(
+                        title=f"Warning: <b>{gene}</b> is not expressed in these conditions"
+                    )
+
+                else:
+
+                    highlight_selected_gene(
+                        df = df,
+                        fig = fig,
+                        feature = "Gene",
+                        gene = gene,
+                        x_col=volcano_deg_plot.es_col,
+                        y_col=volcano_deg_plot.nlp_col,
+                        color_map=volcano_deg_plot.point_colors,
+                        title=None
+                    )
 
             return fig
 
