@@ -27,7 +27,11 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
     covariates = sde_config["experiment"]["covariates"]
     adjp_cutoff = deseq2_config["adjp_cutoff"]
     cell_type_annotation = deseq2_config["cell_type_annotation"]["file"]
-    rename_columns = deseq2_config.get("rename_columns")
+    columns_config = deseq2_config["columns"]
+    gene_col = columns_config["gene_col"]
+    padj_col = columns_config["padj_col"]
+    lfc_col = columns_config["lfc_col"]
+    mean_col = columns_config["mean_col"]
 
     # define output folder and files
     output_folder = os.path.join(output_dir, "deg")
@@ -42,11 +46,25 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
     parquet_tlog2fc = os.path.join(output_folder, "t-log2fc.parquet")
     parquet_means = os.path.join(output_folder, "means.parquet")
 
-    # import DEG (CSV) results; force baseMean to float to avoid integer inference errors
-    df = pl.scan_csv(input_file, null_values=["NA"], schema_overrides={"baseMean": pl.Float64})
+    # import DEG (CSV) results; force means column to float to avoid integer inference errors
+    df = pl.scan_csv(input_file, null_values=["NA"], schema_overrides={mean_col: pl.Float64})
 
-    if rename_columns:
-        df = df.rename(rename_columns, strict=False)
+    # Validate configured source columns exist in the input file before processing.
+    source_columns = {
+        "gene_col": gene_col,
+        "padj_col": padj_col,
+        "lfc_col": lfc_col,
+        "mean_col": mean_col,
+    }
+    input_columns = set(df.collect_schema().names())
+    missing_columns = [(key, col) for key, col in source_columns.items() if col not in input_columns]
+    if missing_columns:
+        for key, col in missing_columns:
+            print(
+                f"Error: configured DESeq2 column '{key}' -> '{col}' was not found in input file '{input_file}'."
+            )
+        print("DESeq2 preprocessing aborted due to missing required input columns.")
+        return
 
     # define barcode column from covariates
     df = df.with_columns(
@@ -59,23 +77,24 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
         .agg(
             pl.len().alias("N Tested"),
             (
-                (pl.col("adjP") < pl.lit(adjp_cutoff)) & (pl.col("log2FC") > 0)
+                (pl.col(padj_col) < pl.lit(adjp_cutoff)) & (pl.col(lfc_col) > 0)
             ).sum().alias("N Up"),
             (
-                (pl.col("adjP") < pl.lit(adjp_cutoff)) & (pl.col("log2FC") < 0)
+                (pl.col(padj_col) < pl.lit(adjp_cutoff)) & (pl.col(lfc_col) < 0)
             ).sum().alias("N Down"),
         )
     )
 
     # add a color to a cell type for summaries df
     # scenario 1: annotation (CSV) exists + celltype column in DEG (CSV) --> add custom color to cell type
-    if os.path.exists(cell_type_annotation):
-        celltype_colors = pl.scan_csv(cell_type_annotation, schema_overrides={"baseMean": pl.Float32})
-        summaries = summaries.join(celltype_colors, on="Cell Type")
+    if cell_type_annotation is not None or cell_type_annotation != "":
+        if os.path.exists(cell_type_annotation):
+            celltype_colors = pl.scan_csv(cell_type_annotation)
+            summaries = summaries.join(celltype_colors, on="Cell Type")
 
     # write monolithic parquet file
     print(f"Writing to {parquet_deg}")
-    df.select(covariates + ["barcodes", "adjP", "log2FC", "mean"]).sink_parquet(parquet_deg)
+    df.select(covariates + ["barcodes", padj_col, lfc_col, mean_col]).sink_parquet(parquet_deg)
 
     # write metadata (unique barcode-to-covariate mapping)
     print(f"Writing to {parquet_meta}")
@@ -90,25 +109,25 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
 
     # adjP matrix (genes x barcodes) and its transpose
     print(f"Writing to {parquet_adjp}")
-    df.pivot(on="barcodes", index="Gene", values="adjP").write_parquet(parquet_adjp)
+    df.pivot(on="barcodes", index=gene_col, values=padj_col).write_parquet(parquet_adjp)
 
     print(f"Writing to {parquet_tadjp}")
-    df.pivot(on="barcodes", index="Gene", values="adjP").transpose(
-        include_header=True, column_names="Gene", header_name="Barcode"
+    df.pivot(on="barcodes", index=gene_col, values=padj_col).transpose(
+        include_header=True, column_names=gene_col, header_name="Barcode"
     ).write_parquet(parquet_tadjp)
 
     # log2FC matrix (genes x barcodes) and its transpose
     print(f"Writing to {parquet_log2fc}")
-    df.pivot(on="barcodes", index="Gene", values="log2FC").write_parquet(parquet_log2fc)
+    df.pivot(on="barcodes", index=gene_col, values=lfc_col).write_parquet(parquet_log2fc)
 
     print(f"Writing to {parquet_tlog2fc}")
-    df.pivot(on="barcodes", index="Gene", values="log2FC").transpose(
-        include_header=True, column_names="Gene", header_name="Barcode"
+    df.pivot(on="barcodes", index=gene_col, values=lfc_col).transpose(
+        include_header=True, column_names=gene_col, header_name="Barcode"
     ).write_parquet(parquet_tlog2fc)
 
     # mean expression matrix (genes x barcodes)
     print(f"Writing to {parquet_means}")
     if write_means:
         df.with_columns(
-            pl.col("mean").log(base=2)
-        ).pivot(on="barcodes", index="Gene", values="mean").write_parquet(parquet_means)
+            pl.col(mean_col).log(base=2)
+        ).pivot(on="barcodes", index=gene_col, values=mean_col).write_parquet(parquet_means)

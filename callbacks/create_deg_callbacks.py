@@ -221,7 +221,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
             fig = volcano_deg_plot.plot(
                 data_frame = df,
                 template="plotly_white" if light else "plotly_dark",
-                custom_data=["Gene", volcano_deg_plot.p_col]
+                custom_data=[volcano_deg_plot.gene_col, volcano_deg_plot.p_col]
             )
 
             # format hover template
@@ -230,7 +230,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     '<b>%{customdata[0]}</b>' + '<br><br>' +
                     f'<b>{volcano_deg_plot.p_col}: </b>' + '%{customdata[1]:.2e}' + '<br>' +
                     f'<b>{volcano_deg_plot.nlp_col}: </b> ' + '%{y:.2f}' + '<br>' +
-                    f'<b>{volcano_deg_plot.es_col}: </b> ' + '%{x:.2f}' + '<br>' +
+                    f'<b>{volcano_deg_plot.lfc_col}: </b> ' + '%{x:.2f}' + '<br>' +
                     "<extra></extra>",
             )
 
@@ -250,9 +250,9 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 highlight_gene_members(
                     df = df,
                     fig = fig,
-                    feature = "Gene",
+                    feature = volcano_deg_plot.gene_col,
                     genes = gene_members,
-                    x_col=volcano_deg_plot.es_col,
+                    x_col=volcano_deg_plot.lfc_col,
                     y_col=volcano_deg_plot.nlp_col,
                     color_map=volcano_deg_plot.point_colors
                 )
@@ -261,7 +261,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
             if gene is not None:
 
                 # print custom message if gene is not expressed.
-                if df.filter(pl.col("Gene") == gene).shape[0] == 0:
+                if df.filter(pl.col(volcano_deg_plot.gene_col) == gene).shape[0] == 0:
                     fig.update_layout(
                         title=f"Warning: <b>{gene}</b> is not expressed in these conditions"
                     )
@@ -271,9 +271,9 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     highlight_selected_gene(
                         df = df,
                         fig = fig,
-                        feature = "Gene",
+                        feature = volcano_deg_plot.gene_col,
                         gene = gene,
-                        x_col=volcano_deg_plot.es_col,
+                        x_col=volcano_deg_plot.lfc_col,
                         y_col=volcano_deg_plot.nlp_col,
                         color_map=volcano_deg_plot.point_colors,
                         title=None
@@ -351,7 +351,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 # filter for feature
                 filtered_df = df.with_row_index().filter(
-                    pl.col("Gene") == gene
+                    pl.col(volcano_deg_plot.gene_col) == gene
                 ).collect()
 
                 if filtered_df.is_empty():
@@ -361,7 +361,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                     # make scroll index
                     data_row = df.filter(
-                        pl.col("Gene") == gene
+                        pl.col(volcano_deg_plot.gene_col) == gene
                     )
 
                     scroll_index = {
@@ -372,7 +372,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     # make row style
                     row_style = {
                         "styleConditions": [{
-                            "condition": f"params.data.Gene === '{gene}'",
+                            "condition": f"params.data.{volcano_deg_plot.gene_col} === '{gene}'",
                             "style": {"backgroundColor": "rgba(25, 118, 210, 0.40)"}
                         }]
                     }
@@ -509,8 +509,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 # read gene means and log2fc
                 df = pl.concat([
-                    means.select(["Gene", barcode]).rename({barcode: ma_plot.means_col}),
-                    log2fc.select(["Gene", barcode]).rename({barcode: ma_plot.es_col}),
+                    means.select([ma_plot.genes_col, barcode]).rename({barcode: ma_plot.mean_col}),
+                    log2fc.select([ma_plot.genes_col, barcode]).rename({barcode: ma_plot.lfc_col}),
                 ], how='align').drop_nulls()
 
                 # filter away highly-expressing genes
@@ -527,9 +527,9 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 # insert significance cutoffs
                 df = df.with_columns(
-                    pl.when(pl.col(ma_plot.es_col).lt(-1 * es_cutoff))
+                    pl.when(pl.col(ma_plot.lfc_col).lt(-1 * es_cutoff))
                         .then(pl.lit("down-regulated"))
-                    .when(pl.col(ma_plot.es_col).gt(es_cutoff))
+                    .when(pl.col(ma_plot.lfc_col).gt(es_cutoff))
                         .then(pl.lit("up-regulated"))
                     .otherwise(pl.lit("not significant"))
                     .alias("Category")
@@ -564,7 +564,11 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     data_frame = df,
                     es_cutoff=es_cutoff,
                     template="plotly_white" if light else "plotly_dark",
-                    custom_data=["Gene", "means", "log2fc"]
+                    custom_data=[
+                        ma_plot.gene_col,
+                        ma_plot.mean_col,
+                        ma_plot.lfc_col
+                    ]
                 )
 
                 left_annotation_text = "Higher in <span style='color:{color}'>{text}</span>".format(color=ma_plot.point_colors["up-regulated"], text=df["Foreground"][0])
@@ -581,10 +585,10 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     highlight_gene_members(
                         df = df,
                         fig = fig,
-                        feature = "Gene",
+                        feature = ma_plot.gene_col,
                         genes = gene_members,
-                        x_col=ma_plot.means_col,
-                        y_col=ma_plot.es_col,
+                        x_col=ma_plot.mean_col,
+                        y_col=ma_plot.lfc_col,
                         color_map=ma_plot.point_colors
                     )
 
@@ -592,10 +596,10 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     highlight_selected_gene(
                         df = df,
                         fig = fig,
-                        feature = "Gene",
+                        feature = ma_plot.gene_col,
                         gene = gene,
-                        x_col="means",
-                        y_col="log2fc",
+                        x_col=ma_plot.mean_col,
+                        y_col=ma_plot.lfc_col,
                         color_map=ma_plot.point_colors,
                         title=None
                     )
@@ -1076,7 +1080,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 # return plot with error message if gene wasn't found.
                 if df[deg_by_covariates_plot.nlp_col].is_null().all():
-                    if df[deg_by_covariates_plot.es_col].is_null().all():
+                    if df[deg_by_covariates_plot.lfc_col].is_null().all():
                         fig = scatter(data_frame=pl.DataFrame({}), template=template)
                         fig.add_annotation(
                             x=0.50,
@@ -1102,7 +1106,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     hovertemplate=
                         '<b>%{customdata[0]}</b>' + '<br><br>' +
                         f"{deg_by_covariates_plot.nlp_col} = " + "%{y:.2f}<br>" +
-                        f"{deg_by_covariates_plot.es_col} = " + "%{x:.3f}<br>" +
+                        f"{deg_by_covariates_plot.lfc_col} = " + "%{x:.3f}<br>" +
                         '<extra></extra>'
                 )
 
@@ -1114,7 +1118,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                         fig = fig,
                         feature_col="Label",
                         feature_value=": ".join(values),
-                        x_col=deg_by_covariates_plot.es_col,
+                        x_col=deg_by_covariates_plot.lfc_col,
                         y_col=deg_by_covariates_plot.nlp_col,
                         color_map=deg_by_covariates_plot.point_colors,
                         title=True

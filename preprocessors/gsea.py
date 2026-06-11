@@ -21,21 +21,17 @@ def run(config: dict, output_dir: str = "results") -> None:
     """
     gsea_config = config["sc-deg-explorer"]["preprocess"]["gsea"]
     input_file = gsea_config["file"]
-    adjp_col = gsea_config["adjp_col"]
-    nes_col = gsea_config["nes_col"]
+    adjp_col = gsea_config["columns"]["adjp_col"]
+    nes_col = gsea_config["columns"]["nes_col"]
     adjp_cutoff = gsea_config["adjp_cutoff"]
     nes_cutoff = gsea_config["nes_cutoff"]
     covariates = config["sc-deg-explorer"]["experiment"]["covariates"]
     sources = gsea_config["sources"]
-    rename_columns = gsea_config.get("rename_columns", {})
 
     out = os.path.join(output_dir, "gsea")
     os.makedirs(out, exist_ok=True)
 
     df = pl.scan_csv(input_file, null_values="NA", separator="\t")
-
-    if rename_columns:
-        df = df.rename(rename_columns, strict=False)
 
     # add barcode column and drop rows without a pathway name
     df = df.with_columns(
