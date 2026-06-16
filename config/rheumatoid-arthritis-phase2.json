@@ -1,29 +1,14 @@
 {
     "app": {
         "app_title": "Rheumatoid Arthritis - Phase 2",
-        "project_dir": "rap2",
+
         "uuid": "a785ad80-1b15-4efc-942a-f19f46a8f680",
         "study_space_id": "223de760-9624-45bd-aefe-ca24c75b1800",
+
         "institute_link": "https://alleninstitute.org/division/immunology",
         "study_overview_link": "https://apps.allenimmunology.org/aifi/insights/ra-progression/",
         "citation_info_link": "https://apps.allenimmunology.org/aifi/insights/ra-progression/citation/",
         "app_description": "Explore differential genes, pathway enrichment, and pseudobulk trends in (sc)RNA-sequencing data.",
-        "stylesheets": [
-            "https://storage.googleapis.com/aifi-static-assets/hise-style.css",
-            "https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css",
-            "assets/css/dbc.min.css",
-            "assets/css/sidebar.css",
-            "assets/css/markdown.css",
-            "assets/css/startup_modal.css",
-            "assets/css/layout.css"
-        ],
-
-        "default_features": {
-            "foreground": "ab-low-inflam-low",
-            "background": "HC",
-            "celltype": "Core naive CD4 T cell",
-            "Analysis Method": "baseline"
-        },
 
         "modules": {
             "help_page_content": "assets/markdown/help_page.md",
@@ -31,18 +16,20 @@
             "schema": "tests/schema.json",
             "gene_panel": true
         }
-
     },
-
     "sc-deg-explorer": {
-
         "experiment": {
             "_comment": "What are the independent variables in your experiment? These must match column names.",
-            "covariates": ["foreground", "background", "celltype", "Analysis Method"]
+            "covariates": ["Foreground", "Background", "Cell Type", "Analysis Method"],
+            "default_features": {
+                "Foreground": "ab-low-inflam-low",
+                "Background": "HC",
+                "Cell Type": "Core naive CD4 T cell",
+                "Analysis Method": "baseline"
+            }
+
         },
-
         "preprocess": {
-
             "deseq2": {
                 "file": "data/RA/scRNA_deg.csv.gz",
                 "no-means": false,
@@ -57,25 +44,31 @@
                     "lfc_col": "log2FoldChange",
                     "mean_col": "baseMean"
                 }
+            },
+            "gsea": {
+                "file": "data/RA/scRNA_gsea.tsv.gz",
+                "gmt": "config/gmt/msigdb-all-pathways.json",
+                "adjp_col": "adjP",
+                "nes_col": "NES",
+                "pathway_col": "Pathway",
+                "source_col": "Source",
+                "leading_edge_col": "leadingEdge",
+                "adjp_cutoff": 0.05,
+                "nes_cutoff": 1
             }
-
         },
-
         "data": {
             "deseq2": {
                 "specifications": {
                     "data_type": "deg",
                     "file_type": "parquet",
-
                     "ma_plot": true,
                     "deg_by_covariates": true,
                     "summaries_plot": {
                         "make": false,
                         "const_covariates": ["Foreground", "Background"],
                         "vary_covariate": ["Cell Type"]
-                    },
-
-                    "store": "volcano-deg-df"
+                    }
                 },
                 "files": {
                     "adjp": "results/deg/adjp.parquet",
@@ -86,10 +79,105 @@
                     "means": "results/deg/means.parquet",
                     "summaries": "results/deg/summaries.parquet"
                 }
+            },
+            "gsea": {
+                "specifications": {
+                    "log2_p_cutoff": 1.5,
+                    "es_cutoff": 1,
+                    "p_col": "adjP",
+                    "es_col": "NES"
+                },
+                "KEGG": {
+                    "specifications": {
+                        "file_type": "parquet"
+                    },
+                    "files": {
+                        "results": "results/gsea/kegg.parquet",
+                        "meta": "results/gsea/kegg_meta.parquet",
+                        "summaries": "results/gsea/kegg_summaries.parquet"
+                    }
+                },
+                "NABA": {
+                    "specifications": {
+                        "file_type": "parquet"
+                    },
+                    "files": {
+                        "results": "results/gsea/naba.parquet",
+                        "meta": "results/gsea/naba_meta.parquet",
+                        "summaries": "results/gsea/naba_summaries.parquet"
+                    }
+                },
+                "Reactome": {
+                    "specifications": {
+                        "file_type": "parquet"
+                    },
+                    "files": {
+                        "results": "results/gsea/reactome.parquet",
+                        "meta": "results/gsea/reactome_meta.parquet",
+                        "summaries": "results/gsea/reactome_summaries.parquet"
+                    }
+                },
+                "SIG": {
+                    "specifications": {
+                        "file_type": "parquet"
+                    },
+                    "files": {
+                        "results": "results/gsea/sig.parquet",
+                        "meta": "results/gsea/sig_meta.parquet",
+                        "summaries": "results/gsea/sig_summaries.parquet"
+                    }
+                },
+                "PID": {
+                    "specifications": {
+                        "file_type": "parquet"
+                    },
+                    "files": {
+                        "results": "results/gsea/pid.parquet",
+                        "meta": "results/gsea/pid_meta.parquet",
+                        "summaries": "results/gsea/pid_summaries.parquet"
+                    }
+                },
+                "SignalingAlliance": {
+                    "specifications": {
+                        "file_type": "parquet"
+                    },
+                    "files": {
+                        "results": "results/gsea/signalingalliance.parquet",
+                        "meta": "results/gsea/signalingalliance_meta.parquet",
+                        "summaries": "results/gsea/signalingalliance_summaries.parquet"
+                    }
+                },
+                "BioCarta": {
+                    "specifications": {
+                        "file_type": "parquet"
+                    },
+                    "files": {
+                        "results": "results/gsea/biocarta.parquet",
+                        "meta": "results/gsea/biocarta_meta.parquet",
+                        "summaries": "results/gsea/biocarta_summaries.parquet"
+                    }
+                },
+                "WikiPathways": {
+                    "specifications": {
+                        "file_type": "parquet"
+                    },
+                    "files": {
+                        "results": "results/gsea/wikipathways.parquet",
+                        "meta": "results/gsea/wikipathways_meta.parquet",
+                        "summaries": "results/gsea/wikipathways_summaries.parquet"
+                    }
+                },
+                "SignalTransduction": {
+                    "specifications": {
+                        "file_type": "parquet"
+                    },
+                    "files": {
+                        "results": "results/gsea/signaltransduction.parquet",
+                        "meta": "results/gsea/signaltransduction_meta.parquet",
+                        "summaries": "results/gsea/signaltransduction_summaries.parquet"
+                    }
+                }
             }
-
         }
-
     }
-
 }

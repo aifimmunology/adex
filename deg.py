@@ -33,6 +33,16 @@ parser.add_argument("-c", "--config", required=False, help="Path to an ADM-compa
 parser.add_argument("-s", "--schema", required=False, help="Path to a JSON schema to validate configuration against.")
 parser = parser.parse_args()
 
+STYLESHEETS = [
+    "https://storage.googleapis.com/aifi-static-assets/hise-style.css",
+    "https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css",
+    "assets/css/dbc.min.css",
+    "assets/css/sidebar.css",
+    "assets/css/markdown.css",
+    "assets/css/startup_modal.css",
+    "assets/css/layout.css"
+]
+
 # run program
 if __name__=='__main__':
 
@@ -45,7 +55,7 @@ if __name__=='__main__':
     # initiate dash app here
     app = Dash(
         name=config.app.app_title,
-        external_stylesheets=config.app.stylesheets,
+        external_stylesheets=STYLESHEETS,
         update_title="",
         compress=True
     )

@@ -32,7 +32,7 @@ def main() -> None:
 
     # run gsea module (optional)
     if "gsea" in preprocess_config:
-        gsea.run(config)
+        gsea.run(config, args.config)
 
     # run pseudobulk module (optional)
     if "pseudobulk" in preprocess_config:

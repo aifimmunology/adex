@@ -5,6 +5,8 @@ import dash_ag_grid as dag
 
 import dash_bootstrap_components as dbc
 
+from dash_iconify import DashIconify
+
 import allen_dash_modules as adm
 
 def create_deg_components(config: adm.ConfigSingleton) -> dict:
@@ -22,7 +24,7 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
         dropdown_covariates = create_covariate_dropdowns(
             meta_df=config["sc-deg-explorer"].data.deseq2.files.meta,
             covariates=config["sc-deg-explorer"].experiment.covariates,
-            default_features=config.dict["app"]["default_features"]
+            default_features=config.dict["sc-deg-explorer"]["experiment"]["default_features"]
         )
 
         # DESeq2 column names come from preprocess output schema.
@@ -62,7 +64,7 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
             p_col=deseq2_columns.padj_col,
             lfc_col=deseq2_columns.lfc_col,
             gene_col=deseq2_columns.gene_col,
-            store=config["sc-deg-explorer"].data.deseq2.specifications.store
+            store="volcano-deg-df"
         )
 
         # 6. table for deg...
@@ -146,7 +148,7 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                         perturbation=config["sc-deg-explorer"].data.pseudobulk.specifications.perturbation.experiment,
                         control=config["sc-deg-explorer"].data.pseudobulk.specifications.perturbation.control,
                         bulk_label=config["sc-deg-explorer"].data.pseudobulk.specifications.bulk_label,
-                        store=config["sc-deg-explorer"].data.pseudobulk.specifications.store,
+                        store="pb-df-store",
                         depends_on_covariates=config["sc-deg-explorer"].preprocess.pseudobulk.depends_on_covariates
                     )
 
@@ -266,7 +268,10 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
 
                 # create the button that pulls up this plot
                 deg_by_covariates_button = dbc.Button(
-                    children="View Gene Expression for All Conditions",
+                    children=[
+                        DashIconify(icon="ri:stack-line", height=24, width=24),
+                        "Gene Expression for all Conditions"
+                    ],
                     id="deg_by_covariates_button",
                     outline=True,
                     color="primary"

@@ -814,8 +814,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 # )
 
                 # given a pre-made volcano plot, adjust its attributes.
-                volcano_gsea.p_col = config.dict["sc-deg-explorer"]["data"]["gsea"][source]["specifications"]["p_col"]
-                volcano_gsea.es_col = config.dict["sc-deg-explorer"]["data"]["gsea"][source]["specifications"]["es_col"]
+                volcano_gsea.p_col = config.dict["sc-deg-explorer"]["data"]["gsea"]["specifications"]["p_col"]
+                volcano_gsea.lfc_col = config.dict["sc-deg-explorer"]["data"]["gsea"]["specifications"]["es_col"]
                 volcano_gsea.nlp_col = f"-log2({volcano_gsea.p_col})"
 
                 # dynamically determine the class that will load the data.
@@ -830,7 +830,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 if file_type == "parquet":
 
                     # define input columns to read
-                    df_columns = labels + [volcano_gsea.es_col, volcano_gsea.p_col, "Pathway", "barcode", "leadingEdge"]
+                    df_columns = labels + [volcano_gsea.lfc_col, volcano_gsea.p_col, "Pathway", "barcode", "leadingEdge"]
                     if "Foreground" not in labels:
                         df_columns.append("Foreground")
                     if "Background" not in labels:
@@ -850,9 +850,9 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     df = df.with_columns(
                         pl.when(pl.col(volcano_gsea.nlp_col).gt(p_cutoff))
                         .then(
-                            pl.when(pl.col(volcano_gsea.es_col).lt(-1 * es_cutoff))
+                            pl.when(pl.col(volcano_gsea.lfc_col).lt(-1 * es_cutoff))
                                 .then(pl.lit("down-regulated"))
-                            .when(pl.col(volcano_gsea.es_col).gt(es_cutoff))
+                            .when(pl.col(volcano_gsea.lfc_col).gt(es_cutoff))
                                 .then(pl.lit("up-regulated"))
                             .otherwise(pl.lit("not significant"))
                         )
@@ -909,12 +909,14 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 # import data
                 df = deserialize_lazyframe(df).collect()
+                
+                # breakpoint()
 
                 # plot figure
                 fig = volcano_gsea.plot(
                     df,
                     template="plotly_white" if light else "plotly_dark",
-                    custom_data=["Pathway Label", "adjP"]
+                    custom_data=["Pathway Label", volcano_gsea.p_col]
                 )
 
                 fig.update_traces(
@@ -923,7 +925,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     "<br>" +
                     f"{volcano_gsea.p_col} = " + "%{customdata[1]:.2e}<br>" +
                     f"{volcano_gsea.nlp_col} = " + "%{y:.2f}<br>" +
-                    f"{volcano_gsea.es_col} = " + "%{x:.3f}<br>" +
+                    f"{volcano_gsea.lfc_col} = " + "%{x:.3f}<br>" +
                     "<extra></extra>"
                 )
 
@@ -940,7 +942,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                         fig = fig,
                         feature_col = "Pathway Label",
                         feature_value = pathway_label_store[pathway_selection_store],
-                        x_col=volcano_gsea.es_col,
+                        x_col=volcano_gsea.lfc_col,
                         y_col=volcano_gsea.nlp_col,
                         color_map=volcano_gsea.point_colors,
                         title=True
