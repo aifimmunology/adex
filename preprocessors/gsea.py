@@ -1,5 +1,6 @@
 import os
 import json
+import gzip
 import polars as pl
 
 
@@ -46,9 +47,13 @@ def run(config: dict, config_path: str, output_dir: str = "results") -> None:
     # scan gsea df
     df = pl.scan_csv(input_file, null_values="NA", separator="\t")
 
-    # read gmt file in json format
-    with open(gmt_file, 'r') as f:
-        gmt = json.load(f)
+    # read gmt file in json format; support both .json and .json.gz
+    if gmt_file.endswith('.gz'):
+        with gzip.open(gmt_file, 'rt', encoding='utf-8') as f:
+            gmt = json.load(f)
+    else:
+        with open(gmt_file, 'r', encoding='utf-8') as f:
+            gmt = json.load(f)
         
     # build pathway -> ";"-delimited gene members lookup from gmt (pathway -> geneSymbols)
     gmt_genes = {

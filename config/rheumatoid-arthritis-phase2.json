@@ -47,7 +47,7 @@
             },
             "gsea": {
                 "file": "data/RA/scRNA_gsea.tsv.gz",
-                "gmt": "config/gmt/msigdb-all-pathways.json",
+                "gmt": "config/gmt/msigdb-all-pathways.json.gz",
                 "adjp_col": "adjP",
                 "nes_col": "NES",
                 "pathway_col": "Pathway",
