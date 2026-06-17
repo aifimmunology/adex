@@ -20,7 +20,9 @@
         "experiment": {
             "_comment": "What are the independent variables in your experiment? These must match column names.",
             "covariates": ["Foreground", "Background", "Cell Type", "Analysis Method"],
+
             "default_features": {
+                "_comment": "Define the default value of dropdowns for each covariate. These values come from the input DE CSV file, and should represent a valid combination of conditions.",
                 "Foreground": "ab-low-inflam-low",
                 "Background": "HC",
                 "Cell Type": "Core naive CD4 T cell",
@@ -34,10 +36,11 @@
                 "no-means": false,
                 "adjp_cutoff": 0.05,
                 "cell_type_annotation": {
-                    "_comment": "[file] is either a path to a csv file or null",
+                    "_comment": "[file] is either a path to a csv file or empty string",
                     "file": ""
                 },
                 "columns": {
+                    "_comment": "Please point the program to specific columns in your input CSV file.",
                     "gene_col": "gene",
                     "padj_col": "padj",
                     "lfc_col": "log2FoldChange",
@@ -45,6 +48,7 @@
                 }
             },
             "gsea": {
+                "_comment": "Point the program to GSEA results file and provide column values. Remove this code block if GSEA was not done.",
                 "file": "data/RA/scRNA_gsea.tsv.gz",
                 "gmt": "config/gmt/msigdb-all-pathways.json",
                 "adjp_col": "adjP",
@@ -80,6 +84,7 @@
                 }
             },
             "gsea": {
+                "_comment": "Specify significance cutoffs. Remove chunk if no GSEA.",
                 "specifications": {
                     "log2_p_cutoff": 1.5,
                     "es_cutoff": 1,
