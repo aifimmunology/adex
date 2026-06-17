@@ -127,8 +127,8 @@ class Deseq2ReaderParquet(Deseq2Reader):
 
             # select relevant columns
             df = pl.concat([
-                pl.scan_parquet(files["adjp"]).select([self.gene_col, barcode]).rename({barcode: 'padj'}),
-                pl.scan_parquet(files["log2fc"]).select([self.gene_col, barcode]).rename({barcode: 'log2fc'})
+                pl.scan_parquet(files["adjp"]).select([self.gene_col, barcode]).rename({barcode: self.p_col}),
+                pl.scan_parquet(files["log2fc"]).select([self.gene_col, barcode]).rename({barcode: self.lfc_col})
             ], how='align')
 
             # assume pval needs negative log10 normalization

@@ -124,6 +124,7 @@ class DegByCovariatesReaderParquet(DegByCovariatesReader):
             if gene is None:
                 gene="PDE4B"
 
+            # get padj and effect size for a gene and split barcode into separate columns.
             df = pl.concat([
                 t_adjp.select([gene, "Barcode"]).rename({gene: self.p_col}),
                 t_log2fc.select([gene, "Barcode"]).rename({gene: self.lfc_col}),
@@ -131,8 +132,6 @@ class DegByCovariatesReaderParquet(DegByCovariatesReader):
                 pl.col("Barcode").str.split_exact("_", len(labels)).struct.rename_fields(labels)
             ).unnest(
                 "Barcode"
-            ).filter(
-                pl.col(labels[-1]).eq(values[-1])
             )
 
             # normalize pvalue to -log10 scale
@@ -140,6 +139,7 @@ class DegByCovariatesReaderParquet(DegByCovariatesReader):
                 (pl.Expr.log10(pl.col(self.p_col)).mul(-1)).alias(self.nlp_col)
             )
 
+            # str concatenate covariate columns with ": " separator
             df = df.with_columns(
                 pl.concat_str(labels,  separator=": ").alias("Label")
             ).drop(
