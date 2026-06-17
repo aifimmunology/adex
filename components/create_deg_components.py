@@ -4,9 +4,13 @@ from dash import dcc, html
 import dash_ag_grid as dag
 
 import dash_bootstrap_components as dbc
+
 from dash_iconify import DashIconify
 
 import allen_dash_modules as adm
+
+from src.readers.Deseq2Readers import Deseq2Factory
+from src.readers.DegByCovariatesReader import DegByCovariatesFactory
 
 def create_deg_components(config: adm.ConfigSingleton) -> dict:
 
@@ -23,11 +27,17 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
         dropdown_covariates = create_covariate_dropdowns(
             meta_df=config["sc-deg-explorer"].data.deseq2.files.meta,
             covariates=config["sc-deg-explorer"].experiment.covariates,
-            default_features=config.dict["app"]["default_features"]
+            default_features=config.dict["sc-deg-explorer"]["experiment"]["default_features"]
         )
 
+        # DESeq2 column names come from preprocess output schema.
+        deseq2_columns = config["sc-deg-explorer"].preprocess.deseq2.columns
+
         # 3. build dropdown for gene selection
-        dropdown_gene = create_gene_dropdown(file=config["sc-deg-explorer"].data.deseq2.files.adjp)
+        dropdown_gene = create_gene_dropdown(
+            file=config["sc-deg-explorer"].data.deseq2.files.adjp,
+            gene_col=deseq2_columns.gene_col
+        )
 
         # 4. create callback to use covariate values to parse DEG meta.parquet to get a barcode
         barcode_alert = dbc.Alert(
@@ -40,21 +50,24 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
         )
 
         # 5. volcano plot for deg...
+        # breakpoint()
         volcano_deg_plot = adm.VolcanoPlot(
             id="volcano_deg",
             section_title="Differential Gene Expression",
-            p_col=config["sc-deg-explorer"].data.deseq2.specifications.p_col,
-            es_col=config["sc-deg-explorer"].data.deseq2.specifications.es_col
+            p_col=deseq2_columns.padj_col,
+            lfc_col=deseq2_columns.lfc_col,
+            gene_col=deseq2_columns.gene_col
         )
 
         # 6. define how to load deseq2 data
-        adm.Deseq2Factory().select_reader(
+        Deseq2Factory().select_reader(
             input_files=config.dict["sc-deg-explorer"]["data"]["deseq2"]["files"],
             file_type=config["sc-deg-explorer"].data.deseq2.specifications.file_type,
 
-            p_col=config["sc-deg-explorer"].data.deseq2.specifications.p_col,
-            lfc_col=config["sc-deg-explorer"].data.deseq2.specifications.es_col,
-            store=config["sc-deg-explorer"].data.deseq2.specifications.store
+            p_col=deseq2_columns.padj_col,
+            lfc_col=deseq2_columns.lfc_col,
+            gene_col=deseq2_columns.gene_col,
+            store="volcano-deg-df"
         )
 
         # 6. table for deg...
@@ -88,6 +101,7 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
         """
 
         optional_components = {}
+        deseq2_columns = config["sc-deg-explorer"].preprocess.deseq2.columns
 
         # include a gene panel if specified
         try:
@@ -106,8 +120,9 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                 ma_plot = adm.MAPlot(
                     id="ma_plot",
                     section_title="MA Plot",
-                    means_col=config["sc-deg-explorer"].data.deseq2.specifications.means_col,
-                    es_col=config["sc-deg-explorer"].data.deseq2.specifications.es_col
+                    mean_col=deseq2_columns.mean_col,
+                    lfc_col=deseq2_columns.lfc_col,
+                    gene_col=deseq2_columns.gene_col,
                 )
 
                 # add component and store to output dict
@@ -136,7 +151,7 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                         perturbation=config["sc-deg-explorer"].data.pseudobulk.specifications.perturbation.experiment,
                         control=config["sc-deg-explorer"].data.pseudobulk.specifications.perturbation.control,
                         bulk_label=config["sc-deg-explorer"].data.pseudobulk.specifications.bulk_label,
-                        store=config["sc-deg-explorer"].data.pseudobulk.specifications.store,
+                        store="pb-df-store",
                         depends_on_covariates=config["sc-deg-explorer"].preprocess.pseudobulk.depends_on_covariates
                     )
 
@@ -152,17 +167,17 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
             if config["sc-deg-explorer"].data.gsea:
 
                 # since there are different sources of gsea, the app needs to generate the
-                # volcano plot interactively. The p_col and es_col will be dynamically change
+                # volcano plot interactively. The p_col and lfc_col will be dynamically change
                 # based on the input JSON, but the plot should still be generated and placed
                 # into the app layout. This is a good example where the data source can change,
                 # but Dash and ADM can still accommodate for these changes. therefore, the p_col
-                # and es_col values are initially currently empty. 
+                # and lfc_col values are initially currently empty. 
 
                 volcano_gsea = adm.VolcanoPlot(
                     id="volcano_gsea",
                     section_title="GSEA Pathways",
                     p_col="",
-                    es_col=""
+                    lfc_col=""
                 )
 
                 # establish choices of GSEA databases by looking into config file
@@ -222,18 +237,18 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                 deg_by_covariates_plot = adm.VolcanoPlot(
                     id='deg_by_covariates_plot',
                     section_title='Gene Expression Across All Conditions',
-                    p_col=config["sc-deg-explorer"].data.deseq2.specifications.p_col,
-                    es_col=config["sc-deg-explorer"].data.deseq2.specifications.es_col
+                    p_col=deseq2_columns.padj_col,
+                    lfc_col=deseq2_columns.lfc_col,
+                    gene_col=deseq2_columns.gene_col
                 )
 
                 # select data reader for this plot
-                adm.DegByCovariatesFactory().select_reader(
+                DegByCovariatesFactory().select_reader(
                     input_files=config.dict["sc-deg-explorer"]["data"]["deseq2"]["files"],
                     file_type=config["sc-deg-explorer"].data.deseq2.specifications.file_type,
 
-                    p_col=config["sc-deg-explorer"].data.deseq2.specifications.p_col,
-                    es_col=config["sc-deg-explorer"].data.deseq2.specifications.es_col,
-                    store="deg-by-covariates-df-store"
+                    p_col=deseq2_columns.padj_col,
+                    lfc_col=deseq2_columns.lfc_col
                 )
 
                 # create the modal that houses the plot
@@ -256,7 +271,10 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
 
                 # create the button that pulls up this plot
                 deg_by_covariates_button = dbc.Button(
-                    children="View Gene Expression for All Conditions",
+                    children=[
+                        DashIconify(icon="ri:stack-line", height=24, width=24),
+                        "Gene Expression for all Conditions"
+                    ],
                     id="deg_by_covariates_button",
                     outline=True,
                     color="primary"
