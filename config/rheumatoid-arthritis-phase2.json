@@ -41,7 +41,7 @@
                 "columns": {
                     "gene_col": "gene",
                     "padj_col": "padj",
-                    "lfc_col": "log2FoldChange",
+                    "lfc_col": "log2fc",
                     "mean_col": "baseMean"
                 }
             },

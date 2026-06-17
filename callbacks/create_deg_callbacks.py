@@ -14,14 +14,17 @@ import polars as pl
 
 import allen_dash_modules as adm
 
-from allen_dash_modules.utils import highlight_gene_members
-from allen_dash_modules.utils import highlight_point_with_label
-from allen_dash_modules.utils import highlight_selected_gene
-from allen_dash_modules.utils import make_ag_grid_column_filters
-from allen_dash_modules.utils import hex_to_rgba
-from allen_dash_modules.utils import serialize_lazyframe
-from allen_dash_modules.utils import deserialize_lazyframe
-from allen_dash_modules.utils import patch_figure_theme
+from src.utils import highlight_gene_members
+from src.utils import highlight_point_with_label
+from src.utils import highlight_selected_gene
+from src.utils import make_ag_grid_column_filters
+from src.utils import hex_to_rgba
+from src.utils import serialize_lazyframe
+from src.utils import deserialize_lazyframe
+from src.utils import patch_figure_theme
+
+from callbacks.GeneSelectionMediator import GeneSelectionMediator
+from callbacks.PathwaySelectionMediator import PathwaySelectionMediator
 
 def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
     """
@@ -475,7 +478,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 return no_update
 
         # gene selection mediator
-        gene_selection_mediator = adm.GeneSelectionMediator()
+        gene_selection_mediator = GeneSelectionMediator()
         gene_selection_mediator.mediate(
             deg_plot=volcano_deg_plot,
             dropdown_gene=components["dropdown_gene"]
@@ -509,8 +512,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 # read gene means and log2fc
                 df = pl.concat([
-                    means.select([ma_plot.genes_col, barcode]).rename({barcode: ma_plot.mean_col}),
-                    log2fc.select([ma_plot.genes_col, barcode]).rename({barcode: ma_plot.lfc_col}),
+                    means.select([ma_plot.gene_col, barcode]).rename({barcode: ma_plot.mean_col}),
+                    log2fc.select([ma_plot.gene_col, barcode]).rename({barcode: ma_plot.lfc_col}),
                 ], how='align').drop_nulls()
 
                 # filter away highly-expressing genes
@@ -1036,7 +1039,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 # return tbl properties
                 return df.collect().to_dicts(), fields, className, row_style, scroll_index
 
-            pathway_selection_mediator = adm.PathwaySelectionMediator()
+            pathway_selection_mediator = PathwaySelectionMediator()
             pathway_selection_mediator.mediate(
                 gsea_plot=volcano_gsea,
                 dropdown_covariates=components["dropdown_covariates"],

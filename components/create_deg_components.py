@@ -9,6 +9,9 @@ from dash_iconify import DashIconify
 
 import allen_dash_modules as adm
 
+from src.readers.Deseq2Readers import Deseq2Factory
+from src.readers.DegByCovariatesReader import DegByCovariatesFactory
+
 def create_deg_components(config: adm.ConfigSingleton) -> dict:
 
     def make_minimal_components(config: adm.ConfigSingleton) -> dict:
@@ -47,17 +50,17 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
         )
 
         # 5. volcano plot for deg...
+        # breakpoint()
         volcano_deg_plot = adm.VolcanoPlot(
             id="volcano_deg",
             section_title="Differential Gene Expression",
             p_col=deseq2_columns.padj_col,
-            lfc_col=deseq2_columns.lfc_col
+            lfc_col=deseq2_columns.lfc_col,
+            gene_col=deseq2_columns.gene_col
         )
-        
-        volcano_deg_plot.gene_col = deseq2_columns.gene_col
 
         # 6. define how to load deseq2 data
-        adm.Deseq2Factory().select_reader(
+        Deseq2Factory().select_reader(
             input_files=config.dict["sc-deg-explorer"]["data"]["deseq2"]["files"],
             file_type=config["sc-deg-explorer"].data.deseq2.specifications.file_type,
 
@@ -164,11 +167,11 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
             if config["sc-deg-explorer"].data.gsea:
 
                 # since there are different sources of gsea, the app needs to generate the
-                # volcano plot interactively. The p_col and es_col will be dynamically change
+                # volcano plot interactively. The p_col and lfc_col will be dynamically change
                 # based on the input JSON, but the plot should still be generated and placed
                 # into the app layout. This is a good example where the data source can change,
                 # but Dash and ADM can still accommodate for these changes. therefore, the p_col
-                # and es_col values are initially currently empty. 
+                # and lfc_col values are initially currently empty. 
 
                 volcano_gsea = adm.VolcanoPlot(
                     id="volcano_gsea",
@@ -235,17 +238,17 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                     id='deg_by_covariates_plot',
                     section_title='Gene Expression Across All Conditions',
                     p_col=deseq2_columns.padj_col,
-                    lfc_col=deseq2_columns.lfc_col
+                    lfc_col=deseq2_columns.lfc_col,
+                    gene_col=deseq2_columns.gene_col
                 )
 
                 # select data reader for this plot
-                adm.DegByCovariatesFactory().select_reader(
+                DegByCovariatesFactory().select_reader(
                     input_files=config.dict["sc-deg-explorer"]["data"]["deseq2"]["files"],
                     file_type=config["sc-deg-explorer"].data.deseq2.specifications.file_type,
 
                     p_col=deseq2_columns.padj_col,
-                    lfc_col=deseq2_columns.lfc_col,
-                    store="deg-by-covariates-df-store"
+                    lfc_col=deseq2_columns.lfc_col
                 )
 
                 # create the modal that houses the plot
