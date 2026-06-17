@@ -23,8 +23,8 @@ from src.utils import serialize_lazyframe
 from src.utils import deserialize_lazyframe
 from src.utils import patch_figure_theme
 
-from callbacks.GeneSelectionMediator import GeneSelectionMediator
-from callbacks.PathwaySelectionMediator import PathwaySelectionMediator
+from src.mediators.GeneSelectionMediator import GeneSelectionMediator
+from src.mediators.PathwaySelectionMediator import PathwaySelectionMediator
 
 def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
     """
