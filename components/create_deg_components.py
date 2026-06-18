@@ -176,19 +176,20 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                 volcano_gsea = adm.VolcanoPlot(
                     id="volcano_gsea",
                     section_title="GSEA Pathways",
-                    p_col="",
-                    lfc_col=""
+                    p_col=config["sc-deg-explorer"]["preprocess"]["gsea"]["adjp_col"],
+                    lfc_col=config["sc-deg-explorer"]["preprocess"]["gsea"]["nes_col"]
                 )
 
                 # establish choices of GSEA databases by looking into config file
-                gsea_db_options = [ i for i in config.dict["sc-deg-explorer"]["data"]["gsea"].keys() if i != "specifications"]
+                gsea_results_file = config["sc-deg-explorer"]["data"]["gsea"]["files"]["results"]
+                gsea_db_options = sorted(pl.scan_parquet(gsea_results_file).select("Source").unique().collect().to_series().to_list())
 
                 # create dd to specify GSEA source
                 dropdown_pathway_source = create_pathway_source_dropdown(
                     options=gsea_db_options,
                     id="dropdown_pathway_source"
                 )
-                
+
                 # additional components for gsea settings
                 sticky_pathway_checkbox = [
                     dbc.Checkbox(
@@ -199,7 +200,7 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                         }
                     )
                 ]
-                
+
                 # 9. choose between view pathway members or leadingEdge genes.
                 pathway_gene_set_radio = [
                     dbc.RadioItems(

@@ -44,8 +44,20 @@ def run(config: dict, config_path: str, output_dir: str = "results") -> None:
     out = os.path.join(output_dir, "gsea")
     os.makedirs(out, exist_ok=True)
 
+    # list of output files
+    results_parquet = "results/gsea/results.parquet"
+    meta_parquet = "results/gsea/meta.parquet"
+    summaries_parquet = "results/gsea/summaries.parquet"
+
     # scan gsea df
-    df = pl.scan_csv(input_file, null_values="NA", separator="\t")
+    df = pl.scan_csv(input_file, null_values="NA", separator="\t").select(
+        adjp_col,
+        nes_col,
+        pathway_col,
+        source_col,
+        leading_edge_col,
+        *covariates
+    )
 
     # read gmt file in json format; support both .json and .json.gz
     if gmt_file.endswith('.gz'):
@@ -102,22 +114,18 @@ def run(config: dict, config_path: str, output_dir: str = "results") -> None:
         .alias("Pathway Label")
     )
 
-    # existing dict holds global "specifications"/"file"; add a sub-key per source
-    data_gsea = config["sc-deg-explorer"]["data"]["gsea"]
+    # write pathway results. Contains pval, enrichment score, pathway, covariates, barcode
+    print(f"Writing to {results_parquet}")
+    # df.select(pl.exclude(["Pathway Label", "Pathway Genes"])).sink_parquet(results_parquet) # try to bundle everything into one df because don't want to introduce another join in the back-end logic.
+    df.sink_parquet(results_parquet) # slightly redundant with repeating pathway genes
 
-    # write files per source
-    for source in sources:
-        source_lower = source.lower()
-        parquet_results = os.path.join(out, f"{source_lower}.parquet")
-        parquet_meta = os.path.join(out, f"{source_lower}_meta.parquet")
-        parquet_summaries = os.path.join(out, f"{source_lower}_summaries.parquet")
+    # write pathway-gene member relation. contains pathway, pathway label, and pathway members
+    pathway_gene_df = df.select([pathway_col, "Pathway Label", "Pathway Genes", "Source"]).unique()
+    print(f"Writing to {meta_parquet}")
+    pathway_gene_df.sink_parquet(meta_parquet)
 
-        source_df = df.filter(pl.col(source_col) == source)
-
-        pathway_gene_df = source_df.select([pathway_col, "Pathway Label", "Pathway Genes"]).unique()
-
-        # summary counts per covariate group
-        summary = source_df.group_by(covariates).agg(
+    # write pathway summary results. contains number of significan up and down regulated pathways by covariates.
+    summary = df.group_by(covariates).agg(
             pl.len().alias("N Tested"),
             (
                 (pl.col(adjp_col) < pl.lit(adjp_cutoff))
@@ -128,27 +136,47 @@ def run(config: dict, config_path: str, output_dir: str = "results") -> None:
                 & (pl.col(nes_col) < -nes_cutoff)
             ).sum().alias("N Down"),
         )
+    print(f"Writing to {summaries_parquet}")
+    summary.sink_parquet(summaries_parquet)
 
-        print(f"Writing to {parquet_results}")
-        source_df.sink_parquet(parquet_results)
-
-        print(f"Writing to {parquet_meta}")
-        pathway_gene_df.sink_parquet(parquet_meta)
-
-        print(f"Writing to {parquet_summaries}")
-        summary.sink_parquet(parquet_summaries)
-
-        data_gsea[source] = {
-            "specifications": {
-                "file_type": "parquet"
-            },
-            "files": {
-                "results": parquet_results,
-                "meta": parquet_meta,
-                "summaries": parquet_summaries
-            }
+    # write global GSEA output files into config
+    config["sc-deg-explorer"]["data"]["gsea"] = {
+        "specifications": {
+            "file_type": "parquet"
+        },
+        "files": {
+            "results": results_parquet,
+            "meta": meta_parquet,
+            "summaries": summaries_parquet
         }
-
-    # write the updated config (with per-source file locations) back to disk
+    }
+    
     with open(config_path, "w") as f:
         json.dump(config, f, indent=4)
+
+    """
+    Example outputs
+    
+        df:
+
+        pathway_gene_df:
+        ┌─────────────────────────────────┬─────────────────────────────────┬─────────────────────────────────┐
+        │ Pathway                         ┆ Pathway Label                   ┆ Pathway Genes                   │
+        │ ---                             ┆ ---                             ┆ ---                             │
+        │ str                             ┆ str                             ┆ str                             │
+        ╞═════════════════════════════════╪═════════════════════════════════╪═════════════════════════════════╡
+        │ WP_DNA_DAMAGE_RESPONSE_ONLY_AT… ┆ Dna Damage Response Only Atm D… ┆ ABL1;AKT1;AKT2;AKT3;APC;ATM;AX… │
+        │ REACTOME_INTERLEUKIN_7_SIGNALI… ┆ Interleukin 7 Signaling         ┆ BRWD1;CISH;CRLF2;H3C1;H3C10;H3… │
+        │ REACTOME_FATTY_ACID_METABOLISM  ┆ Fatty Acid Metabolism           ┆ ABCC1;ABCD1;ACAA1;ACAA2;ACACA;… │
+        │ WP_CORTICOTROPINRELEASING_HORM… ┆ Corticotropinreleasing Hormone… ┆                                 │
+        │ REACTOME_GLUCONEOGENESIS        ┆ Gluconeogenesis                 ┆ ALDOA;ALDOB;ALDOC;ENO1;ENO2;EN… │
+        │ …                               ┆ …                               ┆ …                               │
+        │ REACTOME_CASPASE_ACTIVATION_VI… ┆ Caspase Activation Via Extrins… ┆ APPL1;CASP3;CASP8;CASP9;CD14;C… │
+        │ REACTOME_SIGNALING_BY_FGFR2_IN… ┆ Signaling By Fgfr2 In Disease   ┆ FGF1;FGF10;FGF16;FGF17;FGF18;F… │
+        │ BIOCARTA_BARRESTIN_SRC_PATHWAY  ┆ Barrestin Src Pathway           ┆ ADCY1;ARRB1;DNM1;FGR;GNAS;GRK2… │
+        │ WP_DIFFERENTIATION_PATHWAY      ┆ Differentiation Pathway         ┆                                 │
+        │ BIOCARTA_INFLAM_PATHWAY         ┆ Inflam Pathway                  ┆ CD4;CSF1;CSF2;CSF3;CXCL8;HLA-D… │
+        └─────────────────────────────────┴─────────────────────────────────┴─────────────────────────────────┘
+        
+        summaries:
+    """
