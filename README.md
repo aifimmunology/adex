@@ -1,10 +1,10 @@
-# sc-deg-explorer
+### sc-deg-explorer
 
 A [Plotly Dash](https://dash.plotly.com/) web application for interactively exploring **Differentially Expressed Genes (DEGs)** from single-cell RNA sequencing experiments. Built on top of [Allen Dash Modules (ADM)](libs/allen_dash_modules/README.md), the app provides a configurable, dataset-agnostic interface that can be pointed at new datasets simply by swapping a JSON configuration file — no code changes required.
 
 ---
 
-## Table of Contents
+### Table of Contents
 
 1. [Purpose](#purpose)
 2. [Expected inputs](#expected-inputs)
@@ -14,7 +14,7 @@ A [Plotly Dash](https://dash.plotly.com/) web application for interactively expl
 
 ---
 
-## Purpose
+### Purpose
 sc-deg-explorer is designed to make DEG results from single-cell pseudobulk analyses immediately accessible to wet-lab and computational scientists alike. After running a DESeq2-based differential expression pipeline, users can point this app at the output files and interactively:
 
 - **Explore DEGs** through interactive volcano plots, MA plots, and per-covariate DEG views.
@@ -27,7 +27,7 @@ The app is designed to be deployed as an internal data portal, enabling research
 
 ---
 
-## Expected inputs
+### Expected inputs
 
 The major inputs to the program are:
 
@@ -76,7 +76,7 @@ results/
 
 ---
 
-## Usage
+### Usage
 
 This project requires uv to be installed.
 
@@ -95,14 +95,14 @@ $ uv run deg.py --config config/template.json
 
 ---
 
-## Example Output
+### Example Output
 The following screenshot is an example of a working app. After starting the app, it can be accessed via the following URL: `http://0.0.0.0:8050/`
 
 ![MA Plot](assets/images/screenshot.png)
 
 ---
 
-## Test build with Docker
+### Test build with Docker
 Local builds with Docker can be helpful before deploying to a remote server for production.
 ```bash
 docker build --platform=linux/arm64/v8 -t rheumatoid-arthritis . # 'rheumatoid-arthritis' can be any string
