@@ -2,6 +2,8 @@
 
 A [Plotly Dash](https://dash.plotly.com/) web application for interactively exploring **Differentially Expressed Genes (DEGs)** from single-cell RNA sequencing experiments. Built on top of [Allen Dash Modules (ADM)](libs/allen_dash_modules/README.md), the app provides a configurable, dataset-agnostic interface that can be pointed at new datasets simply by swapping a JSON configuration file — no code changes required.
 
+---
+
 ## Table of Contents
 
 1. [Purpose](#purpose)
@@ -9,6 +11,8 @@ A [Plotly Dash](https://dash.plotly.com/) web application for interactively expl
 3. [Example output](#example-output)
 3. [Usage](#usage)
 4. [Configuration](#configuration)
+
+---
 
 ## Purpose
 sc-deg-explorer is designed to make DEG results from single-cell pseudobulk analyses immediately accessible to wet-lab and computational scientists alike. After running a DESeq2-based differential expression pipeline, users can point this app at the output files and interactively:
@@ -20,6 +24,8 @@ sc-deg-explorer is designed to make DEG results from single-cell pseudobulk anal
 - **Browse gene panels** to quickly navigate to genes of interest.
 
 The app is designed to be deployed as an internal data portal, enabling research teams to rapidly iterate on hypotheses without writing additional analysis code.
+
+---
 
 ## Expected inputs
 
@@ -36,7 +42,7 @@ An example dataset can be found in the file <strong>input-data-examples/deseq2.x
 </details>
 
 <details>
-<summary><strong>[Optional]: Enrichment results from GSEA</strong></summary>
+<summary><strong>3. [Optional]: Enrichment results from GSEA</strong></summary>
 An example dataset can be found in the file <strong>input-data-examples/fGSEA.xlsx</strong>. Make sure to format the data in tsv.gz.
 </details>
 
@@ -44,6 +50,7 @@ An example dataset can be found in the file <strong>input-data-examples/fGSEA.xl
 
 > <u>Note on specifying covariates</u>: While there are instructions in the config file, this small piece of information is important to get right: **the order of covariates written in the config file matters**. The first covariate should reflect the group that appears on the right side of a volcano plot, and the second covariate is the left side of a volcano plot. Additional covariates can be specified without further constraints. 
 
+---
 
 ### Expected output files
 
@@ -67,6 +74,8 @@ results/
     ...
 ```
 
+---
+
 ## Usage
 
 This project requires uv to be installed.
@@ -84,10 +93,14 @@ $ uv run preprocess.py --config config/template.json
 $ uv run deg.py --config config/template.json
 ```
 
+---
+
 ## Example Output
 The following screenshot is an example of a working app. After starting the app, it can be accessed via the following URL: `http://0.0.0.0:8050/`
 
 ![MA Plot](assets/images/screenshot.png)
+
+---
 
 ## Test build with Docker
 Local builds with Docker can be helpful before deploying to a remote server for production.
