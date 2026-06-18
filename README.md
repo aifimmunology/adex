@@ -24,29 +24,26 @@ The app is designed to be deployed as an internal data portal, enabling research
 ## Expected inputs
 
 The major inputs to the program are:
-1. A configuration file **`config/template.json`** manually filled with project-specific information. The configuration file will contain documentation snippets in "_comments" keys to facilitate its completion.
-2. A series of input data files with specific data formats. The details are outlined below:
 
 <details open>
-<summary><strong>[Required]: Differential results from tools like DESeq2</strong></summary>
+<summary><strong>1. [Required]: Configuration file</strong></summary>
+Manually fill the configuration file <strong>config/template.json</strong> with project-specific details.
+</details>
 
-Add detailed documentation here, such as required columns, accepted file formats, and expected preprocessing assumptions.
-
+<details open>
+<summary><strong>2. [Required]: Differential results from tools like DESeq2</strong></summary>
+An example dataset can be found in the file <strong>input-data-examples/deseq2.xlsx</strong>. Make sure to format the data in csv.gz.
 </details>
 
 <details>
 <summary><strong>[Optional]: Enrichment results from GSEA</strong></summary>
-
-Add detailed documentation here, such as required fields, significance thresholds, and pathway source notes.
-
+An example dataset can be found in the file <strong>input-data-examples/fGSEA.xlsx</strong>. Make sure to format the data in tsv.gz.
 </details>
 
-<details>
-<summary><strong>[Optional]: Pseudobulk gene expression</strong></summary>
+> <u>Note on input data format</u>: The overall intention of the input data format is to use a set of columns to specify important combinations of independent variables, which will demarcate several DE tests into one file. These covariate columns **must** be present and match across every input data type.
 
-Add detailed documentation here, such as grouping strategy, normalization expectations, and schema details.
+> <u>Note on specifying covariates</u>: While there are instructions in the config file, this small piece of information is important to get right: **the order of covariates written in the config file matters**. The first covariate should reflect the group that appears on the right side of a volcano plot, and the second covariate is the left side of a volcano plot. Additional covariates can be specified without further constraints. 
 
-</details>
 
 ### Expected output files
 
