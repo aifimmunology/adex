@@ -51,4 +51,6 @@ site/
 
 # archive
 
-archive/
+archive/# pixi environments
+.pixi/*
+!.pixi/config.toml

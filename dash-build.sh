@@ -1,14 +1,29 @@
 #!/bin/bash
+
+#!/usr/bin/env bash
+set -euo pipefail
+
 echo "Starting apt-get"
+
 apt-get update
-apt-get install -y pkg-config python3-venv libhdf5-serial-dev
-cd /opt/dash
-ls -l
-touch requirements_linux.txt
-cat requirements_linux.txt | xargs -n 1 apt-get install -y --no-install-recommends
-touch Install.R
-Rscript Install.R
-python3 -m venv venv
-source venv/bin/activate
-python3 -m pip install --upgrade pip
-cat requirements.txt | grep -v "\#" | xargs -n 1 pip install --no-deps
+
+apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates
+
+echo "Installing Pixi"
+
+curl -fsSL https://pixi.sh/install.sh | bash
+
+# Add pixi to PATH for current shell
+export PATH="$HOME/.pixi/bin:$PATH"
+
+echo "Pixi version:"
+pixi --version
+
+echo "Installing environment from pixi.toml"
+
+# Assumes pixi.toml exists in current working directory
+pixi install --manifest-path /home/workspace/pixi.toml
+
+echo "Environment successfully created"
