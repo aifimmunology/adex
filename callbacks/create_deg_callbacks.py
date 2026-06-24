@@ -719,8 +719,9 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 Output("pathway-gene-store", "data"),
                 Input("dropdown_pathway_source", "value"),
                 Input("pathway_gene_set_radio", "value"),
+                Input("barcode", "data"),
             )
-            def update_pathway_options_given_pathway_source(source, pathway_gene_set_radio):
+            def update_pathway_options_given_pathway_source(source, pathway_gene_set_radio, barcode):
                 """
                 This callback accomplishes the following tasks:
 
@@ -756,26 +757,28 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 pathway_label_dict = dict()
 
                 # read the config file to pull up the correct file with respect to gsea source
-                gsea_files = config.dict["sc-deg-explorer"]["data"]["gsea"][source]["files"]
+                gsea_files = config.dict["sc-deg-explorer"]["data"]["gsea"]["files"]
 
                 # 0. the following pulls the correct set of pathway and genes based on user selection on the radio
-                if pathway_gene_set_radio == 'Pathway Genes':
-                    gsea_meta = pl.read_parquet(gsea_files["meta"], columns=["Pathway", "Pathway Label", "Pathway Genes"])
-                    pathways =  gsea_meta.select("Pathway").to_series()
-                    pathway_labels =  gsea_meta.select("Pathway Label").to_series()
-                    pathway_genes =  gsea_meta.select("Pathway Genes").to_series()
-                elif pathway_gene_set_radio == 'leadingEdge':
-                    gsea_result = pl.read_parquet(gsea_files["results"], columns=["Pathway", "Pathway Label", "leadingEdge"])
-                    pathways =  gsea_result.select("Pathway").to_series()
-                    pathway_labels =  gsea_result.select("Pathway Label").to_series()
-                    pathway_genes =  gsea_result.select("leadingEdge").to_series()
+
+                # establish pathway and labels
+                gsea_lf = pl.scan_parquet(gsea_files["results"]).filter(
+                    pl.col("barcode") == barcode,
+                    pl.col("Source") == source
+                )
+                pathways = gsea_lf.select("Pathway").collect().to_series()
+                pathway_labels = gsea_lf.select("Pathway Label").collect().to_series()
+
+                if pathway_gene_set_radio == "Pathway Genes":
+                    pathway_genes = gsea_lf.select("Pathway Genes").collect().to_series()
+                elif pathway_gene_set_radio == "leadingEdge":
+                    pathway_genes = gsea_lf.select("leadingEdge").collect().to_series()
 
                 # use this loop to populate dicts for tasks #2 and #3
                 for pathway, label, genes in zip(pathways, pathway_labels, pathway_genes):
                     if label is not None and genes is not None:
                         pathway_label_dict[pathway] = label
-                        delimiter = ',' if pathway_gene_set_radio == 'leadingEdge' else ';'
-                        pathway_gene_dict[pathway] = tuple(genes.split(delimiter))
+                        pathway_gene_dict[pathway] = tuple(genes.split(";"))
 
                 # serialize dictionaries and send as output
                 pathway_label_serialized = b64encode(dumps(pathway_label_dict).encode('utf-8')).decode('utf-8')
@@ -804,43 +807,25 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 if barcode is None:
                     return no_update
 
-                # NOTE: we cannot re-initialize a volcano_gsea because the previously made one
-                # with an empty p_col and es_col variables is more 'globally' scoped than below.
-                # We can only modify the attributes of the previously-made object and have the
-                # changes propagate.
+                file_type=config.dict["sc-deg-explorer"]["data"]["gsea"]["specifications"]["file_type"]
 
-                # volcano_gsea = adm.VolcanoPlot(
-                #     id="volcano_gsea",
-                #     section_title="GSEA Pathways",
-                #     p_col=config.dict["data"]["gsea"][source]["specifications"]["p_col"],
-                #     es_col=config.dict["data"]["gsea"][source]["specifications"]["es_col"]
-                # )
+                results_file=config.dict["sc-deg-explorer"]["data"]["gsea"]["files"]["results"]
 
-                # given a pre-made volcano plot, adjust its attributes.
-                volcano_gsea.p_col = config.dict["sc-deg-explorer"]["data"]["gsea"]["specifications"]["p_col"]
-                volcano_gsea.lfc_col = config.dict["sc-deg-explorer"]["data"]["gsea"]["specifications"]["es_col"]
-                volcano_gsea.nlp_col = f"-log2({volcano_gsea.p_col})"
-
-                # dynamically determine the class that will load the data.
-                file_type=config.dict["sc-deg-explorer"]["data"]["gsea"][source]["specifications"]["file_type"]
-
-                results_file=config.dict["sc-deg-explorer"]["data"]["gsea"][source]["files"]["results"]
-                meta_file=config.dict["sc-deg-explorer"]["data"]["gsea"][source]["files"]["meta"]
-
-                p_cutoff = config.dict["sc-deg-explorer"]["data"]["gsea"]["specifications"]["log2_p_cutoff"]
-                es_cutoff = config.dict["sc-deg-explorer"]["data"]["gsea"]["specifications"]["es_cutoff"]
+                p_cutoff = config.dict["sc-deg-explorer"]["preprocess"]["gsea"]["adjp_cutoff"]
+                es_cutoff = config.dict["sc-deg-explorer"]["preprocess"]["gsea"]["nes_cutoff"]
 
                 if file_type == "parquet":
 
                     # define input columns to read
-                    df_columns = labels + [volcano_gsea.lfc_col, volcano_gsea.p_col, "Pathway", "barcode", "leadingEdge"]
-                    if "Foreground" not in labels:
-                        df_columns.append("Foreground")
-                    if "Background" not in labels:
-                        df_columns.append("Background")
+                    df_columns = [volcano_gsea.lfc_col, volcano_gsea.p_col, "Pathway", "Source", "Pathway Label", "barcode"]
 
                     # import gsea results
-                    df = pl.scan_parquet(results_file).select(df_columns).filter(pl.col("barcode") == barcode)
+                    df = pl.scan_parquet(results_file).select(
+                        df_columns
+                    ).filter(
+                        pl.col("barcode") == barcode,
+                        pl.col("Source") == source
+                    )
                     if df.head(1).collect().is_empty():
                         return None
 
@@ -863,18 +848,11 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                         .alias("Category")
                     )
 
-                    # join df with meta file to get Pathway Label and gene members
-                    meta_df = pl.scan_parquet(meta_file).select(["Pathway", "Pathway Label"])
-                    df = df.join(meta_df, on='Pathway', how='inner')
-
-                    # cast float64 to float32 then actualize DF
+                    # cast float64 to float32
                     df = df.cast({pl.Float64: pl.Float32})
 
-                    # export data
-                    gsea_df = serialize_lazyframe(df)
-
                     # return the dataframe
-                    return gsea_df
+                    return serialize_lazyframe(df)
 
             @callback(
                 Output(volcano_gsea.id, 'figure'),
@@ -882,13 +860,15 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 Input('toggle-dark-mode', 'value'),
                 Input('pathway-selection-store', 'data'),
                 State('pathway-label-store', 'data'),
+                Input('covariate-values', 'data'),
                 prevent_initial_call=True
             )
             def plot_volcano_gsea(
                 df,
                 light,
                 pathway_selection_store,
-                pathway_label_store
+                pathway_label_store,
+                covariates
             ):
 
                 if df is None:
@@ -912,8 +892,6 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 # import data
                 df = deserialize_lazyframe(df).collect()
-                
-                # breakpoint()
 
                 # plot figure
                 fig = volcano_gsea.plot(
@@ -932,8 +910,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     "<extra></extra>"
                 )
 
-                fig.add_annotation(text=f'Higher in {df["Foreground"][0]}', showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
-                fig.add_annotation(text=f'Higher in {df["Background"][0]}', showarrow=False, x=0, y=1.05, xanchor='left', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
+                fig.add_annotation(text=f'Higher in {covariates[0]}', showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
+                fig.add_annotation(text=f'Higher in {covariates[1]}', showarrow=False, x=0, y=1.05, xanchor='left', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
 
                 if pathway_selection_store is not None:
 
@@ -987,9 +965,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 df = pl.LazyFrame.deserialize(BytesIO(b64decode(df)))
 
                 # clean data
-                df = df.sort(
-                    "Pathway Label"
-                ).filter(
+                df = df.sort("Pathway Label").filter(
                     pl.col("Pathway Label").is_not_null()
                 )
 
@@ -1030,7 +1006,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     ["Pathway", "Pathway Label", pl.all().exclude(["Pathway", "Pathway Label"])]
                 )
 
-                fields = make_ag_grid_column_filters(df, exclude=["Pathway"])
+                fields = make_ag_grid_column_filters(df, exclude=["Pathway", "barcode"])
 
                 # trigger callback if active tab
                 if active_tab == "Pathway Table":

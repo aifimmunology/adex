@@ -1,4 +1,7 @@
 #!/bin/bash
-cd /opt/dash
-source venv/bin/activate
-python3 app.py
+
+filepath=$(dirname "$APP_FILEPATH")
+filename=$(basename "$APP_FILEPATH")
+
+cd $filepath
+pixi run python3 $filename
