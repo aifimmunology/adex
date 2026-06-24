@@ -22,7 +22,7 @@ ENV APP_FILEPATH=${APP_FILEPATH}
 ENTRYPOINT ["/home/workspace/dash-entrypoint.sh"]
 
 # locally build docker image on a M-series Mac computer. only use with debian container
-# docker buildx build --tag sc-deg-explorer:simplify-gsea
+# docker buildx build --tag sc-deg-explorer:simplify-gsea .
 
 # run docker image
 # docker run -p 8050:8050 sc-deg-explorer:simplify-gsea
