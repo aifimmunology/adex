@@ -3,8 +3,9 @@ from io import BytesIO
 from json import loads, dumps
 from base64 import b64encode, b64decode
 
-from dash import html, Input, Output, State, callback, ALL, no_update, ctx
+from dash import html, Input, Output, State, callback, ALL, no_update, Patch
 
+import plotly.io as pio
 import plotly.graph_objects as go
 from plotly.express import scatter
 
@@ -14,17 +15,28 @@ import polars as pl
 
 import allen_dash_modules as adm
 
-from src.utils import highlight_gene_members
 from src.utils import highlight_point_with_label
-from src.utils import highlight_selected_gene
 from src.utils import make_ag_grid_column_filters
 from src.utils import hex_to_rgba
 from src.utils import serialize_lazyframe
 from src.utils import deserialize_lazyframe
 from src.utils import patch_figure_theme
+from src.utils import gene_highlight_fields
+from src.utils import pathway_highlight_fields
+from src.utils import add_gene_pathway_slots
+from src.utils import write_gene_pathway_figure
+from src.utils import write_gene_pathway_patch
+from src.utils import labeled_point_fields
+from src.utils import add_labeled_point_slot
+from src.utils import write_labeled_point_figure
+from src.utils import write_labeled_point_patch
 
 from src.mediators.GeneSelectionMediator import GeneSelectionMediator
 from src.mediators.PathwaySelectionMediator import PathwaySelectionMediator
+
+# override plot background in plotly_dark template
+pio.templates["plotly_dark"].layout.plot_bgcolor = "#212529"
+pio.templates["plotly_dark"].layout.paper_bgcolor = "#212529"
 
 def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
     """
@@ -195,13 +207,26 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
         # DESeq2 volcano callback to plot figure
         volcano_deg_plot = components["volcano_deg"]
 
+        # The volcano figure is driven by two callbacks that share the same
+        # fixed figure layout:
+        #   * plot_volcano_deg  -> full (re)build, only when the data changes.
+        #   * patch_volcano_deg -> lightweight Patch for theme / gene / pathway
+        #                          changes (no full regeneration).
+        #
+        # Both manipulate the same dedicated "highlight" slots, addressed by
+        # negative index so they are stable regardless of how many base
+        # category traces the scatter produces:
+        #   * data[-2]              -> pathway-member highlight trace
+        #   * data[-1]              -> selected-gene highlight trace
+        #   * layout.annotations[-1] -> selected-gene text label
+
         @callback(
             Output(volcano_deg_plot.id, 'figure'),
             Input('volcano-deg-df', 'data'),
-            Input('toggle-dark-mode', 'value'),
-            Input('pathway-selection-store', 'data'),
-            Input('gene-selection-store', 'data'),
-            Input('pathway-gene-store', 'data'),
+            State('toggle-dark-mode', 'value'),
+            State('pathway-selection-store', 'data'),
+            State('gene-selection-store', 'data'),
+            State('pathway-gene-store', 'data'),
             prevent_initial_call=True
         )
         def plot_volcano_deg(
@@ -211,11 +236,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
             gene,
             pathway_gene_store
         ):
-
-            # patch figure theme if light toggle
-            if ctx.triggered_id == "toggle-dark-mode":
-                fig = patch_figure_theme(light)
-                return fig
+            """Full (re)build of the base figure. Runs only when the data changes."""
 
             # import data
             df = deserialize_lazyframe(df).collect()
@@ -237,52 +258,65 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     "<extra></extra>",
             )
 
-            # add gene expression direction labels
+            # add gene expression direction labels (annotations [0] and [1])
             left_annotation_text = "Higher in <span style='color:{color}'>{text}</span>".format(color=volcano_deg_plot.point_colors["up-regulated"], text=df["Foreground"][0])
             right_annotation_text = "Higher in <span style='color:{color}'>{text}</span>".format(color=volcano_deg_plot.point_colors["down-regulated"], text=df["Background"][0])
             fig.add_annotation(text=left_annotation_text, showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
             fig.add_annotation(text=right_annotation_text, showarrow=False, x=0, y=1.05, xanchor='left', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
 
-            # highlight gene members if pathway was selected
-            if pathway_selection_store is not None:
-
-                # de-serialize encoded json
-                pathway_gene_store = loads(b64decode(pathway_gene_store.encode('utf-8')).decode('utf-8'))
-
-                gene_members = pathway_gene_store[pathway_selection_store]
-                highlight_gene_members(
-                    df = df,
-                    fig = fig,
-                    feature = volcano_deg_plot.gene_col,
-                    genes = gene_members,
-                    x_col=volcano_deg_plot.lfc_col,
-                    y_col=volcano_deg_plot.nlp_col,
-                    color_map=volcano_deg_plot.point_colors
-                )
-
-            # highlight gene with respect to gene-selection-store
-            if gene is not None:
-
-                # print custom message if gene is not expressed.
-                if df.filter(pl.col(volcano_deg_plot.gene_col) == gene).shape[0] == 0:
-                    fig.update_layout(
-                        title=f"Warning: <b>{gene}</b> is not expressed in these conditions"
-                    )
-
-                else:
-
-                    highlight_selected_gene(
-                        df = df,
-                        fig = fig,
-                        feature = volcano_deg_plot.gene_col,
-                        gene = gene,
-                        x_col=volcano_deg_plot.lfc_col,
-                        y_col=volcano_deg_plot.nlp_col,
-                        color_map=volcano_deg_plot.point_colors,
-                        title=None
-                    )
+            # add highlight placeholder slots and populate from current selection
+            # state so a data refresh preserves any active pathway / gene highlight.
+            add_gene_pathway_slots(fig)
+            write_gene_pathway_figure(
+                fig,
+                pathway_highlight_fields(df, volcano_deg_plot, pathway_selection_store, pathway_gene_store, volcano_deg_plot.lfc_col, volcano_deg_plot.nlp_col),
+                gene_highlight_fields(df, volcano_deg_plot, gene, volcano_deg_plot.lfc_col, volcano_deg_plot.nlp_col),
+                gene,
+                missing_warning=True,
+            )
 
             return fig
+
+        @callback(
+            Output(volcano_deg_plot.id, 'figure', allow_duplicate=True),
+            Input('toggle-dark-mode', 'value'),
+            Input('pathway-selection-store', 'data'),
+            Input('gene-selection-store', 'data'),
+            Input('pathway-gene-store', 'data'),
+            State('volcano-deg-df', 'data'),
+            prevent_initial_call=True
+        )
+        def patch_volcano_deg(
+            light,
+            pathway_selection_store,
+            gene,
+            pathway_gene_store,
+            df
+        ):
+            """Lightweight Patch for theme / gene / pathway changes. Writes into
+            the dedicated highlight slots without regenerating the base scatter."""
+
+            patched = Patch()
+
+            # theme toggle
+            patched['layout']['template'] = pio.templates["plotly_white" if light else "plotly_dark"]
+
+            # nothing to highlight until the base figure exists.
+            if df is None:
+                return patched
+
+            # highlight coordinates require the data, taken as State (no rebuild).
+            df = deserialize_lazyframe(df).collect()
+
+            write_gene_pathway_patch(
+                patched,
+                pathway_highlight_fields(df, volcano_deg_plot, pathway_selection_store, pathway_gene_store, volcano_deg_plot.lfc_col, volcano_deg_plot.nlp_col),
+                gene_highlight_fields(df, volcano_deg_plot, gene, volcano_deg_plot.lfc_col, volcano_deg_plot.nlp_col),
+                gene,
+                missing_warning=True,
+            )
+
+            return patched
 
         # another callback to configure behavior of covariates_df_grid
         @callback(
@@ -542,22 +576,23 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 serialized_df = serialize_lazyframe(df)
                 return serialized_df
 
+            # The MA figure follows the same split pattern as the DEG volcano:
+            #   make_ma_plot   -> full (re)build, only when the data changes.
+            #   patch_ma_plot  -> Patch for theme / gene / pathway changes.
+            # Highlight slots (shared helpers): data[-2] pathway, data[-1] gene,
+            # annotations[-1] gene label. MA uses mean_col (x) and lfc_col (y).
             @callback(
                 Output(ma_plot.id, 'figure'),
                 Input("ma-df-store", 'data'),
-                Input("es-cutoff-store", "data"),
-                Input("gene-selection-store", "data"),
-                Input("pathway-gene-store", "data"),
-                Input("pathway-selection-store", "data"),
-                Input("toggle-dark-mode", "value"),
+                State("es-cutoff-store", "data"),
+                State("gene-selection-store", "data"),
+                State("pathway-gene-store", "data"),
+                State("pathway-selection-store", "data"),
+                State("toggle-dark-mode", "value"),
                 prevent_initial_call=True
             )
             def make_ma_plot(df, es_cutoff, gene, pathway_gene_store, pathway, light):
-
-                # patch figure theme if light toggle
-                if ctx.triggered_id == "toggle-dark-mode":
-                    fig = patch_figure_theme(light)
-                    return fig
+                """Full (re)build of the MA figure. Runs only when the data changes."""
 
                 # import data
                 df = deserialize_lazyframe(df).collect()
@@ -579,35 +614,47 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 fig.add_annotation(text=left_annotation_text, showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
                 fig.add_annotation(text=right_annotation_text, showarrow=False, x=1, y=0, xanchor='right', yanchor='bottom', xref='paper', yref='paper', font=dict(size=16))
 
-                if pathway is not None:
-
-                    # de-serialize encoded json
-                    pathway_gene_store = loads(b64decode(pathway_gene_store.encode('utf-8')).decode('utf-8'))
-
-                    gene_members = pathway_gene_store[pathway]
-                    highlight_gene_members(
-                        df = df,
-                        fig = fig,
-                        feature = ma_plot.gene_col,
-                        genes = gene_members,
-                        x_col=ma_plot.mean_col,
-                        y_col=ma_plot.lfc_col,
-                        color_map=ma_plot.point_colors
-                    )
-
-                if gene is not None:
-                    highlight_selected_gene(
-                        df = df,
-                        fig = fig,
-                        feature = ma_plot.gene_col,
-                        gene = gene,
-                        x_col=ma_plot.mean_col,
-                        y_col=ma_plot.lfc_col,
-                        color_map=ma_plot.point_colors,
-                        title=None
-                    )
+                add_gene_pathway_slots(fig)
+                write_gene_pathway_figure(
+                    fig,
+                    pathway_highlight_fields(df, ma_plot, pathway, pathway_gene_store, ma_plot.mean_col, ma_plot.lfc_col),
+                    gene_highlight_fields(df, ma_plot, gene, ma_plot.mean_col, ma_plot.lfc_col),
+                    gene,
+                    missing_warning=False,
+                )
 
                 return fig
+
+            @callback(
+                Output(ma_plot.id, 'figure', allow_duplicate=True),
+                Input("toggle-dark-mode", "value"),
+                Input("gene-selection-store", "data"),
+                Input("pathway-gene-store", "data"),
+                Input("pathway-selection-store", "data"),
+                State("ma-df-store", 'data'),
+                prevent_initial_call=True
+            )
+            def patch_ma_plot(light, gene, pathway_gene_store, pathway, df):
+                """Lightweight Patch for theme / gene / pathway changes on the MA plot."""
+
+                patched = Patch()
+                patched['layout']['template'] = pio.templates["plotly_white" if light else "plotly_dark"]
+
+                # nothing to highlight until the base figure exists.
+                if df is None:
+                    return patched
+
+                df = deserialize_lazyframe(df).collect()
+
+                write_gene_pathway_patch(
+                    patched,
+                    pathway_highlight_fields(df, ma_plot, pathway, pathway_gene_store, ma_plot.mean_col, ma_plot.lfc_col),
+                    gene_highlight_fields(df, ma_plot, gene, ma_plot.mean_col, ma_plot.lfc_col),
+                    gene,
+                    missing_warning=False,
+                )
+
+                return patched
 
         if components.get("boxplot_pb"):
 
@@ -854,13 +901,17 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     # return the dataframe
                     return serialize_lazyframe(df)
 
+            # GSEA figure split: full rebuild on data change (which also covers
+            # covariate changes, since gsea-df-store rebuilds per covariate);
+            # Patch for theme / pathway-point selection. Single labeled-point
+            # highlight slot: data[-1] point, annotations[-1] arrow label.
             @callback(
                 Output(volcano_gsea.id, 'figure'),
                 Input('gsea-df-store', 'data'),
-                Input('toggle-dark-mode', 'value'),
-                Input('pathway-selection-store', 'data'),
+                State('toggle-dark-mode', 'value'),
+                State('pathway-selection-store', 'data'),
                 State('pathway-label-store', 'data'),
-                Input('covariate-values', 'data'),
+                State('covariate-values', 'data'),
                 prevent_initial_call=True
             )
             def plot_volcano_gsea(
@@ -870,6 +921,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 pathway_label_store,
                 covariates
             ):
+                """Full (re)build of the GSEA figure. Runs only when the data changes."""
 
                 if df is None:
                     template = "plotly_white" if light else "plotly_dark"
@@ -883,11 +935,6 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                         showarrow=False,
                         font=dict(size=18)
                     )
-                    return fig
-
-                # patch figure theme if light toggle
-                if ctx.triggered_id == "toggle-dark-mode":
-                    fig = patch_figure_theme(light)
                     return fig
 
                 # import data
@@ -913,23 +960,59 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 fig.add_annotation(text=f'Higher in {covariates[0]}', showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
                 fig.add_annotation(text=f'Higher in {covariates[1]}', showarrow=False, x=0, y=1.05, xanchor='left', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
 
-                if pathway_selection_store is not None:
+                # resolve selected pathway's label, then highlight that point
+                pathway_label = None
+                if pathway_selection_store is not None and pathway_label_store is not None:
+                    label_map = loads(b64decode(pathway_label_store.encode('utf-8')).decode('utf-8'))
+                    pathway_label = label_map[pathway_selection_store]
 
-                    # de-serialize pathway label store
-                    pathway_label_store = loads(b64decode(pathway_label_store.encode('utf-8')).decode('utf-8'))
-
-                    highlight_point_with_label(
-                        df = df,
-                        fig = fig,
-                        feature_col = "Pathway Label",
-                        feature_value = pathway_label_store[pathway_selection_store],
-                        x_col=volcano_gsea.lfc_col,
-                        y_col=volcano_gsea.nlp_col,
-                        color_map=volcano_gsea.point_colors,
-                        title=True
-                    )
+                add_labeled_point_slot(fig)
+                write_labeled_point_figure(
+                    fig,
+                    labeled_point_fields(
+                        df, "Pathway Label", pathway_label,
+                        volcano_gsea.lfc_col, volcano_gsea.nlp_col, volcano_gsea.point_colors,
+                    ),
+                    set_title=True,
+                )
 
                 return fig
+
+            @callback(
+                Output(volcano_gsea.id, 'figure', allow_duplicate=True),
+                Input('toggle-dark-mode', 'value'),
+                Input('pathway-selection-store', 'data'),
+                State('pathway-label-store', 'data'),
+                State('gsea-df-store', 'data'),
+                prevent_initial_call=True
+            )
+            def patch_volcano_gsea(light, pathway_selection_store, pathway_label_store, df):
+                """Lightweight Patch for theme / pathway-point selection on the GSEA plot."""
+
+                patched = Patch()
+                patched['layout']['template'] = pio.templates["plotly_white" if light else "plotly_dark"]
+
+                # df None -> the "no results" placeholder figure has no slots.
+                if df is None:
+                    return patched
+
+                df = deserialize_lazyframe(df).collect()
+
+                pathway_label = None
+                if pathway_selection_store is not None and pathway_label_store is not None:
+                    label_map = loads(b64decode(pathway_label_store.encode('utf-8')).decode('utf-8'))
+                    pathway_label = label_map[pathway_selection_store]
+
+                write_labeled_point_patch(
+                    patched,
+                    labeled_point_fields(
+                        df, "Pathway Label", pathway_label,
+                        volcano_gsea.lfc_col, volcano_gsea.nlp_col, volcano_gsea.point_colors,
+                    ),
+                    set_title=True,
+                )
+
+                return patched
 
             # GSEA AgGrid Table
             @callback(
@@ -1040,16 +1123,21 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 return False
 
             # make the plot
+            # This plot's data store rebuilds on gene AND covariate changes, so
+            # every highlight-affecting input already triggers a full rebuild.
+            # Only the theme toggle is patchable -> handled by a separate Patch
+            # callback; everything else stays in the full build.
             @callback(
                 Output(deg_by_covariates_plot.id, "figure"),
                 Input("deg-by-covariates-df-store", "data"),
-                Input("toggle-dark-mode", "value"),
-                Input("gene-selection-store", "data"),
-                Input("covariate-labels", "data"),
-                Input("covariate-values", "data"),
+                State("toggle-dark-mode", "value"),
+                State("gene-selection-store", "data"),
+                State("covariate-labels", "data"),
+                State("covariate-values", "data"),
                 prevent_initial_call=True
             )
             def plot_deg_by_covariates_plot(df, light, gene, labels, values):
+                """Full (re)build. Runs on data change (gene / covariate driven)."""
 
                 # import data
                 df = deserialize_lazyframe(df).collect()
@@ -1122,6 +1210,15 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                 )
 
                 return fig
+
+            @callback(
+                Output(deg_by_covariates_plot.id, "figure", allow_duplicate=True),
+                Input("toggle-dark-mode", "value"),
+                prevent_initial_call=True
+            )
+            def patch_deg_by_covariates_theme(light):
+                """Theme-only Patch (all other inputs rebuild the data store)."""
+                return patch_figure_theme(light)
 
             # allow click to change dropdown covariates. Acts like a mediator!
             @callback(

@@ -3,6 +3,7 @@ Shared functions across different data apps.
 """
 import argparse
 from os import PathLike
+from json import loads
 from textwrap import wrap
 from base64 import b64encode, b64decode
 from io import BytesIO
@@ -379,3 +380,238 @@ def patch_figure_theme(light: bool) -> Patch:
     fig = Patch()
     fig['layout']['template'] = pio.templates[template]
     return fig
+
+# -----------------------------------------------------------------------------
+# Patchable highlight helpers
+#
+# These support figures that are built once (full plot) and then updated with
+# dash.Patch instead of being regenerated. The highlight traces / annotations
+# are appended LAST so they render on top and so their NEGATIVE indices stay
+# stable regardless of how many base "Category" traces the scatter produced.
+#
+# Two highlight shapes are supported:
+#   * gene + pathway-member highlight (VolcanoPlot DEG, MAPlot)
+#       data[-2]              -> pathway-member highlight trace
+#       data[-1]              -> selected-gene highlight trace
+#       layout.annotations[-1] -> selected-gene text label
+#   * single labeled point (GSEA pathway point, covariate condition point)
+#       data[-1]              -> highlight point trace
+#       layout.annotations[-1] -> arrow text label
+#
+# For every plot:
+#   base callback  -> build figure, add_*_slots(fig), write_*_figure(fig, ...)
+#   patch callback -> Patch(); write_*_patch(patched, ...)  (+ theme template)
+# -----------------------------------------------------------------------------
+
+def gene_highlight_fields(df, plot, gene, x_col, y_col):
+    """Fields for the selected-gene highlight. Returns {'missing': True} if the
+    gene is absent from df, or None when no gene is selected."""
+    if gene is None:
+        return None
+    gene_df = df.filter(pl.col(plot.gene_col) == gene)
+    if gene_df.height == 0:
+        return {"missing": True}
+    return {
+        "x": gene_df[x_col].to_list(),
+        "y": gene_df[y_col].to_list(),
+        "color": plot.point_colors[gene_df["Category"][0]],
+    }
+
+def pathway_highlight_fields(df, plot, pathway_selection, pathway_gene_store, x_col, y_col):
+    """Fields for the pathway-member highlight, or None when nothing to show."""
+    if pathway_selection is None or pathway_gene_store is None:
+        return None
+    store = loads(b64decode(pathway_gene_store.encode('utf-8')).decode('utf-8'))
+    members = store[pathway_selection]
+    filtered = df.filter(pl.col(plot.gene_col).is_in(members))
+    if filtered.height == 0:
+        return None
+    return {
+        "x": filtered[x_col].to_list(),
+        "y": filtered[y_col].to_list(),
+        "color": [plot.point_colors[c] for c in filtered["Category"]],
+    }
+
+def add_gene_pathway_slots(fig) -> None:
+    """Append the gene + pathway-member highlight placeholders. Call AFTER the
+    base figure (and its direction annotations) is built."""
+    # selected-gene text label -> annotations[-1]
+    fig.add_annotation(
+        text="", x=0, y=0, xref='x', yref='y',
+        font=dict(size=20, weight="bold"),
+        yshift=20, showarrow=False, visible=False,
+    )
+    # pathway-member highlight -> data[-2]
+    fig.add_trace(go.Scattergl(
+        x=[], y=[], mode="markers", marker_size=12, marker_line_width=2,
+        marker_line_color="#8b1ac4", marker_opacity=0.9,
+        showlegend=False, visible=False,
+    ))
+    # selected-gene highlight -> data[-1]
+    fig.add_trace(go.Scattergl(
+        x=[], y=[], mode="markers", marker_size=12, marker_line_width=2,
+        showlegend=False, visible=False,
+    ))
+
+def write_gene_pathway_figure(fig, pathway_fields, gene_fields, gene, missing_warning=False) -> None:
+    """Populate the gene + pathway highlight slots on a freshly built figure."""
+    if pathway_fields is not None:
+        fig.data[-2].x = pathway_fields["x"]
+        fig.data[-2].y = pathway_fields["y"]
+        fig.data[-2].marker.color = pathway_fields["color"]
+        fig.data[-2].visible = True
+
+    if gene_fields is None:
+        return
+    if gene_fields.get("missing"):
+        if missing_warning:
+            fig.update_layout(title=f"Warning: <b>{gene}</b> is not expressed in these conditions")
+        return
+
+    fig.data[-1].x = gene_fields["x"]
+    fig.data[-1].y = gene_fields["y"]
+    fig.data[-1].marker.color = gene_fields["color"]
+    fig.data[-1].visible = True
+    ann = fig.layout.annotations[-1]
+    ann.text = gene
+    ann.x = gene_fields["x"][0]
+    ann.y = gene_fields["y"][0]
+    ann.visible = True
+    fig.update_layout(title=f"Selected Gene: <b>{gene}</b>")
+
+def write_gene_pathway_patch(patched, pathway_fields, gene_fields, gene, missing_warning=False) -> None:
+    """Patch the gene + pathway highlight slots on an existing figure."""
+    # pathway-member highlight -> trace [-2]
+    if pathway_fields is not None:
+        patched['data'][-2]['x'] = pathway_fields["x"]
+        patched['data'][-2]['y'] = pathway_fields["y"]
+        patched['data'][-2]['marker']['color'] = pathway_fields["color"]
+        patched['data'][-2]['visible'] = True
+    else:
+        patched['data'][-2]['x'] = []
+        patched['data'][-2]['y'] = []
+        patched['data'][-2]['visible'] = False
+
+    # selected-gene highlight -> trace [-1] + annotation [-1] + title
+    if gene_fields is None:
+        patched['data'][-1]['x'] = []
+        patched['data'][-1]['y'] = []
+        patched['data'][-1]['visible'] = False
+        patched['layout']['annotations'][-1]['visible'] = False
+        patched['layout']['title']['text'] = ""
+    elif gene_fields.get("missing"):
+        patched['data'][-1]['visible'] = False
+        patched['layout']['annotations'][-1]['visible'] = False
+        patched['layout']['title']['text'] = (
+            f"Warning: <b>{gene}</b> is not expressed in these conditions" if missing_warning else ""
+        )
+    else:
+        patched['data'][-1]['x'] = gene_fields["x"]
+        patched['data'][-1]['y'] = gene_fields["y"]
+        patched['data'][-1]['marker']['color'] = gene_fields["color"]
+        patched['data'][-1]['visible'] = True
+        patched['layout']['annotations'][-1]['text'] = gene
+        patched['layout']['annotations'][-1]['x'] = gene_fields["x"][0]
+        patched['layout']['annotations'][-1]['y'] = gene_fields["y"][0]
+        patched['layout']['annotations'][-1]['visible'] = True
+        patched['layout']['title']['text'] = f"Selected Gene: <b>{gene}</b>"
+
+def labeled_point_fields(df, feature_col, feature_value, x_col, y_col, color_map):
+    """Fields for a single annotated 'labeled point' highlight (GSEA pathway
+    point, covariate condition point). Returns one of:
+        None                                    -> nothing selected
+        {"title": <msg>}                        -> point unavailable / no coords
+        {"x","y","color","label","ax","title"}  -> highlight the point
+    Mirrors highlight_point_with_label().
+    """
+    if feature_value is None:
+        return None
+
+    filtered = df.filter(pl.col(feature_col) == feature_value)
+    if filtered.height == 0:
+        return {"title": f"Results for <b>{feature_value}</b> are unavailable"}
+    if filtered.select([x_col, y_col]).drop_nulls().height == 0:
+        return {"title": f"Warning: no gene expression in <b>{feature_value}</b>"}
+
+    x = filtered[x_col][0]
+    y = filtered[y_col][0]
+
+    # in-plot label, wrapped if long
+    label = feature_value
+    if len(feature_value) > 40:
+        label = "<br>".join(wrap(feature_value, width=40))
+
+    return {
+        "x": x,
+        "y": y,
+        "color": color_map[filtered["Category"][0]],
+        "label": label,
+        "ax": -10 if x > 0 else 10,
+        "title": f"Selected Feature: <b>{feature_value}</b>",
+    }
+
+def add_labeled_point_slot(fig) -> None:
+    """Append the labeled-point highlight placeholders. Call AFTER the base
+    figure (and its direction annotations) is built."""
+    # arrow text label -> annotations[-1]
+    fig.add_annotation(
+        text="", x=0, y=0, xref='x', yref='y',
+        font=dict(size=20, weight="bold"),
+        xshift=-1, yshift=7,
+        showarrow=True, arrowhead=2, arrowwidth=2, ax=-10, ay=-40,
+        visible=False,
+    )
+    # highlight point -> data[-1]
+    fig.add_trace(go.Scattergl(
+        x=[], y=[], mode="markers", marker_size=12, marker_line_width=2,
+        showlegend=False, visible=False,
+    ))
+
+def write_labeled_point_figure(fig, fields, set_title=True) -> None:
+    """Populate the labeled-point highlight slot on a freshly built figure."""
+    if fields is None:
+        return
+    if "label" not in fields:  # unavailable / no coords -> title message only
+        if set_title:
+            fig.update_layout(title=dict(text=fields["title"]))
+        return
+    fig.data[-1].x = [fields["x"]]
+    fig.data[-1].y = [fields["y"]]
+    fig.data[-1].marker.color = fields["color"]
+    fig.data[-1].visible = True
+    ann = fig.layout.annotations[-1]
+    ann.text = fields["label"]
+    ann.x = fields["x"]
+    ann.y = fields["y"]
+    ann.ax = fields["ax"]
+    ann.visible = True
+    if set_title:
+        fig.update_layout(title=dict(text=fields["title"]))
+
+def write_labeled_point_patch(patched, fields, set_title=True) -> None:
+    """Patch the labeled-point highlight slot on an existing figure."""
+    if fields is None:
+        patched['data'][-1]['x'] = []
+        patched['data'][-1]['y'] = []
+        patched['data'][-1]['visible'] = False
+        patched['layout']['annotations'][-1]['visible'] = False
+        if set_title:
+            patched['layout']['title']['text'] = ""
+        return
+    if "label" not in fields:
+        patched['data'][-1]['visible'] = False
+        patched['layout']['annotations'][-1]['visible'] = False
+        if set_title:
+            patched['layout']['title']['text'] = fields["title"]
+        return
+    patched['data'][-1]['x'] = [fields["x"]]
+    patched['data'][-1]['y'] = [fields["y"]]
+    patched['data'][-1]['marker']['color'] = fields["color"]
+    patched['data'][-1]['visible'] = True
+    patched['layout']['annotations'][-1]['text'] = fields["label"]
+    patched['layout']['annotations'][-1]['x'] = fields["x"]
+    patched['layout']['annotations'][-1]['y'] = fields["y"]
+    patched['layout']['annotations'][-1]['ax'] = fields["ax"]
+    patched['layout']['annotations'][-1]['visible'] = True
+    if set_title:
+        patched['layout']['title']['text'] = fields["title"]

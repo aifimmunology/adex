@@ -116,11 +116,13 @@ class Deseq2ReaderParquet(Deseq2Reader):
         self.gene_col = gene_col
 
         @callback(
-            Output(self.pre_store, 'data'),
+            Output(self.store, 'data'),
             Input('barcode', 'data'),
+            Input('p-cutoff-store', 'data'),
+            Input('es-cutoff-store', 'data'),
             prevent_initial_call=True
         )
-        def DeseqReaderParquet01(barcode):
+        def DeseqReaderParquet01(barcode, p_cutoff, es_cutoff):
 
             if barcode is None:
                 return no_update
@@ -148,22 +150,6 @@ class Deseq2ReaderParquet(Deseq2Reader):
                 pl.lit(background).alias("Background")
             )
 
-            # serialize data to pass onto next callback
-            serialized_df = b64encode(df.serialize()).decode('utf-8')
-            return serialized_df
-
-        @callback(
-            Output(self.store, 'data'),
-            Input(self.pre_store, 'data'),
-            Input('p-cutoff-store', 'data'),
-            Input('es-cutoff-store', 'data'),
-            prevent_initial_call=True
-        )
-        def DeseqReaderParquet02(df, p_cutoff, es_cutoff):
-
-            # import data
-            df = pl.LazyFrame.deserialize(BytesIO(b64decode(df)))
-
             # label genes as up or down regulated
             df = df.with_columns(
                 pl.when(pl.col(self.nlp_col).gt(-1*log10(p_cutoff)))
@@ -181,6 +167,6 @@ class Deseq2ReaderParquet(Deseq2Reader):
             # cast float64 to float32 then actualize DF
             df = df.cast({pl.Float64: pl.Float32})
 
-            # export data
+            # serialize data to pass onto next callback
             serialized_df = b64encode(df.serialize()).decode('utf-8')
             return serialized_df
