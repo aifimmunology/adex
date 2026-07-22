@@ -78,19 +78,19 @@ results/
 
 ### Usage
 
-This project requires uv to be installed.
+This project requires pixi to be installed.
 
 ```bash
 # 1. install dependencies
-$ uv sync
+$ pixi install --frozen
 
 # 2. manually fill out config/template.json with project-specific details.
 
 # 3. preprocess data
-$ uv run preprocess.py --config config/template.json
+$ pixi run python preprocess.py --config config/template.json
 
 # 4. start data app
-$ uv run deg.py --config config/template.json
+$ pixi run python deg.py --config config/template.json
 ```
 
 ---
