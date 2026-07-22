@@ -29,7 +29,7 @@ Allen Dash Modules (ADM) is a package that helps developers at the Allen Institu
 more efficiently and generalizes their Dash apps to multiple datasets.
 """
 )
-parser.add_argument("-c", "--config", required=False, help="Path to an ADM-compatible JSON configuration file.")
+parser.add_argument("-c", "--config", required=False, help="Path to an ADM-compatible JSON configuration file.", default="config/template.json")
 parser.add_argument("-s", "--schema", required=False, help="Path to a JSON schema to validate configuration against.")
 parser = parser.parse_args()
 
