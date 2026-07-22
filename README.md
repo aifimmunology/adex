@@ -68,9 +68,9 @@ results/
 │   ├── t-adjp.parquet
 │   └── t-log2fc.parquet
 └── gsea
-    ├── {gsea source}_meta.parquet
-    ├── {gsea source}_summaries.parquet
-    ├── {gsea source}.parquet
+    ├── results.parquet
+    ├── meta.parquet
+    ├── summaries.parquet
     ...
 ```
 
