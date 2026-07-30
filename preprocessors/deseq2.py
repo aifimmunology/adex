@@ -23,11 +23,14 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
     # import important config details
     sde_config = config["sc-deg-explorer"]
     deseq2_config = sde_config["preprocess"]["deseq2"]
-    input_file = deseq2_config["file"]
     covariates = sde_config["experiment"]["covariates"]
+
+    input_file = deseq2_config["file"]
     adjp_cutoff = deseq2_config["adjp_cutoff"]
     cell_type_annotation = deseq2_config["cell_type_annotation"]["file"]
     columns_config = deseq2_config["columns"]
+    summaries_plot_vary_covariates = sde_config["data"]["deseq2"]["specifications"]["summaries_plot"]["vary_covariate"][0]
+
     gene_col = columns_config["gene_col"]
     padj_col = columns_config["padj_col"]
     lfc_col = columns_config["lfc_col"]
@@ -90,7 +93,10 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
     if cell_type_annotation is not None or cell_type_annotation != "":
         if os.path.exists(cell_type_annotation):
             celltype_colors = pl.scan_csv(cell_type_annotation)
-            summaries = summaries.join(celltype_colors, on="Cell Type")
+            summaries = summaries.join(
+                celltype_colors,
+                on=summaries_plot_vary_covariates
+            )
 
     # write monolithic parquet file
     print(f"Writing to {parquet_deg}")

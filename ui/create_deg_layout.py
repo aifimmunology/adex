@@ -21,6 +21,9 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
         # read and encode DEG meta.parquet file
         deg_meta_parquet = pl.scan_parquet(config["sc-deg-explorer"].data.deseq2.files.meta)
         deg_meta_parquet = b64encode(deg_meta_parquet.serialize()).decode('utf-8')
+        
+        default_gene = config["sc-deg-explorer"]["experiment"]["default_gene"]
+        default_gene = default_gene if type(default_gene) == str and default_gene != "" else "PDE4B"
 
         return [
             dcc.Store("volcano-deg-df-1"),
@@ -28,7 +31,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
 
             dcc.Store("p-cutoff-store"),
             dcc.Store("es-cutoff-store"),
-            dcc.Store("gene-selection-store", data=None),
+            dcc.Store("gene-selection-store", data=default_gene),
 
             dcc.Store("covariates", data=None),
             dcc.Store("covariate-values"),

@@ -1,0 +1,36 @@
+CellType,Color,Order
+activated homing CD4,#D44E4E,1
+Activated Infiltrating CM T cells,#2F9E44,2
+B and other cells,#3B82F6,3
+CD4T MA skp,#F59E0B,4
+CD8 MA,#8B5CF6,5
+CD8T MA skp,#14B8A6,6
+CellType,#EF4444,7
+Core Memory B cells,#0EA5E9,8
+DC,#A3E635,9
+early memory naive CD8 T,#F97316,10
+Effector Memory Atypical B cells,#22C55E,11
+Germinal Center B cells,#6366F1,12
+GZMB pos CD8,#E11D48,13
+Lymphatic endothelial cells,#06B6D4,14
+Macrophage,#84CC16,15
+Mast cells,#FB7185,16
+Mixed Core Memory Pre Plasma cells,#10B981,17
+Monocyte,#7C3AED,18
+Naive B cells,#F43F5E,19
+NK CD8T,#0D9488,20
+Plasma cells,#2563EB,21
+Plasma cells MA,#D97706,22
+pre Tfh,#65A30D,23
+PRG4+ lining fibroblasts,#EC4899,24
+Resting CM T cells,#4338CA,25
+Resting Memory GC Follicular B cells,#16A34A,26
+Sublining fibroblasts,#0284C7,27
+Th17,#B91C1C,28
+Tph,#4F46E5,29
+Treg,#059669,30
+unknown CD4 1,#BE123C,31
+unknown CD4 2,#0369A1,32
+unknown CD4 C0,#9A3412,33
+unknown CD8 C0,#166534,34
+Vascular endothelial cells,#6D28D9,35

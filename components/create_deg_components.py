@@ -258,7 +258,8 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                         dbc.ModalHeader("", close_button=True),
                         dbc.ModalBody(deg_by_covariates_plot.ui),
                         dbc.ModalFooter([
-                            html.P("This plot shows a gene's expression across every combination of experimental conditions."),
+                            html.Span("This plot shows a gene's expression across every condition, and can be helpful to answer the question:"),
+                            html.B("In which condition is my gene of interest differentially expressed?"),
                             html.P("Click a point to change a set of experimental covariates.")
                             ]
                         )
@@ -278,7 +279,8 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                     ],
                     id="deg_by_covariates_button",
                     outline=True,
-                    color="primary"
+                    color="primary",
+                    style={'width': '100%'}
                 )
 
                 # include stores and components into optional_components dict
@@ -313,11 +315,11 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                     [
                         dbc.ModalHeader("", close_button=True),
                         dbc.ModalBody(deg_summaries_plot.ui),
-                        dbc.ModalFooter([                            
-                            html.P("This plot shows gene expression across all cell types in the specified set of conditions above."),
-                            html.P("Clicking a bar will change the set of covariates and affect downstream plots.")
-                            ]
-                        )
+                        dbc.ModalFooter([
+                            html.Span("This plot shows number of differential genes across all cell types given prior covariates selection, and can be helpful to answer the question:"),
+                            html.B("Setting all other covariates as constants, what are the number of differential genes by cell type?"),
+                            html.P("Clicking a bar will change the cell type and affect downstream plots."),
+                            ])
                     ],
                         id="deg_summaries_modal",
                         is_open=False,
@@ -329,10 +331,15 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                 )
 
                 deg_summaries_button = dbc.Button(
-                    "View Differential Genes for All Cell Types",
+                    [
+                        DashIconify(icon="ri:bar-chart-2-line", height=24, width=24),
+                        " ",
+                        f"Differential Gene Counts by {vary_covariate[0]}"
+                    ],
                     id="deg_summaries_button",
                     outline=True,
                     color="primary",
+                    style={'width': '100%'}
                 )
 
                 optional_components["deg-summaries-store"] = dcc.Store('deg-summaries-store')

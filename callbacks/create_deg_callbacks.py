@@ -1273,8 +1273,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                     df = df.filter(pl.col(covariate) == v)
 
-                # sort by type order
-                df = df.sort("Type Order")
+                # sort by Order
+                df = df.sort("Order")
 
                 df = df.cast({pl.UInt32: pl.Int32})
 
@@ -1301,18 +1301,18 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 # split df into up and down regulated genes
                 up_df = df.select(
-                    labels + ["N Up", "Type Color"]
+                    labels + ["N Up", "Color"]
                 )
 
                 dn_df = df.select(
-                    labels + ["N Down", "Type Color"]
+                    labels + ["N Down", "Color"]
                 )
 
                 # set down regulated gene colors to half opacity
                 dn_df = dn_df.with_columns(
-                    pl.col("Type Color").map_elements(
+                    pl.col("Color").map_elements(
                         hex_to_rgba, return_dtype=pl.String
-                    ).alias("Type Color")
+                    ).alias("Color")
                 )
 
                 # plot up-regulated genes first
@@ -1321,7 +1321,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                         go.Bar(
                             x=up_df[deg_summaries_plot.vary_covariate[0]],
                             y=up_df["N Up"],
-                            marker_color=df["Type Color"],
+                            marker_color=df["Color"],
                             text=up_df["N Up"],
                             textposition="outside",
                             hovertemplate='%{x}' + '<extra></extra>'
@@ -1334,7 +1334,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
                     go.Bar(
                         x=dn_df[deg_summaries_plot.vary_covariate[0]],
                         y=-1*dn_df["N Down"],
-                        marker_color=dn_df["Type Color"],
+                        marker_color=dn_df["Color"],
                         text=dn_df["N Down"],
                         textposition="outside",
                         hovertemplate='%{x}' + '<extra></extra>'

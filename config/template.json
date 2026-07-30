@@ -1,11 +1,11 @@
 {
     "app": {
-        "app_title": "My Project",
+        "app_title": "RA Spatial RNA-Seq: Method 2B",
         "uuid": "a785ad80-1b15-4efc-942a-f19f46a8f680",
         "study_space_id": "223de760-9624-45bd-aefe-ca24c75b1800",
         "institute_link": "https://alleninstitute.org/division/immunology",
         "study_overview_link": "https://alleninstitute.org/division/immunology/",
-        "app_description": "Explore differential genes, pathway enrichment, and pseudobulk trends in (sc)RNA-sequencing data.",
+        "app_description": "Within a disease group, which genes differ between zones?",
         "modules": {
             "help_page_content": "assets/markdown/help_page.md",
             "startup_modal_content": "assets/markdown/startup_modal.md",
@@ -17,47 +17,36 @@
         "experiment": {
             "_comment": "What are the independent variables in your experiment? These must match column names.",
             "covariates": [
-                "Foreground",
-                "Background",
-                "Cell Type",
-                "Analysis Method"
+                "Zone1",
+                "Zone2",
+                "Disease",
+                "CellType"
             ],
             "default_features": {
                 "_comment": "Define the default value of dropdowns for each covariate. These values come from the input DE CSV file, and should represent a valid combination of conditions.",
-                "Foreground": "ab-low-inflam-low",
-                "Background": "HC",
-                "Cell Type": "Core naive CD4 T cell",
-                "Analysis Method": "baseline"
-            }
+                "Zone1": "zone0",
+                "Zone2": "zone5",
+                "Disease": "Psoriatic Arthritis",
+                "CellType": "Activated Infiltrating CM T cells"
+            },
+            "default_gene": "CD74"
         },
         "preprocess": {
             "deseq2": {
-                "file": "data/RA/scRNA_deg.csv.gz",
+                "file": "data/RA/method2B.csv.gz",
                 "no-means": false,
                 "adjp_cutoff": 0.05,
                 "cell_type_annotation": {
                     "_comment": "[file] is either a path to a csv file or empty string",
-                    "file": ""
+                    "file": "config/cell_type_annotation.csv"
                 },
                 "columns": {
                     "_comment": "Please point the program to specific columns in your input CSV file.",
                     "gene_col": "gene",
                     "padj_col": "padj",
-                    "lfc_col": "log2FoldChange",
+                    "lfc_col": "log2FC",
                     "mean_col": "baseMean"
                 }
-            },
-            "gsea": {
-                "_comment": "Point the program to GSEA results file and provide column values. Remove this code block if GSEA was not done.",
-                "file": "data/RA/scRNA_gsea.tsv.gz",
-                "gmt": "config/gmt/msigdb-all-pathways.json.gz",
-                "adjp_col": "adjP",
-                "nes_col": "NES",
-                "pathway_col": "Pathway",
-                "source_col": "Source",
-                "leading_edge_col": "leadingEdge",
-                "adjp_cutoff": 0.05,
-                "nes_cutoff": 1
             }
         },
         "data": {
@@ -68,13 +57,15 @@
                     "ma_plot": true,
                     "deg_by_covariates": true,
                     "summaries_plot": {
-                        "make": false,
+                        "make": true,
+                        "_comment": "This figure must be accompanied by a cell_type_annotation file!",
                         "const_covariates": [
-                            "Foreground",
-                            "Background"
+                            "Zone1",
+                            "Zone2",
+                            "Disease"
                         ],
                         "vary_covariate": [
-                            "Cell Type"
+                            "CellType"
                         ]
                     }
                 },
@@ -86,16 +77,6 @@
                     "meta": "results/deg/meta.parquet",
                     "means": "results/deg/means.parquet",
                     "summaries": "results/deg/summaries.parquet"
-                }
-            },
-            "gsea": {
-                "specifications": {
-                    "file_type": "parquet"
-                },
-                "files": {
-                    "results": "results/gsea/results.parquet",
-                    "meta": "results/gsea/meta.parquet",
-                    "summaries": "results/gsea/summaries.parquet"
                 }
             }
         }
