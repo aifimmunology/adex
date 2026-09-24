@@ -1,4 +1,4 @@
-# Configuration
+# Input Files
 
 ADEX behavior can be tuned through configuration inputs and analysis settings.
 
@@ -25,3 +25,10 @@ Typical configuration values include:
 - Start with conservative filters.
 - Verify sample labels before running the pipeline.
 - Keep parameter documentation alongside project outputs.
+
+```{toctree}
+:maxdepth: 1
+:hidden:
+
+input_files/config
+```
