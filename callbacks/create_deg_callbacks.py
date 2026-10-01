@@ -3,7 +3,7 @@ from io import BytesIO
 from json import loads, dumps
 from base64 import b64encode, b64decode
 
-from dash import html, Input, Output, State, callback, ALL, no_update, Patch
+from dash import html, Input, Output, State, callback, clientside_callback, ALL, no_update, Patch
 
 import plotly.io as pio
 import plotly.graph_objects as go
@@ -51,6 +51,24 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
         close_sidebar_icon = DashIconify(icon="bxs:left-arrow")
         open_sidebar_icon = DashIconify(icon="bxs:right-arrow")
+
+        # use dark favicon in light mode and vice versa
+        clientside_callback(
+            """
+            (light) => {
+                // replace the <link> rather than editing href, otherwise browsers keep the cached icon
+                document.querySelectorAll("link[rel~='icon']").forEach((el) => el.remove());
+                const link = document.createElement("link");
+                link.rel = "icon";
+                link.type = "image/svg+xml";
+                link.href = light
+                    ? "/assets/images/AI_lens_black.svg"
+                    : "/assets/images/AI_lens_white.svg";
+                document.head.appendChild(link);
+            }
+            """,
+            Input("toggle-dark-mode", "value"),
+        )
 
         @callback(
             Output("sidebar", "className"),
