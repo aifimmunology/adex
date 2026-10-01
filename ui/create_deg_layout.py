@@ -139,12 +139,8 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
             Create the sidebar with optional components
             """
 
-        def make_sidebar(components: dict) -> html.Div:
-            """
-            Create the sidebar with optional components
-            """
-
             close_sidebar_icon = DashIconify(icon="bxs:left-arrow")
+            covariate_help_md = components["covariate_help_tooltip"]
 
             sidebar_headers = {
                 "header1": html.Div([
@@ -160,17 +156,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
                     ),
                     dbc.Popover(
                         [
-                            dbc.PopoverBody(
-                                [
-                                    html.Span("This section adjusts the major experimental conditions that influence several downstream plots.\n\n"),
-                                    html.Span([
-                                        html.B("Day: "), html.Span("visualize gene expression by time.\n\n")
-                                    ]),
-                                    html.Span([
-                                        html.B("Culture: "), html.Span("visualize gene expression by culture conditions.\n\n")
-                                    ])
-                                ]
-                            )
+                            dbc.PopoverBody([covariate_help_md])
                         ],
                         target="experimental-conditions-popover",
                         trigger="hover"

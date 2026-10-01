@@ -11,6 +11,7 @@ import allen_dash_modules as adm
 
 from src.readers.Deseq2Readers import Deseq2Factory
 from src.readers.DegByCovariatesReader import DegByCovariatesFactory
+from src.utils import load_markdown
 
 def create_deg_components(config: adm.ConfigSingleton) -> dict:
 
@@ -108,6 +109,15 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
             if config.app.modules.gene_panel:
                 gene_panel = adm.GenePanel(id="gene_panel", gene_info_id="gene_info_panel")
                 optional_components[gene_panel.id] = gene_panel
+        except AttributeError as e:
+            print(e)
+            pass
+
+        # include covariates help panel if specified
+        try:
+            if config.app.modules.covariate_help:
+                covariate_help_tooltip = load_markdown(config.app.modules.covariate_help)
+                optional_components["covariate_help_tooltip"] = covariate_help_tooltip
         except AttributeError as e:
             print(e)
             pass

@@ -10,7 +10,8 @@
             "help_page_content": "assets/markdown/help_page.md",
             "startup_modal_content": "assets/markdown/startup_modal.md",
             "schema": "tests/schema.json",
-            "gene_panel": true
+            "gene_panel": true,
+            "covariate_help": "assets/markdown/covariate-help.md"
         }
     },
     "sc-deg-explorer": {
