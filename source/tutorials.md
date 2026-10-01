@@ -1,26 +1,21 @@
 # Tutorials
 
-These tutorials walk through common ADEX workflows.
+| Modality | Program | Dataset | URL |
+| --- | --- | --- | --- |
+| RNA-Seq | DESeq2, limma, edgeR | airway | [Link](tutorials/1_airway_with_3_de_programs.md) |
+| scRNA-Seq + Pseudobulk | DESeq2 | Sound Life | [Link](tutorials/2_scrna_seq_pb_with_deseq2.md) |
+| scRNA-Seq | MAST | Sound Life | [Link](tutorials/3_scrna_seq_with_mast.md) |
+| spatial scRNA-Seq + Pseudobulk | DESeq2 | External data | [Link](tutorials/4_spatial_rna_pb_with_deseq2.md) |
+| scATAC-Seq | snapATAC, ArchR, Mocha | Graybuck et. al. | [Link](tutorials/5_scATAC_with_3_de_programs.md) |
 
-## 1. Launching the app
+```{toctree}
+:maxdepth: 1
+:hidden:
 
-1. Open the ADEX application.
-2. Load a dataset or example input.
-3. Choose the analysis mode.
-4. Review the summary and plots.
+tutorials/1_airway_with_3_de_programs
+tutorials/2_scrna_seq_pb_with_deseq2
+tutorials/3_scrna_seq_with_mast
+tutorials/4_spatial_rna_pb_with_deseq2
+tutorials/5_scATAC_with_3_de_programs
+```
 
-## 2. Running a differential expression analysis
-
-- Select the relevant metadata fields.
-- Define the comparison groups.
-- Review the resulting gene list and plots.
-
-## 3. Interpreting results
-
-- Check gene-level statistics.
-- Inspect pathway summaries.
-- Compare patterns across cell types or conditions.
-
-## Next steps
-
-See the {doc}`configuration` page for settings and the {doc}`data_input_format` page for input requirements.

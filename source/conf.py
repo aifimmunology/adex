@@ -14,7 +14,8 @@ author = 'Garth Kong, Lucas Graybuck'
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = [
-    "myst_parser"
+    "myst_parser",
+    "sphinx_copybutton",
 ]
 
 templates_path = ['_templates']
@@ -29,8 +30,12 @@ source_suffix = {
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
-html_title="ADEX"
-html_theme = 'shibuya'
+html_title="ADEX: Allen Differential Expression eXplorer"
+html_theme = 'breeze'
+html_theme_options = {
+    'header_tabs': False,
+    # 'page_actions_ai_claude': True
+}
 html_static_path = ['_static']
 html_css_files = [
     'custom.css',

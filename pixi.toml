@@ -3,7 +3,7 @@ authors = ["gartician <kongga2017@gmail.com>"]
 channels = ["conda-forge"]
 name = "adex"
 description = "Allen Differential Expression eXplorer: visualize differential features in bioinformatic data"
-platforms = ["osx-arm64", "linux-aarch64", "linux-64"]
+platforms = ["osx-arm64", "linux-aarch64", "linux-64", "win-64"]
 version = "0.1.0"
 readme = "README.md"
 
@@ -64,7 +64,8 @@ sphinx = ">=9.1.0, <10"
 sphinx-autobuild = ">=2025.8.25, <2026"
 shibuya = ">=2026.7.12, <2027"
 myst-parser = ">=5.1.0, <6"
-furo = ">=2025.12.19, <2026"
+sphinx-breeze-theme = ">=0.13.2, <0.14"
+sphinx-copybutton = ">=0.5.2, <0.6"
 
 [feature.dev.tasks]
 autobuild = "sphinx-autobuild source build"
