@@ -59,7 +59,7 @@ if __name__=='__main__':
         update_title="",
         compress=True
     )
-    app._favicon = "images/aifi_logo.png"
+    app._favicon = "images/AI_lens_black.svg"
 
     # 1. create deg components
     deg_components = create_deg_components(config)
