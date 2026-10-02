@@ -8,7 +8,7 @@ from version import VERSION
 
 # define constants
 APPLICATION_DIRS = ["assets", "callbacks", "components", "config", "libs", "results", "src", "ui"]
-APPLICATION_FILES = ["app.py", "pixi.lock", "pixi.toml"]
+APPLICATION_FILES = ["app.py", "pixi.lock", "pixi.toml", "README.md"]
 PNG_IMAGE = "assets/images/screenshot.png"
 
 PROJECT_DIRECTORY = os.getcwd().split("/")[-1]
@@ -37,16 +37,29 @@ def main():
         help='Path to JSON configuration file (default: config/template.json)'
     )
 
+    parser.add_argument(
+        '--hise',
+        type=str,
+        default='config/hise.json',
+        help='Deploy app to HISE (default: config/hise.json)'
+    )
+
     args = parser.parse_args()
 
     # Load and extract data from config ---------------------------------------
+    if not args.config:
+        exit("ERROR: provide a configuration file for your application.")
+    if not args.hise:
+        exit("ERROR: provide a configuration file for HISE deployment.")
+    
     config = load_config(args.config)
+    hise_config = load_config(args.hise)
 
     app_title = config.get('app').get('app_title')
     deploy_title = f"{app_title} [{VERSION}]"
-    uuid = config.get('app').get('uuid')
-    study_space_id = config.get('app').get('study_space_id')
-    app_description = config.get('app').get('app_description')
+    uuid = hise_config.get('uuid')
+    study_space_id = hise_config.get('study_space_id')
+    app_description = hise_config.get('app_description')
 
     # download data -----------------------------------------------------------
     try:
