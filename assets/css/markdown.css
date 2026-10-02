@@ -41,6 +41,14 @@
 .markdown-body ul, .markdown-body ol{ margin: 0 0 1em 1.25em; }
 .markdown-body li + li{ margin-top: .25em; }
 
+.markdown-body p {
+  margin: 0;
+}
+
+.markdown-body p + p {
+  margin-top: 0.75em;
+}
+
 .markdown-body code{ 
   background: rgba(27,31,35,0.05);
   padding: .2em .4em;
