@@ -14,6 +14,7 @@ def main() -> None:
     parser.add_argument(
         "--config",
         metavar="CONFIG",
+        default="config/template.json",
         help="Path to the project config JSON file.",
     )
 
