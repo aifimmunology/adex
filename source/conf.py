@@ -36,7 +36,6 @@ html_theme_options = {
     'header_tabs': False,
     "light_logo": "AI_lens_black.svg",
     "dark_logo": "AI_lens_white.svg",
-    "announcement": "December 2026: please see our preprint here",
 }
 html_static_path = ['_static']
 html_css_files = [
