@@ -68,7 +68,7 @@ sphinx-breeze-theme = ">=0.13.2, <0.14"
 sphinx-copybutton = ">=0.5.2, <0.6"
 
 [feature.dev.tasks]
-autobuild = "sphinx-autobuild source build"
+autobuild = "sphinx-autobuild docs build"
 
 [environments]
 dev = ["dev"]

@@ -6,7 +6,7 @@ This section is intended for contributors and maintainers working on the ADEX pr
 
 The repository contains the core documentation, app entry points, and analysis pipeline components.
 
-- `source/` contains the Sphinx source files and site configuration.
+- `docs/` contains the Sphinx source files and site configuration.
 - `build/` contains the generated HTML site.
 - `app.py` and related app files define the runtime interface.
 - `src/` contains reusable project logic and mediator components.
@@ -20,7 +20,7 @@ The repository contains the core documentation, app entry points, and analysis p
 
 ## Documentation workflow
 
-- Edit Markdown or reStructuredText source files under `source/`.
+- Edit Markdown or reStructuredText source files under `docs/`.
 - Keep page names descriptive and consistent.
 - Add to the toctree when creating a new section.
 - Validate that the generated HTML renders properly.
@@ -35,6 +35,6 @@ The repository contains the core documentation, app entry points, and analysis p
 ## Common commands
 
 ```bash
-pixi run sphinx-build -b html source build
-pixi run autobuild
+pixi run -e dev sphinx-build -E -a -b html docs build
+pixi run -e dev autobuild
 ```
