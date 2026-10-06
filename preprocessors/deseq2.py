@@ -2,7 +2,7 @@ import os
 import polars as pl
 
 
-def run(config: dict, output_dir: str = "results", write_means: bool = True) -> None:
+def run(config: dict, output_dir: str = ".adex", write_means: bool = True) -> None:
     """
     Process DESeq2 results and write output parquet files.
 
@@ -17,7 +17,7 @@ def run(config: dict, output_dir: str = "results", write_means: bool = True) -> 
 
     Args:
         config:     Parsed project config dict.
-        output_dir: Root output directory (default: "results").
+        output_dir: Root output directory (default: ".adex").
     """
 
     # import important config details

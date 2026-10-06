@@ -4,7 +4,7 @@ import gzip
 import polars as pl
 
 
-def run(config: dict, config_path: str, output_dir: str = "results") -> None:
+def run(config: dict, config_path: str, output_dir: str = ".adex") -> None:
     """
     Process combined GSEA results and write per-source parquet files.
 
@@ -24,7 +24,7 @@ def run(config: dict, config_path: str, output_dir: str = "results") -> None:
         config:      Parsed project config dict.
         config_path: Path to the input config JSON, rewritten with the
                      per-source file locations.
-        output_dir:  Root output directory (default: "results").
+        output_dir:  Root output directory (default: ".adex").
     """
     gsea_config = config["sc-deg-explorer"]["preprocess"]["gsea"]
     input_file = gsea_config["file"]
@@ -45,9 +45,9 @@ def run(config: dict, config_path: str, output_dir: str = "results") -> None:
     os.makedirs(out, exist_ok=True)
 
     # list of output files
-    results_parquet = "results/gsea/results.parquet"
-    meta_parquet = "results/gsea/meta.parquet"
-    summaries_parquet = "results/gsea/summaries.parquet"
+    results_parquet = f"{output_dir}/gsea/results.parquet"
+    meta_parquet = f"{output_dir}/gsea/meta.parquet"
+    summaries_parquet = f"{output_dir}/gsea/summaries.parquet"
 
     # scan gsea df
     df = pl.scan_csv(input_file, null_values="NA", separator="\t").select(

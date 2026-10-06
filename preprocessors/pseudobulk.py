@@ -3,7 +3,7 @@ import os
 import polars as pl
 
 
-def run(config: dict, output_dir: str = "results") -> None:
+def run(config: dict, output_dir: str = ".adex") -> None:
     """
     Process pseudobulk data and write output parquet files.
 
@@ -14,7 +14,7 @@ def run(config: dict, output_dir: str = "results") -> None:
 
     Args:
         config:     Parsed project config dict (the "pseudobulk" key is used).
-        output_dir: Root output directory (default: "results").
+        output_dir: Root output directory (default: ".adex").
     """
     covariates = config["sc-deg-explorer"]["experiment"]["covariates"]
     pb_config = config["sc-deg-explorer"]["preprocess"]["pseudobulk"]
