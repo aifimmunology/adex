@@ -34,9 +34,12 @@ html_title="ADEX: Allen Differential Expression eXplorer"
 html_theme = 'breeze'
 html_theme_options = {
     'header_tabs': False,
-    # 'page_actions_ai_claude': True
+    "light_logo": "AI_lens_black.svg",
+    "dark_logo": "AI_lens_white.svg",
+    "announcement": "December 2026: please see our preprint here",
 }
 html_static_path = ['_static']
 html_css_files = [
     'custom.css',
 ]
+html_favicon = "_static/AI_lens_white.svg"
