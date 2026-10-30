@@ -21,6 +21,7 @@ Link to paper.
 
 installation
 quick_start
+gallery
 ```
 
 ```{toctree}
@@ -42,7 +43,6 @@ tutorials
 :maxdepth: 2
 :caption: Miscellaneous
 
-gallery
 developers_guide
 faq
 ```

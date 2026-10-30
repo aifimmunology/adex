@@ -1,77 +1,14 @@
 # Gallery
 
-This gallery highlights example visualizations and common outputs from ADEX workflows.
+This gallery highlights example visualizations and common outputs from ADEX workflows. The following table shows ADEX used across a variety of input data types:
 
-<div class="gallery-carousel" aria-label="Gallery carousel">
-  <button class="carousel-btn prev" aria-label="Previous slide">&#8249;</button>
-  <div class="carousel-track">
-    <div class="carousel-slide active">
-      <img src="https://via.placeholder.com/900x500?text=ADEX+Volcano+Plot" alt="ADEX volcano plot" />
-      <div class="carousel-caption">Volcano plot showing differential expression results.</div>
-    </div>
-    <div class="carousel-slide">
-      <img src="https://via.placeholder.com/900x500?text=ADEX+Heatmap" alt="ADEX heatmap" />
-      <div class="carousel-caption">Heatmap of selected genes across experimental conditions.</div>
-    </div>
-    <div class="carousel-slide">
-      <img src="https://via.placeholder.com/900x500?text=ADEX+Pathway+Summary" alt="ADEX pathway summary" />
-      <div class="carousel-caption">Pathway summary highlighting enriched biological processes.</div>
-    </div>
-  </div>
-  <button class="carousel-btn next" aria-label="Next slide">&#8250;</button>
-</div>
-
-<div class="carousel-dots" aria-label="Carousel dots">
-  <button class="dot active" aria-label="Show slide 1"></button>
-  <button class="dot" aria-label="Show slide 2"></button>
-  <button class="dot" aria-label="Show slide 3"></button>
-</div>
-
-<script>
-  const slides = document.querySelectorAll('.carousel-slide');
-  const dots = document.querySelectorAll('.dot');
-  const prevBtn = document.querySelector('.carousel-btn.prev');
-  const nextBtn = document.querySelector('.carousel-btn.next');
-  let currentIndex = 0;
-
-  function showSlide(index) {
-    slides.forEach((slide, i) => {
-      slide.classList.toggle('active', i === index);
-    });
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('active', i === index);
-    });
-  }
-
-  prevBtn.addEventListener('click', () => {
-    currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-    showSlide(currentIndex);
-  });
-
-  nextBtn.addEventListener('click', () => {
-    currentIndex = (currentIndex + 1) % slides.length;
-    showSlide(currentIndex);
-  });
-
-  dots.forEach((dot, i) => {
-    dot.addEventListener('click', () => {
-      currentIndex = i;
-      showSlide(currentIndex);
-    });
-  });
-</script>
-
-## Example outputs
-
-- Differential expression volcano plots
-- Heatmaps of selected genes across conditions
-- Pathway enrichment summaries
-- Cell type and sample-level summaries
-
-## Use cases
-
-- Compare treatment groups
-- Inspect latent sample structure
-- Review biological signatures across conditions
-- Share annotated results with collaborators
-
+|   Modality   | DE Program |              Project             |                                                               Notes                                                              | Link |
+|:------------:|:----------:|:--------------------------------:|:--------------------------------------------------------------------------------------------------------------------------------:|:----:|
+| Bulk RNA-Seq | DESeq2     | airway                           | Four human airway smooth muscle cell lines treated with dexamethasone                                                            | [Link](https://allenimmunology.org/hydration/proxy/vizapp/799cf0dd-b5dc-4047-afea-c7f82215800c//) |
+| Bulk RNA-Seq | limma      | airway                           |                                                                                                                                  | [Link](https://allenimmunology.org/hydration/proxy/vizapp/bfcdc343-affb-4e06-aad2-1d584b480fa3//) |
+| Bulk RNA-Seq | edgeR      | airway                           |                                                                                                                                  | [Link](https://allenimmunology.org/hydration/proxy/vizapp/5940d486-8758-4b01-a33a-8a516955c0aa//) |
+| Bulk RNA-Seq | DESeq2     | Sound Life ex-vivo perturbations | Stimulation of whole blood samples in humans with LPS, PolyIC, SEB, and control followed by RNA-Seq.                             | [Link](https://allenimmunology.org/hydration/proxy/vizapp/d336bd8b-c3fb-4d2e-ba82-2c06a360c8e3//) |
+| Bulk RNA-Seq | limma      | Sound Life ex-vivo perturbations |                                                                                                                                  | [Link](https://allenimmunology.org/hydration/proxy/vizapp/663db676-5311-4178-830b-e09a526badb8//) |
+| Bulk RNA-Seq | edgeR      | Sound Life ex-vivo perturbations |                                                                                                                                  | [Link](https://allenimmunology.org/hydration/proxy/vizapp/5d632294-0682-4dc4-8221-a6b5436a50ea//) |
+| scATAC       | ArchR      | VRD                              | Treatment of Velcade, Revlimid, and Dexamethasone to standard subtypes of human T-cell in-vitro for 24h compared to DMSO control | [Link](https://allenimmunology.org/hydration/proxy/vizapp/30c0eea3-f7bb-49ae-978c-fd9293f7db3f//) |
+| scATAC       | SnapATAC2  | VRD                              |                                                                                                                                  | [Link](https://allenimmunology.org/hydration/proxy/vizapp/a8a9b8dd-0021-4545-8bef-7e27f0eef3cc//) |
