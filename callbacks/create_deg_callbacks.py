@@ -38,7 +38,7 @@ from src.mediators.PathwaySelectionMediator import PathwaySelectionMediator
 pio.templates["plotly_dark"].layout.plot_bgcolor = "#212529"
 pio.templates["plotly_dark"].layout.paper_bgcolor = "#212529"
 
-def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
+def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimiter: str):
     """
     The following sub-functions will define the 
     front and back-end behaviors of the app.
@@ -186,7 +186,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
             # return barcode if only one match
             if n_barcodes == 1:
-                return "_".join(values)
+                return delimiter.join(values)
 
             # return None if no match
             elif n_barcodes == 0:
@@ -559,8 +559,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict):
 
                 log2fc = pl.scan_parquet(config["sc-deg-explorer"].data.deseq2.files.log2fc)
                 means = pl.scan_parquet(config["sc-deg-explorer"].data.deseq2.files.means)
-                foreground = barcode.split("_")[0]
-                background = barcode.split("_")[1]
+                foreground = barcode.split(delimiter)[0]
+                background = barcode.split(delimiter)[1]
 
                 # read gene means and log2fc
                 df = pl.concat([

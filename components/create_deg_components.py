@@ -13,7 +13,7 @@ from src.readers.Deseq2Readers import Deseq2Factory
 from src.readers.DegByCovariatesReader import DegByCovariatesFactory
 from src.utils import load_markdown
 
-def create_deg_components(config: adm.ConfigSingleton) -> dict:
+def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
     def make_minimal_components(config: adm.ConfigSingleton) -> dict:
 
@@ -68,7 +68,8 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
             p_col=deseq2_columns.padj_col,
             lfc_col=deseq2_columns.lfc_col,
             gene_col=deseq2_columns.gene_col,
-            store="volcano-deg-df"
+            store="volcano-deg-df",
+            delimiter=delimiter,
         )
 
         # 6. table for deg...
@@ -162,7 +163,8 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                         control=config["sc-deg-explorer"].data.pseudobulk.specifications.perturbation.control,
                         bulk_label=config["sc-deg-explorer"].data.pseudobulk.specifications.bulk_label,
                         store="pb-df-store",
-                        depends_on_covariates=config["sc-deg-explorer"].preprocess.pseudobulk.depends_on_covariates
+                        depends_on_covariates=config["sc-deg-explorer"].preprocess.pseudobulk.depends_on_covariates,
+                        delimiter=delimiter,
                     )
 
                 optional_components["pb-df-store"] = dcc.Store("pb-df-store")
@@ -259,7 +261,8 @@ def create_deg_components(config: adm.ConfigSingleton) -> dict:
                     file_type=config["sc-deg-explorer"].data.deseq2.specifications.file_type,
 
                     p_col=deseq2_columns.padj_col,
-                    lfc_col=deseq2_columns.lfc_col
+                    lfc_col=deseq2_columns.lfc_col,
+                    delimiter=delimiter,
                 )
 
                 # create the modal that houses the plot

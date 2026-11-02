@@ -80,7 +80,8 @@ class Deseq2Factory:
                     p_col=kwargs.get('p_col'),
                     lfc_col=kwargs.get('lfc_col'),
                     gene_col=kwargs.get('gene_col', 'Gene'),
-                    store=kwargs.get('store')
+                    store=kwargs.get('store'),
+                    delimiter=kwargs.get('delimiter', "_")
                 )
 
                 return None
@@ -96,7 +97,8 @@ class Deseq2ReaderParquet(Deseq2Reader):
         p_col: str,
         lfc_col: str,
         gene_col: str,
-        store: str
+        store: str,
+        delimiter: str = "_"
     ) -> None:
 
         # how do I not repeat this section across all file formats,
@@ -114,6 +116,7 @@ class Deseq2ReaderParquet(Deseq2Reader):
         self.nlp_col = f"-log10({p_col})"
         self.lfc_col = lfc_col
         self.gene_col = gene_col
+        self.delimiter = delimiter
 
         @callback(
             Output(self.store, 'data'),
@@ -142,8 +145,8 @@ class Deseq2ReaderParquet(Deseq2Reader):
             df = df.drop_nulls()
 
             # insert Foreground/Background columns
-            foreground = barcode.split("_")[0]
-            background = barcode.split("_")[1]
+            foreground = barcode.split(self.delimiter)[0]
+            background = barcode.split(self.delimiter)[1]
 
             df = df.with_columns(
                 pl.lit(foreground).alias("Foreground"),

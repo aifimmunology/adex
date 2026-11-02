@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from dash import Dash
+from preprocess import GLOBAL_DELIMITER
 
 # Use local source tree so allen_dash_modules can be imported without installation.
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -62,12 +63,20 @@ if __name__=='__main__':
     app._favicon = "images/AI_lens_black.svg"
 
     # 1. create deg components
-    deg_components = create_deg_components(config)
+    deg_components = create_deg_components(config, delimiter=GLOBAL_DELIMITER)
 
     # 2. define app layout with deg components
-    app.layout = create_deg_layout(config, components=deg_components)
+    app.layout = create_deg_layout(
+        config,
+        components=deg_components,
+        delimiter=GLOBAL_DELIMITER,
+    )
 
     # 3. define deg callbacks with deg components
-    create_deg_callbacks(config, components=deg_components)
+    create_deg_callbacks(
+        config,
+        components=deg_components,
+        delimiter=GLOBAL_DELIMITER,
+    )
 
     app.run(host='0.0.0.0', port=8050, debug=False)

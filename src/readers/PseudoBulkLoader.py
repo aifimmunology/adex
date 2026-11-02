@@ -87,7 +87,8 @@ class PseudoBulkLoader(ABC):
         bulk_label:             str,
 
         store:                  str,
-        depends_on_covariates:  list
+        depends_on_covariates:  list,
+        delimiter:              str = "_"
     ):
         self.file_type              = file_type
         self.pseudobulk_meta        = pseudobulk_meta_file
@@ -98,14 +99,15 @@ class PseudoBulkLoader(ABC):
         self.bulk_label             = bulk_label
         self.store                  = store
         self.depends_on_covariates  = depends_on_covariates
+        self.delimiter              = delimiter
 
 # concrete classes --------------------------------------------------------------------------------
 
 # these classes inherit attributes from previous interface
 
 class PseudoBulkLoaderParquet(PseudoBulkLoader):
-    def __init__(self, file_type, pseudobulk_meta_file, pseudobulk_file, perturbation, control, bulk_label, store, depends_on_covariates):
-        super().__init__(file_type, pseudobulk_meta_file, pseudobulk_file, perturbation, control, bulk_label, store, depends_on_covariates)
+    def __init__(self, file_type, pseudobulk_meta_file, pseudobulk_file, perturbation, control, bulk_label, store, depends_on_covariates, delimiter="_"):
+        super().__init__(file_type, pseudobulk_meta_file, pseudobulk_file, perturbation, control, bulk_label, store, depends_on_covariates, delimiter)
 
         # retrieve and save pb dataframe with input from gene click
         @callback(
@@ -151,7 +153,7 @@ class PseudoBulkLoaderParquet(PseudoBulkLoader):
             ).unpivot(
                 index="Gene", variable_name="Covariates", value_name="Expression"
             ).with_columns(
-                pl.col("Covariates").str.split_exact("_", len(pseudobulk_dict_2) + 1).struct.rename_fields([self.bulk_label] + list(pseudobulk_dict_2.keys()))
+                pl.col("Covariates").str.split_exact(self.delimiter, len(pseudobulk_dict_2) + 1).struct.rename_fields([self.bulk_label] + list(pseudobulk_dict_2.keys()))
             ).unnest(
                 "Covariates"
             )

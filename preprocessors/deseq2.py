@@ -2,7 +2,12 @@ import os
 import polars as pl
 
 
-def run(config: dict, output_dir: str = ".adex", write_means: bool = True) -> None:
+def run(
+    config: dict,
+    output_dir: str = ".adex",
+    write_means: bool = True,
+    delimiter: str = "_",
+) -> None:
     """
     Process DESeq2 results and write output parquet files.
 
@@ -71,7 +76,7 @@ def run(config: dict, output_dir: str = ".adex", write_means: bool = True) -> No
 
     # define barcode column from covariates
     df = df.with_columns(
-        pl.concat_str([pl.col(c) for c in covariates], separator="_").alias("barcodes")
+        pl.concat_str([pl.col(c) for c in covariates], separator=delimiter).alias("barcodes")
     )
 
     # calculate DEG summaries per covariate group

@@ -79,7 +79,8 @@ class DegByCovariatesFactory:
                     files=input_files,
                     p_col=kwargs.get('p_col'),
                     lfc_col=kwargs.get('lfc_col'),
-                    store=kwargs.get('store')
+                    store=kwargs.get('store'),
+                    delimiter=kwargs.get('delimiter', "_")
                 )
 
                 return None
@@ -94,7 +95,8 @@ class DegByCovariatesReaderParquet(DegByCovariatesReader):
         files: dict,
         p_col: str,
         lfc_col: str,
-        store: str = "deg-by-covariates-df-store"
+        store: str = "deg-by-covariates-df-store",
+        delimiter: str = "_"
     ) -> pl.LazyFrame:
 
         # init vars
@@ -102,6 +104,7 @@ class DegByCovariatesReaderParquet(DegByCovariatesReader):
         self.lfc_col = lfc_col
         self.nlp_col = f"-log10({p_col})"
         self.store = store
+        self.delimiter = delimiter
         t_adjp = pl.scan_parquet(files.get("t_adjp"))
         t_log2fc = pl.scan_parquet(files.get("t_log2fc"))
 
@@ -129,7 +132,7 @@ class DegByCovariatesReaderParquet(DegByCovariatesReader):
                 t_adjp.select([gene, "Barcode"]).rename({gene: self.p_col}),
                 t_log2fc.select([gene, "Barcode"]).rename({gene: self.lfc_col}),
             ], how='align').with_columns(
-                pl.col("Barcode").str.split_exact("_", len(labels)).struct.rename_fields(labels)
+                pl.col("Barcode").str.split_exact(self.delimiter, len(labels)).struct.rename_fields(labels)
             ).unnest(
                 "Barcode"
             )

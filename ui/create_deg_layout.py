@@ -10,7 +10,7 @@ import polars as pl
 
 import allen_dash_modules as adm
 
-def create_deg_layout(config: adm.ConfigSingleton, components: dict) -> list:
+def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: str) -> list:
 
     def make_stores(config: adm.ConfigSingleton) -> list:
         """

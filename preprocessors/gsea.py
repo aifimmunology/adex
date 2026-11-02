@@ -4,7 +4,12 @@ import gzip
 import polars as pl
 
 
-def run(config: dict, config_path: str, output_dir: str = ".adex") -> None:
+def run(
+    config: dict,
+    config_path: str,
+    output_dir: str = ".adex",
+    delimiter: str = "_",
+) -> None:
     """
     Process combined GSEA results and write per-source parquet files.
 
@@ -99,7 +104,7 @@ def run(config: dict, config_path: str, output_dir: str = ".adex") -> None:
 
     # add barcode column and drop rows without a pathway name
     df = df.with_columns(
-        pl.concat_str([pl.col(c) for c in covariates], separator="_").alias("barcode")
+        pl.concat_str([pl.col(c) for c in covariates], separator=delimiter).alias("barcode")
     ).drop_nulls()
     
     # add a Pathway Label to make name fancier to read:

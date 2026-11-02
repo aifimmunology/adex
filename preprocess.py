@@ -1,6 +1,9 @@
 import argparse
 import json
 
+# This delimiter differentiates between covariates without using the regular alphabet.
+# This is a mathematical Union symbol and not a U ('you').
+GLOBAL_DELIMITER = "||"
 
 def load_config(path: str) -> dict:
     with open(path) as f:
@@ -29,15 +32,15 @@ def main() -> None:
     preprocess_config = config["sc-deg-explorer"]["preprocess"]
 
     # run deseq2 module
-    deseq2.run(config)
+    deseq2.run(config, delimiter=GLOBAL_DELIMITER)
 
     # run gsea module (optional)
     if "gsea" in preprocess_config:
-        gsea.run(config, args.config)
+        gsea.run(config, args.config, delimiter=GLOBAL_DELIMITER)
 
     # run pseudobulk module (optional)
     if "pseudobulk" in preprocess_config:
-        pseudobulk.run(config)
+        pseudobulk.run(config, delimiter=GLOBAL_DELIMITER)
 
 
 if __name__ == "__main__":

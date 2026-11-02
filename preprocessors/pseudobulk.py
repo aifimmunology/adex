@@ -3,7 +3,7 @@ import os
 import polars as pl
 
 
-def run(config: dict, output_dir: str = ".adex") -> None:
+def run(config: dict, output_dir: str = ".adex", delimiter: str = "_") -> None:
     """
     Process pseudobulk data and write output parquet files.
 
@@ -46,7 +46,7 @@ def run(config: dict, output_dir: str = ".adex") -> None:
     df = df.with_columns(
         pl.concat_str(
             exprs=[pl.col(i) for i in (bulk_label, depends_on_covariates)],
-            separator="_").alias("barcode")
+            separator=delimiter).alias("barcode")
     )
 
     # export table of depends_on_covariates, bulk_label, and modified barcode,
