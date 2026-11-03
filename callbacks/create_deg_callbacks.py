@@ -427,7 +427,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                     # make row style
                     row_style = {
                         "styleConditions": [{
-                            "condition": f"params.data.{volcano_deg_plot.gene_col} === '{gene}'",
+                            "condition": (f"params.data[{dumps(volcano_deg_plot.gene_col)}] === {dumps(gene)}"),
                             "style": {"backgroundColor": "rgba(25, 118, 210, 0.40)"}
                         }]
                     }
