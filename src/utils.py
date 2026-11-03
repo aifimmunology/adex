@@ -18,9 +18,8 @@ from plotly.graph_objects import Figure
 
 def setup_argparse():
     argparse_help = """
-Allen Dash Modules (ADM) is a Python package that helps developers at the Allen Institute:
-    1) write Dash apps more efficiently via pre-made classes, and 
-    2) generalizes their Dash apps to multiple datasets using a onfigurable JSON file.
+ADEX provides reusable Dash components to help build applications that can be
+configured for multiple datasets with a JSON file.
     """
 
     parser = argparse.ArgumentParser(
@@ -28,7 +27,7 @@ Allen Dash Modules (ADM) is a Python package that helps developers at the Allen 
         formatter_class=argparse.RawTextHelpFormatter
     )
 
-    parser.add_argument("-c", "--config", required=False, help="Path to an ADM-compatible configuration file in JSON format.")
+    parser.add_argument("-c", "--config", required=False, help="Path to an ADEX-compatible configuration file in JSON format.")
     parser.add_argument("-s", "--schema", required=False, help="Path to a JSON schema file to validate the above configuration file.")
     parser = parser.parse_args()
 

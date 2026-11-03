@@ -7,7 +7,7 @@ import dash_bootstrap_components as dbc
 
 from dash_iconify import DashIconify
 
-import allen_dash_modules as adm
+import src.app as adm
 
 from src.readers.Deseq2Readers import Deseq2Factory
 from src.readers.DegByCovariatesReader import DegByCovariatesFactory
@@ -182,7 +182,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 # volcano plot interactively. The p_col and lfc_col will be dynamically change
                 # based on the input JSON, but the plot should still be generated and placed
                 # into the app layout. This is a good example where the data source can change,
-                # but Dash and ADM can still accommodate for these changes. therefore, the p_col
+                # but Dash and ADEX can still accommodate for these changes. therefore, the p_col
                 # and lfc_col values are initially currently empty. 
 
                 volcano_gsea = adm.VolcanoPlot(

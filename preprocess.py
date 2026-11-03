@@ -1,9 +1,12 @@
 import argparse
 import json
 
+from src.cli import default_config_path
+
 # This delimiter differentiates between covariates without using the regular alphabet.
 # This is a mathematical Union symbol and not a U ('you').
 GLOBAL_DELIMITER = "||"
+
 
 def load_config(path: str) -> dict:
     with open(path) as f:
@@ -17,17 +20,21 @@ def main() -> None:
     parser.add_argument(
         "--config",
         metavar="CONFIG",
-        default="config/template.json",
-        help="Path an ADEX-compatible configuration file for your project",
+        help=(
+            "Path to an ADEX-compatible configuration file. Defaults to "
+            "config/template.json in the current directory, or the packaged "
+            "template if absent."
+        ),
     )
 
     args = parser.parse_args()
+    config_path = args.config or str(default_config_path())
 
     # load processors
     from preprocessors import deseq2, gsea, pseudobulk
 
     # load configuration json file
-    config = load_config(args.config)
+    config = load_config(config_path)
 
     preprocess_config = config["sc-deg-explorer"]["preprocess"]
 
@@ -36,7 +43,7 @@ def main() -> None:
 
     # run gsea module (optional)
     if "gsea" in preprocess_config:
-        gsea.run(config, args.config, delimiter=GLOBAL_DELIMITER)
+        gsea.run(config, config_path, delimiter=GLOBAL_DELIMITER)
 
     # run pseudobulk module (optional)
     if "pseudobulk" in preprocess_config:

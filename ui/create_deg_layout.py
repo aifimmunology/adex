@@ -8,7 +8,7 @@ from dash_iconify import DashIconify
 
 import polars as pl
 
-import allen_dash_modules as adm
+import src.app as adm
 
 def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: str) -> list:
 
@@ -49,7 +49,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
     def make_header(config: adm.ConfigSingleton) -> list:
 
         """
-        Make a header using pre-defined ADM components.
+        Make a header using pre-defined ADEX components.
         Consider using flags to set theme, setting, and help in the input JSON + fx args.
         """
 
