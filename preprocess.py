@@ -12,13 +12,13 @@ def load_config(path: str) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Preprocess sc-DEG pipeline results into viewer-ready parquet files."
+        description="Convert differential results from labeled CSVs to Parquet files, which support data visualization of differential results using ADEX. Output files should already be listed in the configuration file."
     )
     parser.add_argument(
         "--config",
         metavar="CONFIG",
         default="config/template.json",
-        help="Path to the project config JSON file.",
+        help="Path an ADEX-compatible configuration file for your project",
     )
 
     args = parser.parse_args()
