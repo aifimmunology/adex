@@ -1,5 +1,6 @@
 import argparse
 import json
+from importlib.metadata import version
 
 from src.cli import default_config_path
 
@@ -17,7 +18,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Convert differential results from labeled CSVs to Parquet files, which support data visualization of differential results using ADEX. Output files should already be listed in the configuration file."
     )
+    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {version('ADEX')}")
     parser.add_argument(
+        "-c",
         "--config",
         metavar="CONFIG",
         help=(

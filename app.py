@@ -4,6 +4,7 @@ efficiently, and uniformly develop Dash apps
 """
 
 import argparse
+from importlib.metadata import version
 from pathlib import Path
 
 from dash import Dash
@@ -49,6 +50,7 @@ def main() -> None:
             "from the current directory, or the packaged template if absent."
         )
     )
+    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {version('ADEX')}")
     parser.add_argument("-c", "--config", help="Path to an ADEX-compatible JSON configuration file.")
     parser.add_argument("-s", "--schema", help="Path to a JSON schema to validate configuration against.")
     args = parser.parse_args()

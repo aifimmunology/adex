@@ -14,7 +14,18 @@ adex-preprocess --config config/template.json
 adex-app --config config/template.json
 ```
 
-Both commands accept `--help`. If `--config` is omitted, ADEX uses
+Both commands accept `--help` and `--version` (or `-v`). The version flag prints
+the command name and installed ADEX package version, then exits without loading
+configuration, preprocessing data, or starting the dashboard:
+
+```bash
+adex-preprocess --version
+adex-app --version
+```
+
+The same flags work with `python preprocess.py` and `python app.py`.
+
+If `--config` is omitted, ADEX uses
 `config/template.json` in the current directory when present; otherwise, it
 falls back to the packaged template.
 
