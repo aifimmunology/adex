@@ -1,6 +1,6 @@
 ### sc-deg-explorer
 
-A [Plotly Dash](https://dash.plotly.com/) web application for interactively exploring **Differentially Expressed Genes (DEGs)** from single-cell RNA sequencing experiments. Built on top of [Allen Dash Modules (ADM)](libs/allen_dash_modules/README.md), the app provides a configurable, dataset-agnostic interface that can be pointed at new datasets simply by swapping a JSON configuration file — no code changes required.
+A [Plotly Dash](https://dash.plotly.com/) web application for interactively exploring **Differentially Expressed Genes (DEGs)** from single-cell RNA sequencing experiments. Its reusable Dash components and plots are included in the ADEX package, which provides a configurable, dataset-agnostic interface that can be pointed at new datasets simply by swapping a JSON configuration file — no code changes required.
 
 ---
 
@@ -78,19 +78,28 @@ results/
 
 ### Usage
 
-This project requires pixi to be installed.
+Install ADEX with pip (Python 3.13 or newer), then run the commands from the
+directory containing your project configuration and input data:
 
 ```bash
-# 1. install dependencies
-$ pixi install --frozen
+# Install ADEX
+python -m pip install git+https://github.com/aifimmunology/sc-deg-explorer.git
 
-# 2. manually fill out config/template.json with project-specific details.
+# Prepare config/template.json with project-specific settings and data paths.
 
-# 3. preprocess data
-$ pixi run python preprocess.py --config config/template.json
+# Preprocess differential results
+adex-preprocess --config config/template.json
 
-# 4. start data app
-$ pixi run python deg.py --config config/template.json
+# Start the dashboard
+adex-app --config config/template.json
+```
+
+For development from a source checkout, install the Pixi environment with
+`pixi install --frozen`, then run:
+
+```bash
+pixi run python preprocess.py --config config/template.json
+pixi run python app.py --config config/template.json
 ```
 
 ---

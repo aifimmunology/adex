@@ -132,7 +132,7 @@ class DegByCovariatesReaderParquet(DegByCovariatesReader):
                 t_adjp.select([gene, "Barcode"]).rename({gene: self.p_col}),
                 t_log2fc.select([gene, "Barcode"]).rename({gene: self.lfc_col}),
             ], how='align').with_columns(
-                pl.col("Barcode").str.split_exact(self.delimiter, len(labels)).struct.rename_fields(labels)
+                pl.col("Barcode").str.split_exact(self.delimiter, len(labels) - 1).struct.rename_fields(labels)
             ).unnest(
                 "Barcode"
             )

@@ -13,7 +13,7 @@ from dash_iconify import DashIconify
 
 import polars as pl
 
-import allen_dash_modules as adm
+import src.app as adm
 
 from src.utils import highlight_point_with_label
 from src.utils import make_ag_grid_column_filters

@@ -153,7 +153,7 @@ class PseudoBulkLoaderParquet(PseudoBulkLoader):
             ).unpivot(
                 index="Gene", variable_name="Covariates", value_name="Expression"
             ).with_columns(
-                pl.col("Covariates").str.split_exact(self.delimiter, len(pseudobulk_dict_2) + 1).struct.rename_fields([self.bulk_label] + list(pseudobulk_dict_2.keys()))
+                pl.col("Covariates").str.split_exact(self.delimiter, len(pseudobulk_dict_2)).struct.rename_fields([self.bulk_label] + list(pseudobulk_dict_2.keys()))
             ).unnest(
                 "Covariates"
             )
