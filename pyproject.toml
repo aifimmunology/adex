@@ -11,8 +11,39 @@ dependencies = [
     "dash-iconify==0.1.2",
     "jsonschema>=4.26.0",
     "mygene==3.2.2",
+    "numpy>=2.0.0",
     "polars>=2.1.0",
 ]
+
+[project.scripts]
+adex-preprocess = "preprocess:main"
+adex-app = "app:main"
+
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["app", "preprocess"]
+packages = [
+    "assets",
+    "callbacks",
+    "components",
+    "config",
+    "preprocessors",
+    "src",
+    "src.app",
+    "src.app.components",
+    "src.app.plots",
+    "src.mediators",
+    "src.readers",
+    "ui",
+]
+include-package-data = true
+
+[tool.setuptools.package-data]
+assets = ["css/*.css", "images/*", "markdown/*.md"]
+config = ["template.json", "gmt/*.json.gz"]
 
 [dependency-groups]
 dev = [
@@ -22,3 +53,4 @@ dev = [
     "sphinx-breeze-theme>=0.13.2",
     "sphinx-copybutton>=0.5.2",
 ]
+
