@@ -1,0 +1,24 @@
+[project]
+name = "ADEX"
+version = "0.1.0"
+description = "Allen Differential results EXplorer"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "dash[compress]==3.1.0",
+    "dash-ag-grid>=35.3.0",
+    "dash-bootstrap-components==2.0.4",
+    "dash-iconify==0.1.2",
+    "jsonschema>=4.26.0",
+    "mygene==3.2.2",
+    "polars>=2.1.0",
+]
+
+[dependency-groups]
+dev = [
+    "myst-parser>=5.1.0",
+    "sphinx>=9.2.0",
+    "sphinx-autobuild>=2025.8.25",
+    "sphinx-breeze-theme>=0.13.2",
+    "sphinx-copybutton>=0.5.2",
+]
