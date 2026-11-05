@@ -38,15 +38,16 @@ Provide one comma-separated results file (`.csv` or `.csv.gz`) containing the re
 - Adjusted p-value, log fold change, and mean-expression columns.
 - One column for each covariate named in `experiment.covariates`. These columns identify the comparison or experimental condition for each row.
 
-Example DESeq2 output with additional covariate columns from [deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz](https://github.com/aifimmunology/adex/blob/development/input-data-examples/deseq2-sound-life-wb-rna-seq/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz).
+The following gives an example for a perturbation experiment where whole blood samples were treated with LPS, PolyIC, SEB, and control treatment followed by RNA-Seq and differential results derived from DESeq2 ([example file](https://github.com/aifimmunology/adex/blob/development/input-data-examples/deseq2-sound-life-wb-rna-seq/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz)).
 
 | gene | baseMean | log2FoldChange | padj | **contrast** | **group1** | **group2** |
 |---|---:|---:|---:|---|---|---|
 | TSPAN6 | 8.336 | -0.155 | 0.477 | **geo.stimulation** | **LPS** | **Null** |
 | DPM1 | 173.349 | 0.065 | 0.0447 | **geo.stimulation** | **LPS** | **Null** |
-| SCYL3 | 85.631 | 0.308 | 3.72e-12 | **geo.stimulation** | **LPS** | **Null** |
-| C1orf112 | 13.995 | -0.071 | 0.593 | **geo.stimulation** | **LPS** | **Null** |
-| FGR | 3168.258 | 1.545 | 1.03e-265 | **geo.stimulation** | **LPS** | **Null** |
+| SCYL3 | 85.631 | 0.308 | 3.72e-12 | **geo.stimulation** | **PolyIC** | **Null** |
+| C1orf112 | 13.995 | -0.071 | 0.593 | **geo.stimulation** | **PolyIC** | **Null** |
+| FGR | 3168.258 | 1.545 | 1.03e-265 | **geo.stimulation** | **PolyIC** | **Null** |
+...
 
 In your project configuration, set `adex.preprocess.deseq2.columns` to the exact column headers in your file. For the example table above, the section looks like this:
 
@@ -60,6 +61,16 @@ In your project configuration, set `adex.preprocess.deseq2.columns` to the exact
 ```
 
 The keys on the left are ADEX settings; the values on the right must match the corresponding input-file headers, including capitalization. The covariate names (`contrast`, `group1`, and `group2` in this example) are configured separately in `adex.experiment.covariates`.
+
+
+
+```json
+"adex": {
+  "experiment": {
+    "covariates": ["group1", "group2", "contrast"]
+  }
+}
+```
 
 ### GSEA results [optional]
 
