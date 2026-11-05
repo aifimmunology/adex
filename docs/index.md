@@ -1,7 +1,7 @@
 # Overview
 
 [![PyPI version](https://img.shields.io/pypi/v/ADEX)](https://pypi.org/project/ADEX/)
-[![License](https://img.shields.io/badge/License-Allen%20Institute%20Software%20License-blue)](LICENSE)
+[![License](https://img.shields.io/badge/License-Allen%20Institute%20Software%20License-blue)](https://github.com/aifimmunology/adex/blob/HEAD/LICENSE)
 [![Maintainer](https://img.shields.io/badge/Maintainer-gartician-blue)](https://github.com/gartician)
 
 ADEX allows life scientists to interactively and efficiently explore large volumes of differential features (genes, peaks, etc.) with minimal coding experience. Given the results of one or (more often) several differential tests and a configuration file, ADEX enable users to:
@@ -55,5 +55,6 @@ tutorials
 :hidden:
 
 developers_guide
+reproducible_results
 faq
 ```

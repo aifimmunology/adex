@@ -25,6 +25,26 @@ The repository contains the core documentation, app entry points, and analysis p
 - Add to the toctree when creating a new section.
 - Validate that the generated HTML renders properly.
 
+### Publishing to GitHub Pages
+
+The [documentation workflow](https://github.com/aifimmunology/adex/blob/development/.github/workflows/docs.yml) uses uv to install
+the locked documentation dependencies and build the Sphinx site. It publishes
+the generated HTML to GitHub Pages on pushes to `development`, and can also be
+started manually from the repository's Actions tab.
+
+Before the first deployment, set **Settings > Pages > Build and deployment >
+Source** to **GitHub Actions**. If the `github-pages` environment restricts
+deployment branches, allow `development`.
+
+To reproduce the CI build locally with uv:
+
+```bash
+uv sync --locked --only-group dev
+uv run --no-sync sphinx-build -b html docs build/html
+```
+
+The generated site is written to `build/html/`.
+
 ## Recommended practices
 
 - Keep examples concise and reproducible.

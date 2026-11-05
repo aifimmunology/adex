@@ -101,3 +101,28 @@ button.copybtn svg {
   width: 2rem;
   height: 2rem;
 }
+
+.sd-badge.gallery-program {
+  color: #fff;
+}
+
+.sd-badge.gallery-program.gallery-program-deseq2 {
+  background-color: #0f766e;
+}
+
+.sd-badge.gallery-program.gallery-program-edger {
+  background-color: #15803d;
+}
+
+.sd-badge.gallery-program.gallery-program-limma {
+  background-color: #be185d;
+}
+
+.sd-badge.gallery-program.gallery-program-archr {
+  background-color: #c2410c;
+}
+
+.sd-badge.gallery-program.gallery-program-snapatac2,
+.sd-badge.gallery-program.gallery-program-mast {
+  background-color: #4b5563;
+}
