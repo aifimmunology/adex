@@ -1,21 +1,6 @@
-### sc-deg-explorer
+# ADEX: Allen Differential results EXplorer
 
-A [Plotly Dash](https://dash.plotly.com/) web application for interactively exploring **Differentially Expressed Genes (DEGs)** from single-cell RNA sequencing experiments. Its reusable Dash components and plots are included in the ADEX package, which provides a configurable, dataset-agnostic interface that can be pointed at new datasets simply by swapping a JSON configuration file — no code changes required.
-
----
-
-### Table of Contents
-
-1. [Purpose](#purpose)
-2. [Expected inputs](#expected-inputs)
-3. [Example output](#example-output)
-3. [Usage](#usage)
-4. [Configuration](#configuration)
-
----
-
-### Purpose
-sc-deg-explorer is designed to make DEG results from single-cell pseudobulk analyses immediately accessible to wet-lab and computational scientists alike. After running a DESeq2-based differential expression pipeline, users can point this app at the output files and interactively:
+ADEX allows life scientists to interactively and efficiently explore large volumes of differential features (genes, peaks, etc.) with minimal coding experience. Given the results of one or (more often) several differential tests and a configuration file, ADEX enable users to:
 
 - **Explore DEGs** through interactive volcano plots, MA plots, and per-covariate DEG views.
 - **Investigate gene expression** for any selected gene using pseudo-bulk box plots stratified by donor, condition, or cell type.
@@ -23,42 +8,74 @@ sc-deg-explorer is designed to make DEG results from single-cell pseudobulk anal
 - **Filter by cell type and experimental covariates** (e.g., day, treatment, cytokine) using sidebar dropdowns that dynamically update all plots.
 - **Browse gene panels** to quickly navigate to genes of interest.
 
-The app is designed to be deployed as an internal data portal, enabling research teams to rapidly iterate on hypotheses without writing additional analysis code.
+ADEX was built upon [Python](https://www.python.org/) and [Dash](https://dash.plotly.com/), and installation is conveniently facilitated by tools like [pip](https://pypi.org/project/pip/) and [uv](https://docs.astral.sh/uv/). The package itself is hosted by [PyPI](https://pypi.org/project/ADEX). A complete documentation site with examples and user guide is available here: https://www.google.com
 
 ---
 
-### Expected inputs
+## Data input
 
-The major inputs to the program are:
+Prepare a project folder containing your configuration file and input data. The example project in [`input-data-examples/deseq2-sound-life-wb-rna-seq`](input-data-examples/deseq2-sound-life-wb-rna-seq) includes a configuration and differential-results file that you can use as a guide.
 
-<details open>
-<summary><strong>1. [Required]: Configuration file</strong></summary>
-Manually fill the configuration file <strong>config/template.json</strong> with project-specific details.
-</details>
+### 1. Project configuration file [required]
 
-<details open>
-<summary><strong>2. [Required]: Differential results from tools like DESeq2</strong></summary>
-An example dataset can be found in the file <strong>input-data-examples/deseq2.xlsx</strong>. Make sure to format the data in csv.gz.
-</details>
+Start with [config/template.json](config/template.json) and save a project-specific copy. You can edit JSON in a text editor; no Python programming is needed. In the copy:
 
-<details>
-<summary><strong>3. [Optional]: Enrichment results from GSEA</strong></summary>
-An example dataset can be found in the file <strong>input-data-examples/fGSEA.xlsx</strong>. Make sure to format the data in tsv.gz.
-</details>
+- Set `app_title` to the title you want displayed in the dashboard.
+- Under `sc-deg-explorer.experiment`, list the names of the experimental variables (covariates) in `covariates`. Each name must match a column in your input file exactly. Set `default_features` to values that occur in those columns, and `default_gene` to a gene or feature in your data.
+- Under `sc-deg-explorer.preprocess.deseq2`, set `file` to your differential-results file and update the four `columns` values to the exact headers used for the feature/gene, adjusted p-value, log fold change, and mean-expression columns.
+- Choose `adjp_cutoff` for the adjusted p-value threshold used to summarize significant results.
 
-> <u>Note on input data format</u>: The overall intention of the input data format is to use a set of columns to specify important combinations of independent variables, which will demarcate several DE tests into one file. These covariate columns **must** be present and match across every input data type.
+File paths are read from the directory where you run the commands below. Use paths relative to that directory, or provide absolute paths. The configuration template has example values; replace them with values and paths from your own study.
 
-> <u>Note on specifying covariates</u>: While there are instructions in the config file, this small piece of information is important to get right: **the order of covariates written in the config file matters**. The first covariate should reflect the group that appears on the right side of a volcano plot, and the second covariate is the left side of a volcano plot. Additional covariates can be specified without further constraints. 
+> [!IMPORTANT]
+> **Covariate order matters:** the first covariate is the right-hand group in a volcano plot and the second is the left-hand group. Include any other variables, such as cell type, contrast, or analysis method, after those. Covariate names and values must be consistent across differential and GSEA input files.
+
+### Modified differential results file [required]
+
+Provide one comma-separated results file (`.csv` or `.csv.gz`) containing the results for all comparisons you want to explore. It should have one row per tested feature and comparison, with:
+
+- A feature or gene identifier column.
+- Adjusted p-value, log fold change, and mean-expression columns.
+- One column for each covariate named in `experiment.covariates`. These columns identify the comparison or experimental condition for each row.
+
+Example DESeq2 output with additional covariate columns from [deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz](https://github.com/aifimmunology/adex/blob/development/input-data-examples/deseq2-sound-life-wb-rna-seq/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz).
+
+| gene | baseMean | log2FoldChange | padj | **contrast** | **group1** | **group2** |
+|---|---:|---:|---:|---|---|---|
+| TSPAN6 | 8.336 | -0.155 | 0.477 | **geo.stimulation** | **LPS** | **Null** |
+| DPM1 | 173.349 | 0.065 | 0.0447 | **geo.stimulation** | **LPS** | **Null** |
+| SCYL3 | 85.631 | 0.308 | 3.72e-12 | **geo.stimulation** | **LPS** | **Null** |
+| C1orf112 | 13.995 | -0.071 | 0.593 | **geo.stimulation** | **LPS** | **Null** |
+| FGR | 3168.258 | 1.545 | 1.03e-265 | **geo.stimulation** | **LPS** | **Null** |
+
+In your project configuration, set `sc-deg-explorer.preprocess.deseq2.columns` to the exact column headers in your file. For the example table above, the section looks like this:
+
+```json
+"columns": {
+  "gene_col": "gene",
+  "padj_col": "padj",
+  "lfc_col": "log2FoldChange",
+  "mean_col": "baseMean"
+}
+```
+
+The keys on the left are ADEX settings; the values on the right must match the corresponding input-file headers, including capitalization. The covariate names (`contrast`, `group1`, and `group2` in this example) are configured separately in `sc-deg-explorer.experiment.covariates`.
+
+### GSEA results [optional]
+
+To show pathway-enrichment results, provide a tab-separated file (`.tsv` or `.tsv.gz`) with adjusted p-value, normalized enrichment score (NES), pathway name, source, and leading-edge genes, plus the same covariate columns used for the differential results. In `sc-deg-explorer.preprocess`, add a `gsea` section and set each configured column name to the matching header in your file. Also set `file` to the GSEA file, `gmt` to a pathway-gene-set file in JSON format, and choose `adjp_cutoff` and `nes_cutoff`. The repository includes an example GSEA configuration in [`config/rheumatoid-arthritis-phase2.json`](config/rheumatoid-arthritis-phase2.json) and pathway files under [`config/gmt`](config/gmt). See [the GSEA input format guide](docs/data_input_format/gsea.md).
+
+If you do not have GSEA results, leave out the `gsea` section; differential-results exploration does not require it. When GSEA is configured, preprocessing adds the generated GSEA file locations to your project configuration.
 
 ---
 
-### Expected output files
+## Data output
 
-The pipeline produces Parquet files that are scanned, selected, filtered, and collected to be served to the user's front-end.
+Preprocessing creates Parquet files in a `.adex` folder in the current directory. The dashboard reads these files; you do not need to edit them.
 
 ```
-results/
-├── deg
+.adex/
+├── deg/
 │   ├── adjp.parquet
 │   ├── deg.parquet
 │   ├── log2fc.parquet
@@ -67,55 +84,44 @@ results/
 │   ├── summaries.parquet
 │   ├── t-adjp.parquet
 │   └── t-log2fc.parquet
-└── gsea
+└── gsea/                 # created only when GSEA is configured
     ├── results.parquet
     ├── meta.parquet
-    ├── summaries.parquet
-    ...
+    └── summaries.parquet
 ```
 
 ---
 
-### Usage
+## Usage
 
-Install ADEX with pip (Python 3.13 or newer), then run the commands from the
-directory containing your project configuration and input data:
-
-```bash
-# Install ADEX
-python -m pip install git+https://github.com/aifimmunology/sc-deg-explorer.git
-
-# Prepare config/template.json with project-specific settings and data paths.
-
-# Preprocess differential results
-adex-preprocess --config config/template.json
-
-# Start the dashboard
-adex-app --config config/template.json
-```
-
-For development from a source checkout, install the Pixi environment with
-`pixi install --frozen`, then run:
+You need Python 3.13 or newer. Open a terminal in your project folder (the folder containing your project config), then install ADEX:
 
 ```bash
-pixi run python preprocess.py --config config/template.json
-pixi run python app.py --config config/template.json
+python -m pip install ADEX
 ```
+
+Replace `config/my-study.json` below with the path to your edited configuration file. Run preprocessing once after preparing or changing your input files or config:
+
+```bash
+adex-preprocess --config config/my-study.json
+```
+
+After preprocessing finishes, start the dashboard in the same project folder:
+
+```bash
+adex-app --config config/my-study.json
+```
+
+Open [http://localhost:8050](http://localhost:8050) in your web browser. Keep the terminal running while you use the dashboard; press `Ctrl+C` there to stop it. If port 8050 is already in use, stop the other application using it before starting ADEX.
 
 ---
 
-### Example Output
-The following screenshot is an example of a working app. After starting the app, it can be accessed via the following URL: `http://0.0.0.0:8050/`
+## Example screenshot
 
-![MA Plot](assets/images/screenshot.png)
+![IL6 Screenshot](assets/images/screenshot.png)
 
 ---
 
-### Test build with Docker
-Local builds with Docker can be helpful before deploying to a remote server for production.
-```bash
-docker build --platform=linux/arm64/v8 -t rheumatoid-arthritis . # 'rheumatoid-arthritis' can be any string
-docker run -p 8050:8050 rheumatoid-arthritis
-```
+## Docker
 
-The app will be available at `http://localhost:8050`.
+The repository includes a Dockerfile as a starting point for container-based development or deployment. A study-specific container must have your configuration, input data, and preprocessed `.adex` files available, and must start the app with your configuration. For an initial local setup, use the steps in [Usage](#usage); the Docker image is not preconfigured with your study data.
