@@ -3,6 +3,28 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
+from pygments.lexer import bygroups, inherit
+from pygments.lexers import BashLexer
+from pygments.token import Name, Operator, Text
+
+
+class CommandBashLexer(BashLexer):
+    tokens = {
+        'root': [
+            (
+                r'^([ \t]*)((?:&&|\|\|)[ \t]+)?([A-Za-z_][\w.-]*)(?=[ \t]|\n|$)',
+                bygroups(Text, Operator, Name.Function),
+            ),
+            (r'[ \t]+|\n', Text.Whitespace),
+            inherit,
+        ],
+    }
+
+
+def setup(app):
+    app.add_lexer('bash', CommandBashLexer)
+
+
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 

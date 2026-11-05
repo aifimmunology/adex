@@ -3,40 +3,45 @@
 ## pip
 
 ```bash
-pip install git+https://github.com/<org>/<repo>.git
+pip install adex
 ```
-
-Run either command from your project directory, where the configuration and
-input data paths in that configuration are available:
-
-```bash
-adex-preprocess --config config/template.json
-adex-app --config config/template.json
-```
-
-Both commands accept `--help` and `--version` (or `-v`). The version flag prints
-the command name and installed ADEX package version, then exits without loading
-configuration, preprocessing data, or starting the dashboard:
-
-```bash
-adex-preprocess --version
-adex-app --version
-```
-
-The same flags work with `python preprocess.py` and `python app.py`.
-
-If `--config` is omitted, ADEX uses
-`config/template.json` in the current directory when present; otherwise, it
-falls back to the packaged template.
 
 ## uv
 
 ```bash
-uv add git+https://github.com/<org>/<repo>.git
+# start a new uv project in a clean directory
+uv init
+
+# install adex
+uv add adex
 ```
 
 ## pixi
 
 ```bash
-pixi add --pypi "project @ git+https://github.com/<org>/<repo>.git"
+# start a new pixi project in a clean directory
+pixi init
+
+# add python
+pixi add python
+
+# install adex
+pixi add --pypi adex
+```
+
+## conda
+
+The following commands can use mamba in place of conda.
+
+```bash
+# create new conda environment
+conda create -n my_env python
+conda activate my_env
+
+# make sure the correct pip is being used.
+# should match the following: path/to/conda/prefix/envs/my_env/bin/pip
+which pip
+
+# install adex via pip
+pip install adex
 ```

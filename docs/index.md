@@ -1,10 +1,18 @@
 # Overview
 
-ADEX provides a guided interface for exploring differential expression results and related biological summaries. ADEX will work with differential feature programs (DESeq2, limma, edgeR, MAST, etc.) that generate pvalues and effect sizes and accommodate any experimental design (drug perturbation, longitudinal, retroactive, etc.).
+[![PyPI version](https://img.shields.io/pypi/v/ADEX)](https://pypi.org/project/ADEX/)
+[![License](https://img.shields.io/badge/License-Allen%20Institute%20Software%20License-blue)](LICENSE)
+[![Maintainer](https://img.shields.io/badge/Maintainer-gartician-blue)](https://github.com/gartician)
 
-A defining feature for ADEX is the flexible input data format. Given a differential results matrix of e.g. genes x [pval, effect size, mean expression], users should label every feature with experimental covariates. Several related files can be collected into a csv.gz file. 
+ADEX allows life scientists to interactively and efficiently explore large volumes of differential features (genes, peaks, etc.) with minimal coding experience. Given the results of one or (more often) several differential tests and a configuration file, ADEX enable users to:
 
-A covariate is typically considered the independent variables in your experiment. Advanced use cases can introduce analysis covariates to quickly see the effect of e.g. inclusion or exclusion of a DESeq2 factor.
+- **Explore DEGs** through interactive volcano plots, MA plots, and per-covariate DEG views.
+- **Investigate gene expression** for any selected gene using pseudo-bulk box plots stratified by donor, condition, or cell type.
+- **Analyze pathway enrichment** results via GSEA volcano plots and pathway selection dropdowns.
+- **Filter by cell type and experimental covariates** (e.g., day, treatment, cytokine) using sidebar dropdowns that dynamically update all plots.
+- **Browse gene panels** to quickly navigate to genes of interest.
+
+ADEX was built upon [Python](https://www.python.org/) and [Dash](https://dash.plotly.com/), and installation is conveniently facilitated by tools like [pip](https://pypi.org/project/pip/) and [uv](https://docs.astral.sh/uv/). The package itself is hosted by [PyPI](https://pypi.org/project/ADEX). A complete documentation site with examples and user guide is available here: https://www.google.com
 
 # Citation
 
@@ -14,10 +22,10 @@ If you use our program to visualize your data, please cite the following paper:
 Link to paper.
 ```
 
-# Table of Content
 ```{toctree}
-:maxdepth: 2
+:maxdepth: 1
 :caption: Getting Started
+:hidden:
 
 installation
 quick_start
@@ -25,8 +33,9 @@ gallery
 ```
 
 ```{toctree}
-:maxdepth: 2
+:maxdepth: 1
 :caption: Configuration
+:hidden:
 
 data_input_format
 input_files
@@ -35,6 +44,7 @@ input_files
 ```{toctree}
 :maxdepth: 2
 :caption: Tutorials
+:hidden:
 
 tutorials
 ```
@@ -42,6 +52,7 @@ tutorials
 ```{toctree}
 :maxdepth: 2
 :caption: Miscellaneous
+:hidden:
 
 developers_guide
 faq
