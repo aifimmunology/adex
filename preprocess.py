@@ -39,7 +39,7 @@ def main() -> None:
     # load configuration json file
     config = load_config(config_path)
 
-    preprocess_config = config["sc-deg-explorer"]["preprocess"]
+    preprocess_config = config["adex"]["preprocess"]
 
     # run deseq2 module
     deseq2.run(config, delimiter=GLOBAL_DELIMITER)

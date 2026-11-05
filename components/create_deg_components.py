@@ -26,17 +26,17 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # 2. build dropdowns for covariates
         dropdown_covariates = create_covariate_dropdowns(
-            meta_df=config["sc-deg-explorer"].data.deseq2.files.meta,
-            covariates=config["sc-deg-explorer"].experiment.covariates,
-            default_features=config.dict["sc-deg-explorer"]["experiment"]["default_features"]
+            meta_df=config["adex"].data.deseq2.files.meta,
+            covariates=config["adex"].experiment.covariates,
+            default_features=config.dict["adex"]["experiment"]["default_features"]
         )
 
         # DESeq2 column names come from preprocess output schema.
-        deseq2_columns = config["sc-deg-explorer"].preprocess.deseq2.columns
+        deseq2_columns = config["adex"].preprocess.deseq2.columns
 
         # 3. build dropdown for gene selection
         dropdown_gene = create_gene_dropdown(
-            file=config["sc-deg-explorer"].data.deseq2.files.adjp,
+            file=config["adex"].data.deseq2.files.adjp,
             gene_col=deseq2_columns.gene_col
         )
 
@@ -62,8 +62,8 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # 6. define how to load deseq2 data
         Deseq2Factory().select_reader(
-            input_files=config.dict["sc-deg-explorer"]["data"]["deseq2"]["files"],
-            file_type=config["sc-deg-explorer"].data.deseq2.specifications.file_type,
+            input_files=config.dict["adex"]["data"]["deseq2"]["files"],
+            file_type=config["adex"].data.deseq2.specifications.file_type,
 
             p_col=deseq2_columns.padj_col,
             lfc_col=deseq2_columns.lfc_col,
@@ -103,7 +103,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
         """
 
         optional_components = {}
-        deseq2_columns = config["sc-deg-explorer"].preprocess.deseq2.columns
+        deseq2_columns = config["adex"].preprocess.deseq2.columns
 
         # include a gene panel if specified
         try:
@@ -125,7 +125,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # include an MA plot if specified
         try:
-            if config["sc-deg-explorer"].data.deseq2.specifications.ma_plot:
+            if config["adex"].data.deseq2.specifications.ma_plot:
 
                 # initialize plot
                 ma_plot = adm.MAPlot(
@@ -146,7 +146,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # include pseudobulk plot if specified
         try:
-            if config["sc-deg-explorer"].data.pseudobulk:
+            if config["adex"].data.pseudobulk:
                 
                 pb = adm.BoxPlot(
                     id="boxplot_pb",
@@ -154,16 +154,16 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 )
 
                 # establish data-loader
-                if config["sc-deg-explorer"].data.pseudobulk.specifications.file_type == 'parquet':
+                if config["adex"].data.pseudobulk.specifications.file_type == 'parquet':
                     adm.PseudoBulkLoaderParquet(
-                        file_type=config["sc-deg-explorer"].data.pseudobulk.specifications.file_type,
-                        pseudobulk_meta_file=config["sc-deg-explorer"].data.pseudobulk.files.pseudobulk_meta,
-                        pseudobulk_file=config["sc-deg-explorer"].data.pseudobulk.files.pseudobulk,
-                        perturbation=config["sc-deg-explorer"].data.pseudobulk.specifications.perturbation.experiment,
-                        control=config["sc-deg-explorer"].data.pseudobulk.specifications.perturbation.control,
-                        bulk_label=config["sc-deg-explorer"].data.pseudobulk.specifications.bulk_label,
+                        file_type=config["adex"].data.pseudobulk.specifications.file_type,
+                        pseudobulk_meta_file=config["adex"].data.pseudobulk.files.pseudobulk_meta,
+                        pseudobulk_file=config["adex"].data.pseudobulk.files.pseudobulk,
+                        perturbation=config["adex"].data.pseudobulk.specifications.perturbation.experiment,
+                        control=config["adex"].data.pseudobulk.specifications.perturbation.control,
+                        bulk_label=config["adex"].data.pseudobulk.specifications.bulk_label,
                         store="pb-df-store",
-                        depends_on_covariates=config["sc-deg-explorer"].preprocess.pseudobulk.depends_on_covariates,
+                        depends_on_covariates=config["adex"].preprocess.pseudobulk.depends_on_covariates,
                         delimiter=delimiter,
                     )
 
@@ -172,11 +172,11 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 optional_components[pb.id] = pb
 
         except AttributeError as e:
-            print("Omitting pseudobulk module from sc-deg-explorer.")
+            print("Omitting pseudobulk module from adex.")
             pass
 
         try:
-            if config["sc-deg-explorer"].data.gsea:
+            if config["adex"].data.gsea:
 
                 # since there are different sources of gsea, the app needs to generate the
                 # volcano plot interactively. The p_col and lfc_col will be dynamically change
@@ -188,12 +188,12 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 volcano_gsea = adm.VolcanoPlot(
                     id="volcano_gsea",
                     section_title="GSEA Pathways",
-                    p_col=config["sc-deg-explorer"]["preprocess"]["gsea"]["adjp_col"],
-                    lfc_col=config["sc-deg-explorer"]["preprocess"]["gsea"]["nes_col"]
+                    p_col=config["adex"]["preprocess"]["gsea"]["adjp_col"],
+                    lfc_col=config["adex"]["preprocess"]["gsea"]["nes_col"]
                 )
 
                 # establish choices of GSEA databases by looking into config file
-                gsea_results_file = config["sc-deg-explorer"]["data"]["gsea"]["files"]["results"]
+                gsea_results_file = config["adex"]["data"]["gsea"]["files"]["results"]
                 gsea_db_options = sorted(pl.scan_parquet(gsea_results_file).select("Source").unique().collect().to_series().to_list())
 
                 # create dd to specify GSEA source
@@ -240,11 +240,11 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 optional_components[volcano_gsea.id] = volcano_gsea
 
         except AttributeError as e:
-            print("Omitting gsea module from sc-deg-explorer.")
+            print("Omitting gsea module from adex.")
             pass
 
         try:
-            if config["sc-deg-explorer"].data.deseq2.specifications.deg_by_covariates:
+            if config["adex"].data.deseq2.specifications.deg_by_covariates:
 
                 # visualize a gene's expression across all covariates
                 deg_by_covariates_plot = adm.VolcanoPlot(
@@ -257,8 +257,8 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
                 # select data reader for this plot
                 DegByCovariatesFactory().select_reader(
-                    input_files=config.dict["sc-deg-explorer"]["data"]["deseq2"]["files"],
-                    file_type=config["sc-deg-explorer"].data.deseq2.specifications.file_type,
+                    input_files=config.dict["adex"]["data"]["deseq2"]["files"],
+                    file_type=config["adex"].data.deseq2.specifications.file_type,
 
                     p_col=deseq2_columns.padj_col,
                     lfc_col=deseq2_columns.lfc_col,
@@ -304,20 +304,20 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 optional_components[deg_by_covariates_button.id] = deg_by_covariates_button
 
         except KeyError as e:
-            print("Omitting deg's by covariates module from sc-deg-explorer.")
+            print("Omitting deg's by covariates module from adex.")
             pass
 
         try:
-            if config["sc-deg-explorer"].data.deseq2.specifications.summaries_plot.make:
+            if config["adex"].data.deseq2.specifications.summaries_plot.make:
 
-                const_covariates = config["sc-deg-explorer"].data.deseq2.specifications.summaries_plot.const_covariates
-                vary_covariate = config["sc-deg-explorer"].data.deseq2.specifications.summaries_plot.vary_covariate
+                const_covariates = config["adex"].data.deseq2.specifications.summaries_plot.const_covariates
+                vary_covariate = config["adex"].data.deseq2.specifications.summaries_plot.vary_covariate
 
                 deg_summaries_plot = adm.DegSummariesPlot(
                     id="deg_summaries_plot",
                     section_title=f"Number of Differential Genes by {vary_covariate[0]}",
-                    const_covariates = config["sc-deg-explorer"].data.deseq2.specifications.summaries_plot.const_covariates,
-                    vary_covariate = config["sc-deg-explorer"].data.deseq2.specifications.summaries_plot.vary_covariate
+                    const_covariates = config["adex"].data.deseq2.specifications.summaries_plot.const_covariates,
+                    vary_covariate = config["adex"].data.deseq2.specifications.summaries_plot.vary_covariate
                 )
 
                 # save these variables into the object for later use
@@ -362,7 +362,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 optional_components[deg_summaries_button.id] = deg_summaries_button
 
         except KeyError as e:
-            print("Omitting summaries plot module from sc-deg-explorer.")
+            print("Omitting summaries plot module from adex.")
             pass
 
         return optional_components

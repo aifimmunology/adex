@@ -19,10 +19,10 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         """
 
         # read and encode DEG meta.parquet file
-        deg_meta_parquet = pl.scan_parquet(config["sc-deg-explorer"].data.deseq2.files.meta)
+        deg_meta_parquet = pl.scan_parquet(config["adex"].data.deseq2.files.meta)
         deg_meta_parquet = b64encode(deg_meta_parquet.serialize()).decode('utf-8')
         
-        default_gene = config["sc-deg-explorer"]["experiment"]["default_gene"]
+        default_gene = config["adex"]["experiment"]["default_gene"]
         default_gene = default_gene if type(default_gene) == str and default_gene != "" else "PDE4B"
 
         return [
@@ -35,7 +35,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
 
             dcc.Store("covariates", data=None),
             dcc.Store("covariate-values"),
-            dcc.Store("covariate-labels", data=config["sc-deg-explorer"].experiment.covariates),
+            dcc.Store("covariate-labels", data=config["adex"].experiment.covariates),
             dcc.Store("barcode"),
             dcc.Store("covariates-df-store", data=deg_meta_parquet),
 
@@ -74,7 +74,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         # instantiate components to append to settings page
         # use a list group to visually separate each pathway setting block
         try:
-            config["sc-deg-explorer"].data.gsea
+            config["adex"].data.gsea
 
             settings_page_content = [
                 html.H3("Pathway Settings", className="mb-3"),

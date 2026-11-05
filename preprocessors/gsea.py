@@ -23,7 +23,7 @@ def run(
         {output_dir}/gsea/{source}_summaries.parquet
 
     Per-source file locations are written back to the input config under
-    config["sc-deg-explorer"]["data"]["gsea"][source].
+    config["adex"]["data"]["gsea"][source].
 
     Args:
         config:      Parsed project config dict.
@@ -31,7 +31,7 @@ def run(
                      per-source file locations.
         output_dir:  Root output directory (default: ".adex").
     """
-    gsea_config = config["sc-deg-explorer"]["preprocess"]["gsea"]
+    gsea_config = config["adex"]["preprocess"]["gsea"]
     input_file = gsea_config["file"]
     gmt_file = gsea_config["gmt"]
 
@@ -44,7 +44,7 @@ def run(
     adjp_cutoff = gsea_config["adjp_cutoff"]
     nes_cutoff = gsea_config["nes_cutoff"]
 
-    covariates = config["sc-deg-explorer"]["experiment"]["covariates"]
+    covariates = config["adex"]["experiment"]["covariates"]
 
     out = os.path.join(output_dir, "gsea")
     os.makedirs(out, exist_ok=True)
@@ -145,7 +145,7 @@ def run(
     summary.sink_parquet(summaries_parquet)
 
     # write global GSEA output files into config
-    config["sc-deg-explorer"]["data"]["gsea"] = {
+    config["adex"]["data"]["gsea"] = {
         "specifications": {
             "file_type": "parquet"
         },

@@ -21,8 +21,8 @@ Prepare a project folder containing your configuration file and input data. The 
 Start with [config/template.json](config/template.json) and save a project-specific copy. You can edit JSON in a text editor; no Python programming is needed. In the copy:
 
 - Set `app_title` to the title you want displayed in the dashboard.
-- Under `sc-deg-explorer.experiment`, list the names of the experimental variables (covariates) in `covariates`. Each name must match a column in your input file exactly. Set `default_features` to values that occur in those columns, and `default_gene` to a gene or feature in your data.
-- Under `sc-deg-explorer.preprocess.deseq2`, set `file` to your differential-results file and update the four `columns` values to the exact headers used for the feature/gene, adjusted p-value, log fold change, and mean-expression columns.
+- Under `adex.experiment`, list the names of the experimental variables (covariates) in `covariates`. Each name must match a column in your input file exactly. Set `default_features` to values that occur in those columns, and `default_gene` to a gene or feature in your data.
+- Under `adex.preprocess.deseq2`, set `file` to your differential-results file and update the four `columns` values to the exact headers used for the feature/gene, adjusted p-value, log fold change, and mean-expression columns.
 - Choose `adjp_cutoff` for the adjusted p-value threshold used to summarize significant results.
 
 File paths are read from the directory where you run the commands below. Use paths relative to that directory, or provide absolute paths. The configuration template has example values; replace them with values and paths from your own study.
@@ -48,7 +48,7 @@ Example DESeq2 output with additional covariate columns from [deseq2-sound-life-
 | C1orf112 | 13.995 | -0.071 | 0.593 | **geo.stimulation** | **LPS** | **Null** |
 | FGR | 3168.258 | 1.545 | 1.03e-265 | **geo.stimulation** | **LPS** | **Null** |
 
-In your project configuration, set `sc-deg-explorer.preprocess.deseq2.columns` to the exact column headers in your file. For the example table above, the section looks like this:
+In your project configuration, set `adex.preprocess.deseq2.columns` to the exact column headers in your file. For the example table above, the section looks like this:
 
 ```json
 "columns": {
@@ -59,11 +59,11 @@ In your project configuration, set `sc-deg-explorer.preprocess.deseq2.columns` t
 }
 ```
 
-The keys on the left are ADEX settings; the values on the right must match the corresponding input-file headers, including capitalization. The covariate names (`contrast`, `group1`, and `group2` in this example) are configured separately in `sc-deg-explorer.experiment.covariates`.
+The keys on the left are ADEX settings; the values on the right must match the corresponding input-file headers, including capitalization. The covariate names (`contrast`, `group1`, and `group2` in this example) are configured separately in `adex.experiment.covariates`.
 
 ### GSEA results [optional]
 
-To show pathway-enrichment results, provide a tab-separated file (`.tsv` or `.tsv.gz`) with adjusted p-value, normalized enrichment score (NES), pathway name, source, and leading-edge genes, plus the same covariate columns used for the differential results. In `sc-deg-explorer.preprocess`, add a `gsea` section and set each configured column name to the matching header in your file. Also set `file` to the GSEA file, `gmt` to a pathway-gene-set file in JSON format, and choose `adjp_cutoff` and `nes_cutoff`. The repository includes an example GSEA configuration in [`config/rheumatoid-arthritis-phase2.json`](config/rheumatoid-arthritis-phase2.json) and pathway files under [`config/gmt`](config/gmt). See [the GSEA input format guide](docs/data_input_format/gsea.md).
+To show pathway-enrichment results, provide a tab-separated file (`.tsv` or `.tsv.gz`) with adjusted p-value, normalized enrichment score (NES), pathway name, source, and leading-edge genes, plus the same covariate columns used for the differential results. In `adex.preprocess`, add a `gsea` section and set each configured column name to the matching header in your file. Also set `file` to the GSEA file, `gmt` to a pathway-gene-set file in JSON format, and choose `adjp_cutoff` and `nes_cutoff`. The repository includes an example GSEA configuration in [`config/rheumatoid-arthritis-phase2.json`](config/rheumatoid-arthritis-phase2.json) and pathway files under [`config/gmt`](config/gmt). See [the GSEA input format guide](docs/data_input_format/gsea.md).
 
 If you do not have GSEA results, leave out the `gsea` section; differential-results exploration does not require it. When GSEA is configured, preprocessing adds the generated GSEA file locations to your project configuration.
 

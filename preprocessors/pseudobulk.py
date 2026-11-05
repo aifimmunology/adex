@@ -16,8 +16,8 @@ def run(config: dict, output_dir: str = ".adex", delimiter: str = "_") -> None:
         config:     Parsed project config dict (the "pseudobulk" key is used).
         output_dir: Root output directory (default: ".adex").
     """
-    covariates = config["sc-deg-explorer"]["experiment"]["covariates"]
-    pb_config = config["sc-deg-explorer"]["preprocess"]["pseudobulk"]
+    covariates = config["adex"]["experiment"]["covariates"]
+    pb_config = config["adex"]["preprocess"]["pseudobulk"]
     input_file = pb_config["file"]
     depends_on_covariates = pb_config["depends_on_covariates"]
     bulk_label = pb_config["bulk_label"]

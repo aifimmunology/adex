@@ -17,7 +17,7 @@
             "gene_panel": true
         }
     },
-    "sc-deg-explorer": {
+    "adex": {
         "experiment": {
             "_comment": "What are the independent variables in your experiment? These must match column names.",
             "covariates": ["Foreground", "Background", "Cell Type", "Analysis Method"],

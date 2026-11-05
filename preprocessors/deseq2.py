@@ -26,7 +26,7 @@ def run(
     """
 
     # import important config details
-    sde_config = config["sc-deg-explorer"]
+    sde_config = config["adex"]
     deseq2_config = sde_config["preprocess"]["deseq2"]
     covariates = sde_config["experiment"]["covariates"]
 

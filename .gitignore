@@ -22,6 +22,9 @@ pyrightconfig.json
 
 .ipynb_checkpoints
 
+# adex
+
+.adex
 
 # miscellaneous
 
