@@ -31,9 +31,6 @@ jobs:
       - name: Install documentation dependencies
         run: uv sync --locked --only-group dev
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-
       - name: Build documentation
         run: uv run --no-sync sphinx-build -b html docs build/html
 
