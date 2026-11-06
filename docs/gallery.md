@@ -1,39 +1,14 @@
 # Gallery
 
-## Analyses on example datasets
-
 ADEX was applied across a variety of projects and differential analysis methods. The results of each test can be reproduced using the [adex-paper](https://github.com/aifimmunology/adex-paper) repository. Select a card to open the interactive app, and additional information per project can be found here:
 
-### Projects
-* **airway:** Bulk RNA-Seq of four human airway smooth muscle cell lines treated
-  with dexamethasone, with differential results from DESeq2, limma, and edgeR.
-* **Sound Life:** Bulk RNA-Seq of human whole blood samples stimulated with LPS,
-  PolyIC, SEB, and a control condition, analyzed using DESeq2, limma, and edgeR.
-* **VRD:** Single-cell chromatin accessibility profiling of human T-cell subtypes
-  treated with Velcade, Revlimid, and Dexamethasone for 24 hours versus a DMSO
-  control, with differential results from ArchR and SnapATAC2.
+## RNA-Seq
 
-### Differential programs
-
-#### RNA-Seq
-* **DESeq2:** Identifies differentially expressed genes from RNA-Seq counts using
-  negative binomial models, with shrinkage estimates to improve stability.
-
-* **edgeR:** Tests for differential expression in count data using negative
-  binomial models and empirical Bayes methods to estimate variability.
-
-* **limma:** Uses linear models and empirical Bayes moderation to test for
-  differential expression; its voom workflow accounts for the mean-variance
-  relationship in RNA-Seq data.
-
-#### ATAC-Seq
-* **ArchR:** A single-cell ATAC-Seq analysis toolkit that identifies differentially
-  accessible regions and marker peaks across cell groups, with options to
-  account for technical biases.
-
-* **SnapATAC2:** A single-cell epigenomics analysis toolkit that supports
-  differential accessibility testing to identify genomic regions that vary
-  between cell groups.
+The RNA-Seq examples include **airway**, a bulk RNA-Seq study of four human
+airway smooth muscle cell lines treated with dexamethasone, and **Sound Life**,
+a bulk RNA-Seq study of human whole blood samples stimulated with LPS, PolyIC,
+SEB, and a control condition from the Allen Institute. Each project includes results from DESeq2, limma,
+and edgeR.
 
 ::::{grid} 1 1 2 3
 :gutter: 3
@@ -112,6 +87,17 @@ Human whole blood samples stimulated with LPS, PolyIC, SEB, and control,
 followed by RNA-Seq.
 
 :::
+
+::::
+
+## ATAC-Seq
+
+The **VRD** example profiles chromatin accessibility in human T-cell subtypes
+treated in vitro with Velcade, Revlimid, and Dexamethasone for 24 hours,
+compared with a DMSO control. Results are available from ArchR and SnapATAC2.
+
+::::{grid} 1 1 2 3
+:gutter: 3
 
 :::{grid-item-card}
 :img-top: _static/VRD-archr.png
