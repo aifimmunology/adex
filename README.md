@@ -4,6 +4,8 @@
 [![License](https://img.shields.io/badge/License-Allen%20Institute%20Software%20License-blue)](LICENSE)
 [![Maintainer](https://img.shields.io/badge/Maintainer-gartician-blue)](https://github.com/gartician)
 
+![](docs/_static/myeloma-bone-deseq2.png)
+
 ADEX allows life scientists to interactively and efficiently explore large volumes of differential features (genes, peaks, etc.) with minimal coding experience. Given the results of one or (more often) several differential tests and a configuration file, ADEX enable users to:
 
 - **Explore DEGs** through interactive volcano plots, MA plots, and per-covariate DEG views.
