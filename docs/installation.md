@@ -45,3 +45,13 @@ which pip
 # install adex via pip
 pip install adex
 ```
+
+## Confirm installation
+
+```bash
+adex-preprocess --version # example output: v0.1.3
+adex-preprocess -h
+
+adex-app --version # example output: v0.1.3
+adex-app -h
+```

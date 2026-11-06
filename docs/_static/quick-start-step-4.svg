@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="490" viewBox="0 0 1000 490" role="img" aria-labelledby="title desc">
+  <title id="title">Step 4: Explore results in ADEX</title>
+  <desc id="desc">A desktop monitor running ADEX, illustrated with covariate filters, a volcano plot, a mean-expression plot, and a gene-results table.</desc>
+  <style>text { font-family: Arial, Helvetica, sans-serif; fill: #17364d; }</style>
+  <rect width="1000" height="490" rx="20" fill="#f5f8fb"/>
+  <circle cx="48" cy="44" r="20" fill="#123d59"/>
+  <text x="48" y="51" text-anchor="middle" font-size="21" font-weight="700" style="fill:#fff">4</text>
+  <text x="84" y="52" font-size="25" font-weight="700">Explore in ADEX</text>
+  <path d="M459 401 H541 L553 449 H447Z" fill="#bccbd6"/>
+  <rect x="391" y="447" width="218" height="14" rx="7" fill="#8ca4b5"/>
+  <rect x="100" y="92" width="800" height="322" rx="15" fill="#17364d"/>
+  <rect x="114" y="106" width="772" height="280" rx="5" fill="#edf2f6"/>
+  <path d="M119 106 H881 Q886 106 886 111 V141 H114 V111 Q114 106 119 106Z" fill="#123d59"/>
+  <text x="133" y="130" font-size="22" font-weight="700" style="fill:#fff">ADEX</text>
+  <circle cx="846" cy="123" r="5" fill="#8bc8ef"/>
+  <circle cx="865" cy="123" r="5" fill="#fff"/>
+  <rect x="126" y="153" width="156" height="220" rx="5" fill="#fff"/>
+  <text x="139" y="176" font-size="14" font-weight="700">Covariates</text>
+  <g fill="#edf5fb" stroke="#d4dfe7">
+    <rect x="138" y="188" width="132" height="30" rx="4"/>
+    <rect x="138" y="228" width="132" height="30" rx="4"/>
+    <rect x="138" y="268" width="132" height="30" rx="4"/>
+  </g>
+  <text x="148" y="208" font-size="13">group1: LPS</text>
+  <text x="148" y="248" font-size="13">group2: Null</text>
+  <text x="148" y="280" font-size="12"><tspan x="148">contrast: </tspan><tspan x="148" dy="13">geo.stimulation</tspan></text>
+  <path d="M251 200 l4 5 4-5 M251 240 l4 5 4-5 M251 280 l4 5 4-5" fill="none" stroke="#4d7894" stroke-width="1.5"/>
+  <rect x="138" y="325" width="132" height="28" rx="4" fill="#d9effc"/>
+  <text x="148" y="344" font-size="13">Gene: FGR</text>
+  <rect x="294" y="153" width="278" height="150" rx="5" fill="#fff"/>
+  <rect x="584" y="153" width="290" height="150" rx="5" fill="#fff"/>
+  <text x="308" y="175" font-size="14" font-weight="700">Volcano plot</text>
+  <text x="598" y="175" font-size="14" font-weight="700">Mean expression</text>
+  <g fill="none" stroke="#d4dfe7">
+    <path d="M322 190 V279 H552 M322 218 H552 M322 249 H552 M434 190 V279"/>
+    <path d="M612 190 V279 H854 M612 218 H854 M612 249 H854 M612 232 H854"/>
+  </g>
+  <path d="M377 198 V279 M491 198 V279 M322 250 H552" fill="none" stroke="#bccbd6" stroke-dasharray="4 4"/>
+  <g fill="#337fb6">
+    <circle cx="342" cy="204" r="4"/><circle cx="350" cy="226" r="3"/><circle cx="361" cy="213" r="4"/><circle cx="369" cy="242" r="3"/><circle cx="375" cy="256" r="4"/><circle cx="385" cy="263" r="3"/><circle cx="391" cy="270" r="3"/><circle cx="400" cy="265" r="3"/>
+    <circle cx="624" cy="247" r="3"/><circle cx="638" cy="256" r="3"/><circle cx="651" cy="241" r="4"/><circle cx="669" cy="264" r="3"/><circle cx="691" cy="251" r="3"/><circle cx="715" cy="245" r="3"/><circle cx="743" cy="249" r="3"/><circle cx="800" cy="243" r="3"/>
+  </g>
+  <g fill="#94a5b1">
+    <circle cx="409" cy="271" r="3"/><circle cx="418" cy="274" r="3"/><circle cx="428" cy="268" r="3"/><circle cx="436" cy="275" r="3"/><circle cx="446" cy="271" r="3"/><circle cx="455" cy="274" r="3"/><circle cx="463" cy="268" r="3"/>
+    <circle cx="628" cy="231" r="3"/><circle cx="643" cy="235" r="3"/><circle cx="658" cy="228" r="3"/><circle cx="678" cy="233" r="3"/><circle cx="704" cy="229" r="3"/><circle cx="731" cy="234" r="3"/><circle cx="765" cy="230" r="3"/><circle cx="828" cy="234" r="3"/>
+  </g>
+  <g fill="#ef795d">
+    <circle cx="470" cy="265" r="3"/><circle cx="481" cy="257" r="4"/><circle cx="492" cy="243" r="3"/><circle cx="503" cy="233" r="4"/><circle cx="512" cy="212" r="3"/><circle cx="526" cy="197" r="4"/><circle cx="536" cy="224" r="3"/>
+    <circle cx="627" cy="209" r="3"/><circle cx="641" cy="219" r="3"/><circle cx="656" cy="203" r="4"/><circle cx="679" cy="216" r="3"/><circle cx="700" cy="207" r="3"/><circle cx="736" cy="216" r="3"/><circle cx="783" cy="220" r="3"/><circle cx="839" cy="224" r="3"/>
+  </g>
+  <rect x="294" y="315" width="580" height="58" rx="5" fill="#fff"/>
+  <path d="M299 315 H869 Q874 315 874 320 V338 H294 V320 Q294 315 299 315Z" fill="#d9effc"/>
+  <text x="309" y="331" font-size="12" font-weight="700">Gene</text><text x="428" y="331" font-size="12" font-weight="700">log2FoldChange</text><text x="616" y="331" font-size="12" font-weight="700">padj</text><text x="740" y="331" font-size="12" font-weight="700">group1</text>
+  <text x="309" y="360" font-size="13">FGR</text><text x="428" y="360" font-size="13">1.55</text><text x="616" y="360" font-size="13">1.03e-265</text><text x="740" y="360" font-size="13">LPS</text>
+  <circle cx="500" cy="400" r="4" fill="#8ca4b5"/>
+</svg>

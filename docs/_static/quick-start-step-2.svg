@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460" role="img" aria-labelledby="title desc">
+  <title id="title">Step 2: Tag every test with covariates</title>
+  <desc id="desc">Cascading tables represent many differential tests. The front table appends group1, group2, and contrast columns, shaded light blue, to the original results. Every row has geo.stimulation in the contrast column.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #17364d; }
+    .value { font-size: 16px; }
+    .header { font-size: 15px; font-weight: 700; }
+  </style>
+  <rect width="1000" height="460" rx="20" fill="#f5f8fb"/>
+  <circle cx="48" cy="44" r="20" fill="#123d59"/>
+  <text x="48" y="51" text-anchor="middle" font-size="21" font-weight="700" style="fill:#fff">2</text>
+  <text x="84" y="52" font-size="25" font-weight="700">Tag every test with covariates</text>
+  <rect x="100" y="100" width="850" height="252" rx="10" fill="#fff" stroke="#bccbd6" stroke-width="1.5"/>
+  <path d="M110 100 H940 Q950 100 950 110 V140 H100 V110 Q100 100 110 100Z" fill="#e8eef3"/>
+  <path d="M630 100 H940 Q950 100 950 110 V140 H630Z" fill="#d9effc"/>
+  <text x="120" y="126" font-size="15">Test 3</text>
+  <rect x="75" y="136" width="850" height="252" rx="10" fill="#fff" stroke="#bccbd6" stroke-width="1.5"/>
+  <path d="M85 136 H915 Q925 136 925 146 V176 H75 V146 Q75 136 85 136Z" fill="#e8eef3"/>
+  <path d="M605 136 H915 Q925 136 925 146 V176 H605Z" fill="#d9effc"/>
+  <text x="95" y="162" font-size="15">Test 2</text>
+  <rect x="50" y="172" width="850" height="252" rx="10" fill="#fff" stroke="#bccbd6" stroke-width="1.5"/>
+  <path d="M60 172 H890 Q900 172 900 182 V214 H50 V182 Q50 172 60 172Z" fill="#e8eef3"/>
+  <path d="M580 172 H890 Q900 172 900 182 V414 Q900 424 890 424 H580Z" fill="#d9effc"/>
+  <path d="M180 172 V424 M300 172 V424 M465 172 V424 M580 172 V424 M680 172 V424 M780 172 V424 M50 214 H900 M50 256 H900 M50 298 H900 M50 340 H900 M50 382 H900" fill="none" stroke="#bccbd6"/>
+  <g class="header">
+    <text x="64" y="198">gene</text><text x="192" y="198">baseMean</text><text x="312" y="198">log2FoldChange</text><text x="477" y="198">padj</text>
+    <text x="592" y="198">group1</text><text x="692" y="198">group2</text><text x="790" y="198">contrast</text>
+  </g>
+  <g class="value">
+    <text x="64" y="241">TSPAN6</text><text x="192" y="241">8.34</text><text x="312" y="241">-0.16</text><text x="477" y="241">0.477</text><text x="592" y="241">LPS</text><text x="692" y="241">Null</text><text x="790" y="241" font-size="13">geo.stimulation</text>
+    <text x="64" y="283">DPM1</text><text x="192" y="283">173.35</text><text x="312" y="283">0.07</text><text x="477" y="283">0.045</text><text x="592" y="283">LPS</text><text x="692" y="283">Null</text><text x="790" y="283" font-size="13">geo.stimulation</text>
+    <text x="64" y="325">SCYL3</text><text x="192" y="325">85.63</text><text x="312" y="325">0.31</text><text x="477" y="325">3.72e-12</text><text x="592" y="325">LPS</text><text x="692" y="325">Null</text><text x="790" y="325" font-size="13">geo.stimulation</text>
+    <text x="64" y="367">C1orf112</text><text x="192" y="367">14.00</text><text x="312" y="367">-0.07</text><text x="477" y="367">0.593</text><text x="592" y="367">LPS</text><text x="692" y="367">Null</text><text x="790" y="367" font-size="13">geo.stimulation</text>
+    <text x="64" y="409">FGR</text><text x="192" y="409">3168.26</text><text x="312" y="409">1.55</text><text x="477" y="409">1.03e-265</text><text x="592" y="409">LPS</text><text x="692" y="409">Null</text><text x="790" y="409" font-size="13">geo.stimulation</text>
+  </g>
+  <text x="960" y="94" text-anchor="middle" font-size="30">...</text>
+</svg>

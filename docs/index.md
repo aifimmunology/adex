@@ -1,8 +1,11 @@
 # Overview
 
 [![PyPI version](https://img.shields.io/pypi/v/ADEX)](https://pypi.org/project/ADEX/)
+[![Documentation build](https://img.shields.io/github/actions/workflow/status/aifimmunology/adex/docs.yml?branch=development&label=Documentation)](https://github.com/aifimmunology/adex/actions/workflows/docs.yml)
 [![License](https://img.shields.io/badge/License-Allen%20Institute%20Software%20License-blue)](https://github.com/aifimmunology/adex/blob/HEAD/LICENSE)
 [![Maintainer](https://img.shields.io/badge/Maintainer-gartician-blue)](https://github.com/gartician)
+
+![](_static/myeloma-bone-deseq2.png)
 
 ADEX allows life scientists to interactively and efficiently explore large volumes of differential features (genes, peaks, etc.) with minimal coding experience. Given the results of one or (more often) several differential tests and a configuration file, ADEX enable users to:
 
@@ -33,12 +36,12 @@ gallery
 ```
 
 ```{toctree}
-:maxdepth: 1
+:maxdepth: 2
 :caption: Configuration
 :hidden:
 
+input_files/config
 data_input_format
-input_files
 ```
 
 ```{toctree}

@@ -1,17 +1,21 @@
 # Frequently Asked Questions
 
-## What input formats are supported?
+## Why does preprocessing fail with "aggregation 'item' expected no or a single value"?
 
-ADEX supports tabular expression data with sample metadata. See {doc}`data_input_format` for a full description.
+DESeq2 preprocessing may fail while writing `adjp.parquet` with an error like this (personal paths and internal traceback frames omitted):
 
-## Why are my sample labels not matching?
+```text
+Writing to results/deg/adjp.parquet
+  File "preprocessors/deseq2.py", in run
+    df.pivot(on="barcodes", index=gene_col, values=padj_col).write_parquet(parquet_adjp)
+polars.exceptions.ComputeError: aggregation 'item' expected no or a single value, got 3 values
 
-This usually happens when metadata and expression table sample names differ in spelling, spacing, or capitalization.
+This error occurred in the following expression:
+        col("padj").filter([(col("barcodes")) ==v ("PolyIC||Null||geo.stimulation")]).item(allow_empty=true)
+```
 
-## Can I use example data?
+ADEX joins the configured covariate values to form a unique barcode, which becomes a column name in the output matrices. Each gene must have only one result per barcode. This error means multiple rows for the same gene share a barcode, so the pivot cannot select a single adjusted p-value.
 
-Yes. The application includes example datasets and can be used to test the pipeline before loading a project-specific dataset.
+The configured covariates may not distinguish all comparisons in your input data. Add another distinguishing column (for example, cell type, tissue, or time point) to `adex.experiment.covariates` in your project configuration. The column must exist in the input differential-results table, and its values must distinguish the otherwise overlapping results. Update `adex.experiment.default_features` with a valid default for the added covariate, then rerun preprocessing.
 
-## Where do I start?
-
-Begin with the {doc}`tutorials` guide and the home page overview.
+If the rows are genuinely duplicated rather than separate comparisons, correct the duplicates in the input table instead. Before rerunning, confirm that each combination of gene and covariate values occurs only once.

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
+  <title id="title">Step 1: Start with differential results</title>
+  <desc id="desc">A table of default columns from DESeq2 with five example genes: TSPAN6, DPM1, SCYL3, C1orf112, and FGR.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #17364d; }
+    .value { font-size: 19px; }
+    .header { font-size: 18px; font-weight: 700; }
+  </style>
+  <rect width="1000" height="420" rx="20" fill="#f5f8fb"/>
+  <circle cx="48" cy="44" r="20" fill="#123d59"/>
+  <text x="48" y="51" text-anchor="middle" font-size="21" font-weight="700" fill="#fff" style="fill:#fff">1</text>
+  <text x="84" y="52" font-size="25" font-weight="700">Start with differential results</text>
+  <text x="500" y="102" text-anchor="middle" font-size="19">default columns from e.g. DESeq2</text>
+  <rect x="95" y="121" width="810" height="254" rx="10" fill="#fff" stroke="#bccbd6" stroke-width="1.5"/>
+  <path d="M105 121 H895 Q905 121 905 131 V165 H95 V131 Q95 121 105 121Z" fill="#e8eef3"/>
+  <path d="M255 121 V375 M445 121 V375 M715 121 V375 M95 165 H905 M95 207 H905 M95 249 H905 M95 291 H905 M95 333 H905" fill="none" stroke="#d4dfe7"/>
+  <g class="header">
+    <text x="115" y="149">gene</text><text x="275" y="149">baseMean</text><text x="465" y="149">log2FoldChange</text><text x="735" y="149">padj</text>
+  </g>
+  <g class="value">
+    <text x="115" y="193">TSPAN6</text><text x="275" y="193">8.34</text><text x="465" y="193">-0.16</text><text x="735" y="193">0.477</text>
+    <text x="115" y="235">DPM1</text><text x="275" y="235">173.35</text><text x="465" y="235">0.07</text><text x="735" y="235">0.045</text>
+    <text x="115" y="277">SCYL3</text><text x="275" y="277">85.63</text><text x="465" y="277">0.31</text><text x="735" y="277">3.72e-12</text>
+    <text x="115" y="319">C1orf112</text><text x="275" y="319">14.00</text><text x="465" y="319">-0.07</text><text x="735" y="319">0.593</text>
+    <text x="115" y="361">FGR</text><text x="275" y="361">3168.26</text><text x="465" y="361">1.55</text><text x="735" y="361">1.03e-265</text>
+  </g>
+</svg>

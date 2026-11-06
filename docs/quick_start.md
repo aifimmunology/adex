@@ -1,14 +1,16 @@
 # Quick Start
 
-## Confirm installation
+## What's the big-picture idea?
 
-```bash
-adex-preprocess --version # example output: v0.1.3
-adex-preprocess -h
+![Default columns from e.g. DESeq2, with five example genes.](_static/quick-start-step-1.svg)
 
-adex-app --version # example output: v0.1.3
-adex-app -h
-```
+![Append light-blue covariate columns to each test's results; cascading tables represent many tests.](_static/quick-start-step-2.svg)
+
+![Combine all tagged results into one CSV.GZ file, then use an ADEX configuration JSON to preprocess and launch.](_static/quick-start-step-3.svg)
+
+![ADEX running on a computer screen with covariate filters, plots, and a results table.](_static/quick-start-step-4.svg)
+
+See [this page](data_input_format/differential.md) for full details on input data format, and this page for [project configuration](input_files/config.md) .
 
 ## Download example data
 
