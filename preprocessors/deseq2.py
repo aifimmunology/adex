@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import polars as pl
 
 
@@ -9,50 +10,53 @@ def run(
     delimiter: str = "_",
 ) -> None:
     """
-    Process DESeq2 results and write output parquet files.
-
-    Expected outputs:
-        {output_dir}/deg/meta.parquet
-        {output_dir}/deg/summaries.parquet
-        {output_dir}/deg/adjp.parquet
-        {output_dir}/deg/log2fc.parquet
-        {output_dir}/deg/means.parquet
-        {output_dir}/deg/t-adjp.parquet
-        {output_dir}/deg/t-log2fc.parquet
+    Process differential results into the configured Parquet output files.
 
     Args:
         config:     Parsed project config dict.
-        output_dir: Root output directory (default: ".adex").
+        output_dir: Root for the extra deg.parquet file when no "deg" path is configured.
     """
 
     # import important config details
     sde_config = config["adex"]
-    deseq2_config = sde_config["preprocess"]["deseq2"]
+    differential_config = sde_config["preprocess"]["differential"]
     covariates = sde_config["experiment"]["covariates"]
 
-    input_file = deseq2_config["file"]
-    adjp_cutoff = deseq2_config["adjp_cutoff"]
-    cell_type_annotation = deseq2_config["cell_type_annotation"]["file"]
-    columns_config = deseq2_config["columns"]
-    summaries_plot_vary_covariates = sde_config["data"]["deseq2"]["specifications"]["summaries_plot"]["vary_covariate"][0]
+    input_file = differential_config["file"]
+    adjp_cutoff = differential_config["adjp_cutoff"]
+    cell_type_annotation = differential_config["cell_type_annotation"]["file"]
+    columns_config = differential_config["columns"]
+    summaries_plot_vary_covariates = sde_config["data"]["differential"]["specifications"]["summaries_plot"]["vary_covariate"][0]
 
     gene_col = columns_config["gene_col"]
     padj_col = columns_config["padj_col"]
     lfc_col = columns_config["lfc_col"]
     mean_col = columns_config["mean_col"]
 
-    # define output folder and files
-    output_folder = os.path.join(output_dir, "deg")
-    os.makedirs(output_folder, exist_ok=True)
+    output_files = sde_config["data"]["differential"]["files"]
+    output_paths = {}
+    for key in ("meta", "summaries", "adjp", "t_adjp", "log2fc", "t_log2fc", "means", "deg"):
+        value = (
+            output_files.get(key, os.path.join(output_dir, "deg", "deg.parquet"))
+            if key == "deg"
+            else output_files[key]
+        )
+        if not isinstance(value, (str, os.PathLike)) or not os.fspath(value).strip():
+            raise ValueError(f"adex.data.differential.files.{key} must be a nonempty file path.")
+        output_paths[key] = Path(value)
 
-    parquet_deg = os.path.join(output_dir, "deg/deg.parquet")
-    parquet_meta = os.path.join(output_folder, "meta.parquet")
-    parquet_summaries = os.path.join(output_folder, "summaries.parquet")
-    parquet_adjp = os.path.join(output_folder, "adjp.parquet")
-    parquet_tadjp = os.path.join(output_folder, "t-adjp.parquet")
-    parquet_log2fc = os.path.join(output_folder, "log2fc.parquet")
-    parquet_tlog2fc = os.path.join(output_folder, "t-log2fc.parquet")
-    parquet_means = os.path.join(output_folder, "means.parquet")
+    for key, path in output_paths.items():
+        if key != "means" or write_means:
+            path.parent.mkdir(parents=True, exist_ok=True)
+
+    parquet_deg = output_paths["deg"]
+    parquet_meta = output_paths["meta"]
+    parquet_summaries = output_paths["summaries"]
+    parquet_adjp = output_paths["adjp"]
+    parquet_tadjp = output_paths["t_adjp"]
+    parquet_log2fc = output_paths["log2fc"]
+    parquet_tlog2fc = output_paths["t_log2fc"]
+    parquet_means = output_paths["means"]
 
     # import DEG (CSV) results; force means column to float to avoid integer inference errors
     df = pl.scan_csv(input_file, null_values=["NA"], schema_overrides={mean_col: pl.Float64})

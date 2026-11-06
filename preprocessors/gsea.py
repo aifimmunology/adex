@@ -14,7 +14,7 @@ def run(
     Process combined GSEA results and write per-source parquet files.
 
     The input TSV must contain the column named by config["...]["preprocess"]
-    ["gsea"]["source_col"]; its distinct values are the sources. All sources
+    ["enrichment"]["source_col"]; its distinct values are the sources. All sources
     are expected in a single file; this function partitions them separately.
 
     Expected outputs per source (e.g. "Hallmark", "Reactome"):
@@ -23,7 +23,7 @@ def run(
         {output_dir}/gsea/{source}_summaries.parquet
 
     Per-source file locations are written back to the input config under
-    config["adex"]["data"]["gsea"][source].
+    config["adex"]["data"]["enrichment"][source].
 
     Args:
         config:      Parsed project config dict.
@@ -31,18 +31,18 @@ def run(
                      per-source file locations.
         output_dir:  Root output directory (default: ".adex").
     """
-    gsea_config = config["adex"]["preprocess"]["gsea"]
-    input_file = gsea_config["file"]
-    gmt_file = gsea_config["gmt"]
+    enrichment_config = config["adex"]["preprocess"]["enrichment"]
+    input_file = enrichment_config["file"]
+    gmt_file = enrichment_config["gmt"]
 
-    adjp_col = gsea_config["adjp_col"]
-    nes_col = gsea_config["nes_col"]
-    pathway_col = gsea_config["pathway_col"]
-    source_col = gsea_config["source_col"]
-    leading_edge_col = gsea_config["leading_edge_col"]
+    adjp_col = enrichment_config["adjp_col"]
+    nes_col = enrichment_config["nes_col"]
+    pathway_col = enrichment_config["pathway_col"]
+    source_col = enrichment_config["source_col"]
+    leading_edge_col = enrichment_config["leading_edge_col"]
 
-    adjp_cutoff = gsea_config["adjp_cutoff"]
-    nes_cutoff = gsea_config["nes_cutoff"]
+    adjp_cutoff = enrichment_config["adjp_cutoff"]
+    nes_cutoff = enrichment_config["nes_cutoff"]
 
     covariates = config["adex"]["experiment"]["covariates"]
 
@@ -145,7 +145,7 @@ def run(
     summary.sink_parquet(summaries_parquet)
 
     # write global GSEA output files into config
-    config["adex"]["data"]["gsea"] = {
+    config["adex"]["data"]["enrichment"] = {
         "specifications": {
             "file_type": "parquet"
         },

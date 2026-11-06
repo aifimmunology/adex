@@ -26,17 +26,17 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # 2. build dropdowns for covariates
         dropdown_covariates = create_covariate_dropdowns(
-            meta_df=config["adex"].data.deseq2.files.meta,
+            meta_df=config["adex"].data.differential.files.meta,
             covariates=config["adex"].experiment.covariates,
             default_features=config.dict["adex"]["experiment"]["default_features"]
         )
 
         # DESeq2 column names come from preprocess output schema.
-        deseq2_columns = config["adex"].preprocess.deseq2.columns
+        deseq2_columns = config["adex"].preprocess.differential.columns
 
         # 3. build dropdown for gene selection
         dropdown_gene = create_gene_dropdown(
-            file=config["adex"].data.deseq2.files.adjp,
+            file=config["adex"].data.differential.files.adjp,
             gene_col=deseq2_columns.gene_col
         )
 
@@ -62,8 +62,8 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # 6. define how to load deseq2 data
         Deseq2Factory().select_reader(
-            input_files=config.dict["adex"]["data"]["deseq2"]["files"],
-            file_type=config["adex"].data.deseq2.specifications.file_type,
+            input_files=config.dict["adex"]["data"]["differential"]["files"],
+            file_type=config["adex"].data.differential.specifications.file_type,
 
             p_col=deseq2_columns.padj_col,
             lfc_col=deseq2_columns.lfc_col,
@@ -103,7 +103,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
         """
 
         optional_components = {}
-        deseq2_columns = config["adex"].preprocess.deseq2.columns
+        deseq2_columns = config["adex"].preprocess.differential.columns
 
         # include a gene panel if specified
         try:
@@ -125,7 +125,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # include an MA plot if specified
         try:
-            if config["adex"].data.deseq2.specifications.ma_plot:
+            if config["adex"].data.differential.specifications.ma_plot:
 
                 # initialize plot
                 ma_plot = adm.MAPlot(
@@ -176,7 +176,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
             pass
 
         try:
-            if config["adex"].data.gsea:
+            if config["adex"].data.enrichment:
 
                 # since there are different sources of gsea, the app needs to generate the
                 # volcano plot interactively. The p_col and lfc_col will be dynamically change
@@ -188,12 +188,12 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 volcano_gsea = adm.VolcanoPlot(
                     id="volcano_gsea",
                     section_title="GSEA Pathways",
-                    p_col=config["adex"]["preprocess"]["gsea"]["adjp_col"],
-                    lfc_col=config["adex"]["preprocess"]["gsea"]["nes_col"]
+                    p_col=config["adex"]["preprocess"]["enrichment"]["adjp_col"],
+                    lfc_col=config["adex"]["preprocess"]["enrichment"]["nes_col"]
                 )
 
                 # establish choices of GSEA databases by looking into config file
-                gsea_results_file = config["adex"]["data"]["gsea"]["files"]["results"]
+                gsea_results_file = config["adex"]["data"]["enrichment"]["files"]["results"]
                 gsea_db_options = sorted(pl.scan_parquet(gsea_results_file).select("Source").unique().collect().to_series().to_list())
 
                 # create dd to specify GSEA source
@@ -244,7 +244,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
             pass
 
         try:
-            if config["adex"].data.deseq2.specifications.deg_by_covariates:
+            if config["adex"].data.differential.specifications.deg_by_covariates:
 
                 # visualize a gene's expression across all covariates
                 deg_by_covariates_plot = adm.VolcanoPlot(
@@ -257,8 +257,8 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
                 # select data reader for this plot
                 DegByCovariatesFactory().select_reader(
-                    input_files=config.dict["adex"]["data"]["deseq2"]["files"],
-                    file_type=config["adex"].data.deseq2.specifications.file_type,
+                    input_files=config.dict["adex"]["data"]["differential"]["files"],
+                    file_type=config["adex"].data.differential.specifications.file_type,
 
                     p_col=deseq2_columns.padj_col,
                     lfc_col=deseq2_columns.lfc_col,
@@ -308,16 +308,16 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
             pass
 
         try:
-            if config["adex"].data.deseq2.specifications.summaries_plot.make:
+            if config["adex"].data.differential.specifications.summaries_plot.make:
 
-                const_covariates = config["adex"].data.deseq2.specifications.summaries_plot.const_covariates
-                vary_covariate = config["adex"].data.deseq2.specifications.summaries_plot.vary_covariate
+                const_covariates = config["adex"].data.differential.specifications.summaries_plot.const_covariates
+                vary_covariate = config["adex"].data.differential.specifications.summaries_plot.vary_covariate
 
                 deg_summaries_plot = adm.DegSummariesPlot(
                     id="deg_summaries_plot",
                     section_title=f"Number of Differential Genes by {vary_covariate[0]}",
-                    const_covariates = config["adex"].data.deseq2.specifications.summaries_plot.const_covariates,
-                    vary_covariate = config["adex"].data.deseq2.specifications.summaries_plot.vary_covariate
+                    const_covariates = config["adex"].data.differential.specifications.summaries_plot.const_covariates,
+                    vary_covariate = config["adex"].data.differential.specifications.summaries_plot.vary_covariate
                 )
 
                 # save these variables into the object for later use

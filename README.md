@@ -26,7 +26,7 @@ Start with [config/template.json](config/template.json) and save a project-speci
 
 - Set `app_title` to the title you want displayed in the dashboard.
 - Under `adex.experiment`, list the names of the experimental variables (covariates) in `covariates`. Each name must match a column in your input file exactly. Set `default_features` to values that occur in those columns, and `default_gene` to a gene or feature in your data.
-- Under `adex.preprocess.deseq2`, set `file` to your differential-results file and update the four `columns` values to the exact headers used for the feature/gene, adjusted p-value, log fold change, and mean-expression columns.
+- Under `adex.preprocess.differential`, set `file` to your differential-results file and update the four `columns` values to the exact headers used for the feature/gene, adjusted p-value, log fold change, and mean-expression columns.
 - Choose `adjp_cutoff` for the adjusted p-value threshold used to summarize significant results.
 
 File paths are read from the directory where you run the commands below. Use paths relative to that directory, or provide absolute paths. The configuration template has example values; replace them with values and paths from your own study.
@@ -53,7 +53,7 @@ The following gives an example for a perturbation experiment where whole blood s
 | FGR | 3168.258 | 1.545 | 1.03e-265 | **geo.stimulation** | **PolyIC** | **Null** |
 ...
 
-In your project configuration, set `adex.preprocess.deseq2.columns` to the exact column headers in your file. For the example table above, the section looks like this:
+In your project configuration, set `adex.preprocess.differential.columns` to the exact column headers in your file. For the example table above, the section looks like this:
 
 ```json
 "columns": {
@@ -78,15 +78,15 @@ The keys on the left are ADEX settings; the values on the right must match the c
 
 ### GSEA results [optional]
 
-To show pathway-enrichment results, provide a tab-separated file (`.tsv` or `.tsv.gz`) with adjusted p-value, normalized enrichment score (NES), pathway name, source, and leading-edge genes, plus the same covariate columns used for the differential results. In `adex.preprocess`, add a `gsea` section and set each configured column name to the matching header in your file. Also set `file` to the GSEA file, `gmt` to a pathway-gene-set file in JSON format, and choose `adjp_cutoff` and `nes_cutoff`. The repository includes an example GSEA configuration in [`config/rheumatoid-arthritis-phase2.json`](config/rheumatoid-arthritis-phase2.json) and pathway files under [`config/gmt`](config/gmt). See [the GSEA input format guide](docs/data_input_format/gsea.md).
+To show pathway-enrichment results, provide a tab-separated file (`.tsv` or `.tsv.gz`) with adjusted p-value, normalized enrichment score (NES), pathway name, source, and leading-edge genes, plus the same covariate columns used for the differential results. In `adex.preprocess`, add an `enrichment` section and set each configured column name to the matching header in your file. Also set `file` to the enrichment results file, `gmt` to a pathway-gene-set file in JSON format, and choose `adjp_cutoff` and `nes_cutoff`. The repository includes an example enrichment configuration in [`config/rheumatoid-arthritis-phase2.json`](config/rheumatoid-arthritis-phase2.json) and pathway files under [`config/gmt`](config/gmt). See [the enrichment input format guide](docs/data_input_format/enrichment.md).
 
-If you do not have GSEA results, leave out the `gsea` section; differential-results exploration does not require it. When GSEA is configured, preprocessing adds the generated GSEA file locations to your project configuration.
+If you do not have enrichment results, leave out the `enrichment` section; differential-results exploration does not require it. When enrichment is configured, preprocessing adds the generated enrichment file locations to your project configuration.
 
 ---
 
 ## Data output
 
-Preprocessing creates Parquet files in a `.adex` folder in the current directory. The dashboard reads these files; you do not need to edit them.
+By default, preprocessing creates Parquet files in a `.adex` folder in the current directory. For differential results, the paths in `adex.data.differential.files` control both where preprocessing writes and where the dashboard reads. You can change these folders and filenames; missing parent folders are created automatically. The additional `deg.parquet` file defaults to `.adex/deg/deg.parquet`; add a `deg` path in the same section to relocate it. You do not need to edit the generated files.
 
 ```
 .adex/

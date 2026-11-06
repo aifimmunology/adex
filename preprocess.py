@@ -44,8 +44,8 @@ def main() -> None:
     # run deseq2 module
     deseq2.run(config, delimiter=GLOBAL_DELIMITER)
 
-    # run gsea module (optional)
-    if "gsea" in preprocess_config:
+    # run enrichment module (optional)
+    if "enrichment" in preprocess_config:
         gsea.run(config, config_path, delimiter=GLOBAL_DELIMITER)
 
     # run pseudobulk module (optional)

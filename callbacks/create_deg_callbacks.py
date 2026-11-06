@@ -557,8 +557,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 if barcode is None:
                     return no_update
 
-                log2fc = pl.scan_parquet(config["adex"].data.deseq2.files.log2fc)
-                means = pl.scan_parquet(config["adex"].data.deseq2.files.means)
+                log2fc = pl.scan_parquet(config["adex"].data.differential.files.log2fc)
+                means = pl.scan_parquet(config["adex"].data.differential.files.means)
                 foreground = barcode.split(delimiter)[0]
                 background = barcode.split(delimiter)[1]
 
@@ -822,7 +822,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 pathway_label_dict = dict()
 
                 # read the config file to pull up the correct file with respect to gsea source
-                gsea_files = config.dict["adex"]["data"]["gsea"]["files"]
+                gsea_files = config.dict["adex"]["data"]["enrichment"]["files"]
 
                 # 0. the following pulls the correct set of pathway and genes based on user selection on the radio
 
@@ -872,12 +872,12 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 if barcode is None:
                     return no_update
 
-                file_type=config.dict["adex"]["data"]["gsea"]["specifications"]["file_type"]
+                file_type=config.dict["adex"]["data"]["enrichment"]["specifications"]["file_type"]
 
-                results_file=config.dict["adex"]["data"]["gsea"]["files"]["results"]
+                results_file=config.dict["adex"]["data"]["enrichment"]["files"]["results"]
 
-                p_cutoff = config.dict["adex"]["preprocess"]["gsea"]["adjp_cutoff"]
-                es_cutoff = config.dict["adex"]["preprocess"]["gsea"]["nes_cutoff"]
+                p_cutoff = config.dict["adex"]["preprocess"]["enrichment"]["adjp_cutoff"]
+                es_cutoff = config.dict["adex"]["preprocess"]["enrichment"]["nes_cutoff"]
 
                 if file_type == "parquet":
 
@@ -1123,7 +1123,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 dropdown_pathway=components["dropdown_pathway"]
             )
 
-        if config["adex"].data.deseq2.specifications.deg_by_covariates:
+        if config["adex"].data.differential.specifications.deg_by_covariates:
 
             deg_by_covariates_plot = components["deg_by_covariates_plot"]
             deg_by_covariates_modal = components["deg_by_covariates_modal"]
@@ -1251,7 +1251,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                     # covariates.extend([values[-1]])
                     return covariates
 
-        if config["adex"].data.deseq2.specifications.summaries_plot.make:
+        if config["adex"].data.differential.specifications.summaries_plot.make:
 
             deg_summaries_plot = components["deg_summaries_plot"]
             deg_summaries_modal = components["deg_summaries_modal"]
@@ -1281,7 +1281,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                     return no_update
 
                 # load data
-                df = pl.scan_parquet(config["adex"].data.deseq2.files.summaries)
+                df = pl.scan_parquet(config["adex"].data.differential.files.summaries)
 
                 # get DF using covariates that don't vary like cytokine or treatment.
                 for covariate in deg_summaries_plot.const_covariates:

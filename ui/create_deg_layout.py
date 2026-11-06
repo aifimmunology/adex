@@ -19,7 +19,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         """
 
         # read and encode DEG meta.parquet file
-        deg_meta_parquet = pl.scan_parquet(config["adex"].data.deseq2.files.meta)
+        deg_meta_parquet = pl.scan_parquet(config["adex"].data.differential.files.meta)
         deg_meta_parquet = b64encode(deg_meta_parquet.serialize()).decode('utf-8')
         
         default_gene = config["adex"]["experiment"]["default_gene"]
@@ -74,7 +74,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         # instantiate components to append to settings page
         # use a list group to visually separate each pathway setting block
         try:
-            config["adex"].data.gsea
+            config["adex"].data.enrichment
 
             settings_page_content = [
                 html.H3("Pathway Settings", className="mb-3"),

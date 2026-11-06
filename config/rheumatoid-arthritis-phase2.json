@@ -30,7 +30,7 @@
 
         },
         "preprocess": {
-            "deseq2": {
+            "differential": {
                 "file": "data/RA/scRNA_deg.csv.gz",
                 "no-means": false,
                 "adjp_cutoff": 0.05,
@@ -45,7 +45,7 @@
                     "mean_col": "baseMean"
                 }
             },
-            "gsea": {
+            "enrichment": {
                 "file": "data/RA/scRNA_gsea.tsv.gz",
                 "gmt": "config/gmt/msigdb-all-pathways.json.gz",
                 "adjp_col": "adjP",
@@ -58,7 +58,7 @@
             }
         },
         "data": {
-            "deseq2": {
+            "differential": {
                 "specifications": {
                     "data_type": "deg",
                     "file_type": "parquet",
@@ -80,7 +80,7 @@
                     "summaries": "results/deg/summaries.parquet"
                 }
             },
-            "gsea": {
+            "enrichment": {
                 "specifications": {
                     "log2_p_cutoff": 1.5,
                     "es_cutoff": 1,
