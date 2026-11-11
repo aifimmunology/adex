@@ -31,12 +31,12 @@ packages = [
     "callbacks",
     "components",
     "config",
-    "preprocessors",
     "src",
     "src.app",
     "src.app.components",
     "src.app.plots",
     "src.mediators",
+    "src.preprocessors",
     "src.readers",
     "ui",
 ]

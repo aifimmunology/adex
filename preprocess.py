@@ -34,7 +34,7 @@ def main() -> None:
     config_path = args.config or str(default_config_path())
 
     # load processors
-    from preprocessors import deseq2, gsea, pseudobulk
+    from src.preprocessors import deseq2, gsea, pseudobulk
 
     # load configuration json file
     config = load_config(config_path)
