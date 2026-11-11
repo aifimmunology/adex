@@ -2,59 +2,40 @@
 
 This section is intended for contributors and maintainers working on the ADEX project.
 
-## Project structure
+## Data Preprocess
 
-The repository contains the core documentation, app entry points, and analysis pipeline components.
+ADEX receives a csv.gz file of differential results with additional columns of covariates, and transforms that data into [Apache Parquet](https://parquet.apache.org/) files for fast and selective read operations. ADEX splits data preprocessing by input data type into files found in `src/preprocessors`:
 
-- `docs/` contains the Sphinx source files and site configuration.
-- `build/` contains the generated HTML site.
-- `app.py` and related app files define the runtime interface.
-- `src/` contains reusable project logic and mediator components.
+* deseq2.py
+* gsea.py
+* pseudobulk.py
+
+Finally, output parquet files are defined by the `adex.data.differential.files` value. By default, results are written to `.adex/{deg/gsea/pseudobulk}` folder.
+
+## ADEX Application
+
+ADEX web applications are build upon [Python](https://www.python.org/), and component interactions are defined using [Python Dash](https://dash.plotly.com/). A web server is then established and served from the local browser using a step-wise procedure:
+
+1. Create visual components (create_deg_components.py)
+    * Read configuration file to create minimal components (headers, css styling, help pages, differential results) and optional components (GSEA results)
+    * Load relevant data-loading callbacks from `src/readers`
+    * After creating visual components, save all components into a dictionary and pass the results to the next step.
+2. Create visual layout (create_deg_layout.py)
+    * Define the visual layout of the application.
+    * Given a dictionary of components, place them into the layout.
+    * Create dcc.Store objects to keep track of app 'state' in the user browser
+3. Define component interactions (create_deg_callbacks.py)
+    * Assign component behavior to the app header, help page, startup modal, and theme.
+    * Define [callbacks](https://dash.plotly.com/basic-callbacks) to plot graphs based on user changes.
+    * Complex plot-plot/plot-data interactions and error-catching logic were established using callbacks with the [mediator design pattern](https://refactoring.guru/design-patterns/mediator) in `src/mediators`.
+4. Serialize shareable state into the URL (create_url_state_callbacks.py)
+    * User inputs (covariates, gene, cutoffs, pathway) are mirrored into the [URL query string](https://dash.plotly.com/urls) so users can share results by copying the browser URL.
+    * On page load, the query string is read from a `dcc.Location` component and applied back to the sidebar controls; all derived state is recomputed by the normal callback chain.
 
 ## Local development
 
-1. Install project dependencies using Pixi.
-2. Run the documentation server for live preview.
-3. Make changes in the source files.
-4. Rebuild the HTML site when needed.
-
-## Documentation workflow
-
-- Edit Markdown or reStructuredText source files under `docs/`.
-- Keep page names descriptive and consistent.
-- Add to the toctree when creating a new section.
-- Validate that the generated HTML renders properly.
-
-### Publishing to GitHub Pages
-
-The [documentation workflow](https://github.com/aifimmunology/adex/blob/development/.github/workflows/docs.yml) uses uv to install
-the locked documentation dependencies and build the Sphinx site. It publishes
-the generated HTML to GitHub Pages on pushes to `development`, and can also be
-started manually from the repository's Actions tab.
-
-Before the first deployment, set **Settings > Pages > Build and deployment >
-Source** to **GitHub Actions**. If the `github-pages` environment restricts
-deployment branches, allow `development`.
-
-To reproduce the CI build locally with uv:
-
-```bash
-uv sync --locked --only-group dev
-uv run --no-sync sphinx-build -b html docs build/html
-```
-
-The generated site is written to `build/html/`.
-
-## Recommended practices
-
-- Keep examples concise and reproducible.
-- Use clear headings and section names.
-- Document configuration and assumptions.
-- Prefer small, testable changes.
-
-## Common commands
-
-```bash
-pixi run -e dev sphinx-build -E -a -b html docs build
-pixi run -e dev autobuild
-```
+Install project dependencies using uv, and depending on your tasks, follow the recommendations below:
+* If adding new data types, edit files related to preprocess.py, create_deg_components.py, and downstream modules.
+* If modifying app behavior, edit create_deg_callbacks.py
+* If debugging a preprocessing error, look into preprocess.py
+* If starting a local documentation site with hot reloading, run `uv run sphinx-autobuild docs build` in the command line. The generated site is written to `build/html/`.

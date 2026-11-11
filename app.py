@@ -16,6 +16,7 @@ import src.app as adm
 from components.create_deg_components import create_deg_components
 from ui.create_deg_layout import create_deg_layout
 from callbacks.create_deg_callbacks import create_deg_callbacks
+from callbacks.create_url_state_callbacks import create_url_state_callbacks
 from src.cli import default_config_path
 
 
@@ -82,6 +83,7 @@ def main() -> None:
         components=deg_components,
         delimiter=GLOBAL_DELIMITER,
     )
+    create_url_state_callbacks(components=deg_components)
 
     app.run(host="0.0.0.0", port=8050, debug=False)
 

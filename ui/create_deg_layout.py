@@ -26,6 +26,11 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         default_gene = default_gene if type(default_gene) == str and default_gene != "" else "PDE4B"
 
         return [
+            # components supporting shareable URLs (see create_url_state_callbacks)
+            dcc.Location(id="url", refresh=False),
+            dcc.Store("url-pathway-store"),
+            dcc.Store("url-query-store"),
+
             dcc.Store("volcano-deg-df-1"),
             dcc.Store("volcano-deg-df"),
 

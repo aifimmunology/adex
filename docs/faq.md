@@ -6,7 +6,7 @@ DESeq2 preprocessing may fail while writing `adjp.parquet` with an error like th
 
 ```text
 Writing to results/deg/adjp.parquet
-  File "preprocessors/deseq2.py", in run
+  File "src/preprocessors/deseq2.py", in run
     df.pivot(on="barcodes", index=gene_col, values=padj_col).write_parquet(parquet_adjp)
 polars.exceptions.ComputeError: aggregation 'item' expected no or a single value, got 3 values
 
