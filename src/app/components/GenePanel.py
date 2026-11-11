@@ -3,9 +3,11 @@ GenePanel class to build a Dash component for displaying gene information
 retrieved from the MyGene.info API.
 Source of inspiration: https://github.com/aifimmunology/data-apps-vis/blob/development/apps/parse-10m-cyto-deg/components/gene_panel.py
 """
+import re
+
 from mygene import MyGeneInfo
 from dash_bootstrap_components import Card, CardHeader, CardBody, ListGroup, ListGroupItem
-from dash import Input, Output, callback, html
+from dash import Input, Output, callback, html, no_update
 
 class GenePanel():
     """
@@ -51,7 +53,7 @@ class GenePanel():
         def gene_panel_display(gene):
 
             if gene is None:
-                info_panel=self.build_info_panel(gene="PDE4B")
+                return no_update
             else:
                 info_panel=self.build_info_panel(gene)
             return info_panel
@@ -75,61 +77,99 @@ class GenePanel():
 
         self.ui = ui
 
+    @staticmethod
+    def prepare_query(gene: str) -> tuple[str, str]:
+        """Return a trimmed gene identifier and the matching MyGene scope."""
+        gene = gene.strip()
+        if not gene:
+            raise ValueError("Gene query cannot be empty.")
+
+        if re.fullmatch(r"ENS[A-Z]*\d+(?:\.\d+)?", gene, flags=re.IGNORECASE):
+            return gene, "ensemblgene"
+        if gene.isdecimal():
+            return gene, "entrezgene"
+        if re.fullmatch(
+            r"(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9][A-Z][A-Z0-9]{2}[0-9]|[A-NR-Z0-9]{10})(?:-\d+)?",
+            gene,
+            flags=re.IGNORECASE,
+        ):
+            return gene, "uniprot"
+        return gene, "symbol"
+
+    @staticmethod
+    def select_gene_result(results: list[dict]) -> dict | None:
+        """Select the best human/mouse hit, preferring human on score ties."""
+        best_result = None
+        best_score = float("-inf")
+        for result in results:
+            if result.get("notfound"):
+                continue
+
+            species_name = {9606: "human", 10090: "mouse"}.get(
+                result.get("taxid")
+            )
+            if species_name is None:
+                continue
+
+            score = result.get("_score", 0)
+            if not isinstance(score, (int, float)):
+                score = 0
+            if score > best_score or (
+                score == best_score and species_name == "human"
+                and (best_result is None or best_result.get("taxid") != 9606)
+            ):
+                best_result = result
+                best_score = score
+
+        return best_result
+
     def query_mygene(
         self,
         gene: str,
-        fields: list[str] = ['name','alias','summary']
-    ):
-        '''Perform mygene query with specific fields
-        
-        Params
-        ------
-        value list
-            List of genes (gene symbols) to query from mygene
-        myfields list
-            List of field names to query. default ['name','alias','summary']
-        
-        '''
+        fields: list[str] | None = None,
+    ) -> dict | None:
+        """Fetch metadata and taxonomy in one request for a gene identifier.
+
+        Defaults to name, alias, and summary. Taxid is always requested so the
+        best human/mouse hit can be selected without a second API request.
+        """
         mg = MyGeneInfo()
 
-        mygene_res =  mg.querymany(
-            qterms = gene,
-            scopes = 'symbol',
-            fields = fields,
-            species = 'human',
-            verbose=False
+        gene, scope = self.prepare_query(gene)
+        query_fields = list(fields) if fields is not None else ["name", "alias", "summary"]
+        if "taxid" not in query_fields:
+            query_fields.append("taxid")
+
+        results = mg.querymany(
+            qterms=gene,
+            scopes=scope,
+            fields=query_fields,
+            species="human,mouse",
+            verbose=False,
         )
-        # why does the above function generate the following Warning?
-        # Input sequence provided is already in string format. No operation performed
-        
-        mygene_res = mygene_res[0]
+        mygene_results = self.select_gene_result(results)
 
-        # return None if no results from mygene
-        if 'notfound' in mygene_res.keys():
-            mygene_res = None
-        else:
+        if mygene_results is None:
+            return None
 
-            # format incomplete fields, namely...
+        aliases = mygene_results.get("alias")
+        if isinstance(aliases, list):
+            mygene_results["alias"] = (
+                "; ".join(aliases)
+                if aliases
+                else "No gene aliases according to the MyGene database."
+            )
+        elif not aliases:
+            mygene_results["alias"] = (
+                "No gene aliases according to the MyGene database."
+            )
 
-            # 1) no gene alias
-            try:
-                mygene_res["alias"]
-            except KeyError:
-                mygene_res['alias']="No gene aliases according to the MyGene database."
+        mygene_results.setdefault(
+            "summary",
+            "Summary unavailable according to the MyGene database.",
+        )
 
-            # 2) only 1 alias available
-            if isinstance(mygene_res["alias"], str) and len(mygene_res["alias"]) == 1:
-                pass
-            elif isinstance(mygene_res["alias"], list):
-                mygene_res['alias'] = '; '.join(mygene_res['alias'])
-
-            # 3) no summary results
-            try:
-                mygene_res["summary"]
-            except KeyError:
-                mygene_res["summary"] = "Summary unavailable according to the the MyGene database."
-
-            return mygene_res
+        return mygene_results
 
     def build_info_panel(self, gene: str):
         """
@@ -139,12 +179,11 @@ class GenePanel():
             gene (str): Gene symbol used for querying MyGene.info.
 
         Returns:
-            ListGroup: A Dash Bootstrap list of items showing gene metadata
-                       or a warning if the gene is not found.
+            ListGroup: A Dash Bootstrap list of items showing gene metadata or a warning if the gene is not found.
         """
-        mygene_res = self.query_mygene(gene = gene)
+        mygene_results = self.query_mygene(gene = gene)
 
-        if mygene_res is None:
+        if mygene_results is None:
             ui = Card([
                     CardHeader(f"Gene Info for {gene}"),
                         ListGroup([
@@ -158,15 +197,15 @@ class GenePanel():
                         ListGroup([
                             ListGroupItem([
                                 html.B('Gene Name: '),
-                                html.Span(mygene_res['name'])
+                                html.Span(mygene_results['name'])
                             ]),
                             ListGroupItem([
                                 html.B('Gene Aliases: '),
-                                html.Span(mygene_res['alias'])
+                                html.Span(mygene_results['alias'])
                             ]),
                             ListGroupItem([
                                 html.B('Gene Summary: '),
-                                html.Span(mygene_res['summary'])
+                                html.Span(mygene_results['summary'])
                             ])
                     ])
             ])
