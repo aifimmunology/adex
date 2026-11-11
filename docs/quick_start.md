@@ -21,24 +21,15 @@ help (`covariate-help.md`), and the example dataset
 (`deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz`) — with:
 
 ```bash
-adex-init                # create the templates in the current directory
-adex-init --dir my-study # or write the templates to another directory
-```
+# create configuration, supporting files, and example dataset in the current directory
+adex-init
 
-## Preprocess and app startup
-
-The generated configuration already points at the generated files, so
-`adex-preprocess` and `adex-app` work immediately from the same directory:
-
-```bash
 # preprocess the data to export parquet files
-adex-preprocess --config template.json
+adex-preprocess
 
-# start the application with the same configuration file
-adex-app --config template.json
+# start the application with the same configuration file, and visit http://localhost:8050/ in your local browser
+adex-app
 ```
-
-If `--config` is omitted, ADEX uses `config/template.json` in the current directory when present; otherwise, it falls back to the packaged template.
 
 ## Start your own project
 
