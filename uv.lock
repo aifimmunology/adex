@@ -16,7 +16,7 @@ wheels = [
 
 [[package]]
 name = "adex"
-version = "0.1.3"
+version = "0.1.4"
 source = { editable = "." }
 dependencies = [
     { name = "dash", extra = ["compress"] },
