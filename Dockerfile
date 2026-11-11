@@ -7,11 +7,11 @@ ARG APP_FILEPATH=${REMOTE_WORKSPACE}/app.py
 ARG REQUIREMENTS_FILEPATH=${REMOTE_WORKSPACE}/pixi.toml
 
 COPY . ${REMOTE_WORKSPACE}
-RUN chmod +x ${REMOTE_WORKSPACE}/dash-build.sh
-RUN chmod +x ${REMOTE_WORKSPACE}/dash-entrypoint.sh
+RUN chmod +x ${REMOTE_WORKSPACE}/docker/dash-build.sh
+RUN chmod +x ${REMOTE_WORKSPACE}/docker/dash-entrypoint.sh
 
 ENV REQUIREMENTS_FILEPATH=${REQUIREMENTS_FILEPATH}
-RUN /${REMOTE_WORKSPACE}/dash-build.sh
+RUN /${REMOTE_WORKSPACE}/docker/dash-build.sh
 
 RUN curl -fsSL https://pixi.sh/install.sh | bash -s -- --yes
 
@@ -19,7 +19,7 @@ ENV PATH="/root/.pixi/bin:${PATH}"
 
 ENV APP_FILEPATH=${APP_FILEPATH}
 
-ENTRYPOINT ["/home/workspace/dash-entrypoint.sh"]
+ENTRYPOINT ["/home/workspace/docker/dash-entrypoint.sh"]
 
 # locally build docker image on a M-series Mac computer. only use with debian container
 # docker buildx build --tag adex:my-app .
