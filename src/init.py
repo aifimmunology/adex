@@ -60,6 +60,11 @@ def main() -> None:
         action="store_true",
         help="Overwrite existing files in the output directory.",
     )
+    parser.add_argument(
+        "--no-data",
+        action="store_true",
+        help="Do not copy the bundled example dataset to the output directory.",
+    )
     args = parser.parse_args()
 
     out_dir = Path(args.dir)
@@ -70,7 +75,8 @@ def main() -> None:
         markdown_dir / source: out_dir / destination
         for source, destination in MARKDOWN_TEMPLATES.items()
     }
-    targets[packaged_data_dir() / DATA_FILENAME] = out_dir / DATA_FILENAME
+    if not args.no_data:
+        targets[packaged_data_dir() / DATA_FILENAME] = out_dir / DATA_FILENAME
     config_source = default_config_path()
     config_target = out_dir / CONFIG_FILENAME
 
@@ -92,7 +98,7 @@ def main() -> None:
         if key in modules:
             modules[key] = str(out_dir / filename)
     differential = config.get("adex", {}).get("preprocess", {}).get("differential", {})
-    if "file" in differential:
+    if not args.no_data and "file" in differential:
         differential["file"] = str(out_dir / DATA_FILENAME)
     with open(config_target, "w") as f:
         json.dump(config, f, indent=4)
@@ -104,9 +110,10 @@ def main() -> None:
     print("Created adex supporting files")
     for destination in MARKDOWN_TEMPLATES.values():
         print(f"    {out_dir / destination}")
-    print()
-    print("Created example datasets")
-    print(f"    {out_dir / DATA_FILENAME}")
+    if not args.no_data:
+        print()
+        print("Created example datasets")
+        print(f"    {out_dir / DATA_FILENAME}")
 
 
 if __name__ == "__main__":
