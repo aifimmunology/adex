@@ -7,8 +7,6 @@ from pathlib import Path
 
 import assets
 
-from src.cli import default_config_path
-
 # Packaged markdown template -> file name created in the output directory.
 MARKDOWN_TEMPLATES = {
     "template_help_page.md": "help_page.md",
@@ -77,7 +75,7 @@ def main() -> None:
     }
     if not args.no_data:
         targets[packaged_data_dir() / DATA_FILENAME] = out_dir / DATA_FILENAME
-    config_source = default_config_path()
+    config_source = packaged_data_dir() / CONFIG_FILENAME
     config_target = out_dir / CONFIG_FILENAME
 
     existing = [t for t in [*targets.values(), config_target] if t.exists()]

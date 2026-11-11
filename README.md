@@ -124,6 +124,11 @@ adex-init                # create the templates in the current directory
 adex-init --dir my-study # write the templates to another directory
 ```
 
+Both `adex-preprocess` and `adex-app` use `--config` when provided, otherwise
+`template.json` in the current directory. They do not fall back to another
+configuration; run
+`adex-init` if no local configuration exists.
+
 Replace `config/my-study.json` below with the path to your edited configuration file. Run preprocessing once after preparing or changing your input files or config:
 
 ```bash

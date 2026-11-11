@@ -2,8 +2,6 @@ import argparse
 import json
 from importlib.metadata import version
 
-from src.cli import default_config_path
-
 # This delimiter differentiates between covariates without using the regular alphabet.
 # This is a mathematical Union symbol and not a U ('you').
 GLOBAL_DELIMITER = "||"
@@ -23,15 +21,15 @@ def main() -> None:
         "-c",
         "--config",
         metavar="CONFIG",
+        default="template.json",
         help=(
             "Path to an ADEX-compatible configuration file. Defaults to "
-            "config/template.json in the current directory, or the packaged "
-            "template if absent."
+            "template.json in the current directory. Run adex-init to create it."
         ),
     )
 
     args = parser.parse_args()
-    config_path = args.config or str(default_config_path())
+    config_path = args.config
 
     # load processors
     from src.preprocessors import deseq2, gsea, pseudobulk

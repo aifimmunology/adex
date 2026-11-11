@@ -31,6 +31,10 @@ adex-preprocess
 adex-app
 ```
 
+Both commands use `--config` when provided, otherwise `template.json` in the
+current directory. They do not fall back to another configuration. If it is missing,
+run `adex-init` or provide `--config`.
+
 ## Start your own project
 
 Edit the generated `template.json` so that `adex.preprocess.differential.file`

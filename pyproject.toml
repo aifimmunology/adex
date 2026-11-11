@@ -43,7 +43,7 @@ packages = [
 include-package-data = true
 
 [tool.setuptools.package-data]
-assets = ["css/*.css", "images/*", "markdown/*.md", "data/*.csv.gz"]
+assets = ["css/*.css", "images/*", "markdown/*.md", "data/*.csv.gz", "data/template.json"]
 config = ["template.json", "gmt/*.json.gz"]
 
 [dependency-groups]

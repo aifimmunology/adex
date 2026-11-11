@@ -17,7 +17,6 @@ from components.create_deg_components import create_deg_components
 from ui.create_deg_layout import create_deg_layout
 from callbacks.create_deg_callbacks import create_deg_callbacks
 from callbacks.create_url_state_callbacks import create_url_state_callbacks
-from src.cli import default_config_path
 
 
 STYLESHEETS = [
@@ -47,18 +46,18 @@ def resolve_packaged_markdown_paths(modules: object, assets_dir: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
-            "Run the ADEX dashboard. By default, uses config/template.json "
-            "from the current directory, or the packaged template if absent."
+            "Run the ADEX dashboard. By default, uses template.json "
+            "in the current directory. Run adex-init to create it."
         )
     )
     parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {version('ADEX')}")
-    parser.add_argument("-c", "--config", help="Path to an ADEX-compatible JSON configuration file.")
+    parser.add_argument("-c", "--config", default="template.json", help="Path to an ADEX-compatible JSON configuration file (default: template.json in the current directory).")
     parser.add_argument("-s", "--schema", help="Path to a JSON schema to validate configuration against.")
     args = parser.parse_args()
 
     assets_dir = Path(assets.__file__).resolve().parent
     config = adm.ConfigSingleton(
-        config_file=args.config or str(default_config_path()),
+        config_file=args.config,
         schema_file=args.schema,
     )
     resolve_packaged_markdown_paths(config.app.modules, assets_dir)
