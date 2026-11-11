@@ -29,7 +29,7 @@
         },
         "preprocess": {
             "differential": {
-                "file": "../all-differential-results.csv.gz",
+                "file": "assets/data/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz",
                 "no-means": false,
                 "adjp_cutoff": 0.05,
                 "cell_type_annotation": {

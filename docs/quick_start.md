@@ -12,26 +12,38 @@
 
 See [this page](data_input_format/differential.md) for full details on input data format, and this page for [project configuration](input_files/config.md) .
 
-## Download example data
+## Try the bundled example
+
+The Sound Life example dataset ships inside the ADEX package. Scaffold a
+ready-to-run project — a template configuration file (`template.json`), help
+page (`help_page.md`), startup modal message (`startup_modal.md`), covariate
+help (`covariate-help.md`), and the example dataset
+(`deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz`) — with:
 
 ```bash
-mkdir -p input-data-examples/deseq2-sound-life-wb-rna-seq
-
-wget -O adex-development.zip https://codeload.github.com/aifimmunology/adex/zip/refs/heads/development \
-  && unzip -q adex-development.zip 'adex-development/input-data-examples/deseq2-sound-life-wb-rna-seq/*'
+adex-init                # create the templates in the current directory
+adex-init --dir my-study # or write the templates to another directory
 ```
 
 ## Preprocess and app startup
 
-```bash
-# establish configuration file
-CONFIG_FILE="input-data-examples/deseq2-sound-life-wb-rna-seq/deseq2-sound-life-wb-rna-seq-template.json"
+The generated configuration already points at the generated files, so
+`adex-preprocess` and `adex-app` work immediately from the same directory:
 
+```bash
 # preprocess the data to export parquet files
-adex-preprocess --config $CONFIG_FILE
+adex-preprocess --config template.json
 
 # start the application with the same configuration file
-adex-app --config $CONFIG_FILE
+adex-app --config template.json
 ```
 
 If `--config` is omitted, ADEX uses `config/template.json` in the current directory when present; otherwise, it falls back to the packaged template.
+
+## Start your own project
+
+Edit the generated `template.json` so that `adex.preprocess.differential.file`
+points at your own combined differential-results file, update the covariates
+and default selections to match your experiment, and customize the generated
+Markdown files. Then rerun `adex-preprocess` and `adex-app` with your edited
+configuration.

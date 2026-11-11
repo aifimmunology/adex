@@ -31,7 +31,7 @@ The following example is from a perturbation experiment where whole-blood
 samples were treated with LPS, PolyIC, SEB, and control treatment, followed by
 RNA-Seq and differential analysis with DESeq2. The covariate columns tag the
 comparison for each result
-([complete example file](https://github.com/aifimmunology/adex/blob/development/input-data-examples/deseq2-sound-life-wb-rna-seq/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz)); bolded columns represent covariate columns.
+([complete example file](https://github.com/aifimmunology/adex/blob/development/assets/data/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz)); bolded columns represent covariate columns.
 
 | gene | baseMean | log2FoldChange | padj | **contrast** | **group1** | **group2** |
 |---|---:|---:|---:|---|---|---|

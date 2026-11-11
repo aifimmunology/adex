@@ -44,7 +44,7 @@ Provide one comma-separated results file (`.csv` or `.csv.gz`) containing the re
 - Adjusted p-value, log fold change, and mean-expression columns.
 - One column for each covariate named in `experiment.covariates`. These columns identify the comparison or experimental condition for each row.
 
-The following gives an example for a perturbation experiment where whole blood samples were treated with LPS, PolyIC, SEB, and control treatment followed by RNA-Seq and differential results derived from DESeq2 ([example file](https://github.com/aifimmunology/adex/blob/development/input-data-examples/deseq2-sound-life-wb-rna-seq/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz)).
+The following gives an example for a perturbation experiment where whole blood samples were treated with LPS, PolyIC, SEB, and control treatment followed by RNA-Seq and differential results derived from DESeq2 ([example file](https://github.com/aifimmunology/adex/blob/development/assets/data/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz)).
 
 | gene | baseMean | log2FoldChange | padj | **contrast** | **group1** | **group2** |
 |---|---:|---:|---:|---|---|---|
@@ -115,6 +115,13 @@ You need Python 3.13 or newer. Open a terminal in your project folder (the folde
 
 ```bash
 python -m pip install ADEX
+```
+
+To scaffold a new project, generate starter templates (`template.json`, `help_page.md`, `startup_modal.md`, and `covariate-help.md`) plus a bundled example dataset in the current directory:
+
+```bash
+adex-init                # create the templates in the current directory
+adex-init --dir my-study # write the templates to another directory
 ```
 
 Replace `config/my-study.json` below with the path to your edited configuration file. Run preprocessing once after preparing or changing your input files or config:

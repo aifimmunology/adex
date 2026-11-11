@@ -163,7 +163,7 @@ Under `adex.preprocess`, configure the input table:
 {
     "preprocess": {
         "differential": {
-            "file": "input-data-examples/deseq2-sound-life-wb-rna-seq/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz",
+            "file": "assets/data/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz",
             "no-means": false,
             "adjp_cutoff": 0.05,
             "cell_type_annotation": {
@@ -294,17 +294,20 @@ The `schema` entry and disabled summary-plot placeholders are retained here to
 show the template exactly as distributed; their limitations are explained
 above. This example does not require the file named in `modules.schema`.
 
-To try it, make sure the Sound Life input file and Markdown files are present
-under `input-data-examples/deseq2-sound-life-wb-rna-seq`. If you have not
-downloaded the example, follow the download instructions in
-[Quick Start](../quick_start.md). Use this directory layout:
+To try it, make sure the Sound Life input file is present under `assets/data`
+and the Markdown files under `input-data-examples/deseq2-sound-life-wb-rna-seq`;
+both ship with the repository. Alternatively, run `adex-init` to scaffold a
+self-contained, ready-to-run copy of this example in any directory (see
+[Quick Start](../quick_start.md)). Use this directory layout:
 
 ```text
 project-root/
     sound-life-wb-rna-seq.template.json
+    assets/
+        data/
+            deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz
     input-data-examples/
         deseq2-sound-life-wb-rna-seq/
-            deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz
             help_page.md
             startup_modal.md
             covariate-help.md

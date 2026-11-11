@@ -18,6 +18,7 @@ dependencies = [
 [project.scripts]
 adex-preprocess = "preprocess:main"
 adex-app = "app:main"
+adex-init = "src.init:main"
 
 [build-system]
 requires = ["setuptools>=80"]
@@ -42,7 +43,7 @@ packages = [
 include-package-data = true
 
 [tool.setuptools.package-data]
-assets = ["css/*.css", "images/*", "markdown/*.md"]
+assets = ["css/*.css", "images/*", "markdown/*.md", "data/*.csv.gz"]
 config = ["template.json", "gmt/*.json.gz"]
 
 [dependency-groups]

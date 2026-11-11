@@ -25,6 +25,12 @@ pyrightconfig.json
 # adex
 
 .adex
+covariate-help.md
+help_page.md
+startup_modal.md
+
+template.json
+deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz
 
 # miscellaneous
 
