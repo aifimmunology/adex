@@ -3,7 +3,7 @@ import os
 import polars as pl
 
 
-def run(config: dict, output_dir: str = ".adex", delimiter: str = "_") -> None:
+def run(config: dict, output_dir: str | None = None, delimiter: str = "_") -> None:
     """
     Process pseudobulk data and write output parquet files.
 
@@ -14,8 +14,10 @@ def run(config: dict, output_dir: str = ".adex", delimiter: str = "_") -> None:
 
     Args:
         config:     Parsed project config dict (the "pseudobulk" key is used).
-        output_dir: Root output directory (default: ".adex").
+        output_dir: Override adex.preprocess.outdir (default: ".adex").
     """
+    if output_dir is None:
+        output_dir = config["adex"]["preprocess"].get("outdir", ".adex")
     covariates = config["adex"]["experiment"]["covariates"]
     pb_config = config["adex"]["preprocess"]["pseudobulk"]
     input_file = pb_config["file"]

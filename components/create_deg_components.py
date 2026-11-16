@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import polars as pl
 
 from dash import dcc, html
@@ -13,7 +15,27 @@ from src.readers.Deseq2Readers import Deseq2Factory
 from src.readers.DegByCovariatesReader import DegByCovariatesFactory
 from src.utils import load_markdown
 
+DIFFERENTIAL_FILES = ("meta", "summaries", "adjp", "t_adjp", "log2fc", "t_log2fc", "means", "deg")
+ENRICHMENT_FILES = ("results", "meta", "summaries")
+
+
+def output_files(config: adm.ConfigSingleton) -> dict:
+    """Parquet paths written by adex-preprocess under adex.preprocess.outdir; enrichment is None when not configured."""
+    preprocess_config = config.dict["adex"]["preprocess"]
+    root = Path(preprocess_config.get("outdir", ".adex"))
+    return {
+        "differential": {
+            key: str(root / "differential" / f"{key.replace('_', '-')}.parquet") for key in DIFFERENTIAL_FILES
+        },
+        "enrichment": {
+            key: str(root / "enrichment" / f"{key}.parquet") for key in ENRICHMENT_FILES
+        } if "enrichment" in preprocess_config else None,
+    }
+
+
 def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
+
+    files = output_files(config)
 
     def make_minimal_components(config: adm.ConfigSingleton) -> dict:
 
@@ -26,7 +48,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # 2. build dropdowns for covariates
         dropdown_covariates = create_covariate_dropdowns(
-            meta_df=config["adex"].data.differential.files.meta,
+            meta_df=files["differential"]["meta"],
             covariates=config["adex"].experiment.covariates,
             default_features=config.dict["adex"]["experiment"]["default_features"]
         )
@@ -36,7 +58,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # 3. build dropdown for gene selection
         dropdown_gene = create_gene_dropdown(
-            file=config["adex"].data.differential.files.adjp,
+            file=files["differential"]["adjp"],
             gene_col=deseq2_columns.gene_col
         )
 
@@ -62,7 +84,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
         # 6. define how to load deseq2 data
         Deseq2Factory().select_reader(
-            input_files=config.dict["adex"]["data"]["differential"]["files"],
+            input_files=files["differential"],
             file_type=config["adex"].data.differential.specifications.file_type,
 
             p_col=deseq2_columns.padj_col,
@@ -94,7 +116,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
         optional_components is a dictionary that looks like this:
         
         {
-            "optional": [gene_panel class, volcano_gsea, ...]
+            "optional": [gene_panel class, volcano_enrichment, ...]
         }
 
         The minimal components dict gets updated with this dict to
@@ -176,7 +198,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
             pass
 
         try:
-            if config["adex"].data.enrichment:
+            if files["enrichment"]:
 
                 # since there are different sources of gsea, the app needs to generate the
                 # volcano plot interactively. The p_col and lfc_col will be dynamically change
@@ -185,16 +207,20 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 # but Dash and ADEX can still accommodate for these changes. therefore, the p_col
                 # and lfc_col values are initially currently empty. 
 
-                volcano_gsea = adm.VolcanoPlot(
-                    id="volcano_gsea",
+                enrichment_p_col = config["adex"]["preprocess"]["enrichment"]["columns"]["padj_col"]
+                enrichment_es_col = config["adex"]["preprocess"]["enrichment"]["columns"]["es_col"]
+                enrichment_source_col = config["adex"]["preprocess"]["enrichment"]["columns"]["source_col"]
+
+                volcano_enrichment = adm.VolcanoPlot(
+                    id="volcano_enrichment",
                     section_title="GSEA Pathways",
-                    p_col=config["adex"]["preprocess"]["enrichment"]["adjp_col"],
-                    lfc_col=config["adex"]["preprocess"]["enrichment"]["nes_col"]
+                    p_col=enrichment_p_col,
+                    lfc_col=enrichment_es_col
                 )
 
                 # establish choices of GSEA databases by looking into config file
-                gsea_results_file = config["adex"]["data"]["enrichment"]["files"]["results"]
-                gsea_db_options = sorted(pl.scan_parquet(gsea_results_file).select("Source").unique().collect().to_series().to_list())
+                gsea_results_file = files["enrichment"]["results"]
+                gsea_db_options = sorted(pl.scan_parquet(gsea_results_file).select(enrichment_source_col).unique().collect().to_series().to_list())
 
                 # create dd to specify GSEA source
                 dropdown_pathway_source = create_pathway_source_dropdown(
@@ -237,7 +263,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 optional_components["sticky_pathway_checkbox"] = sticky_pathway_checkbox
                 optional_components["pathway_gene_set_radio"] = pathway_gene_set_radio
 
-                optional_components[volcano_gsea.id] = volcano_gsea
+                optional_components[volcano_enrichment.id] = volcano_enrichment
 
         except AttributeError as e:
             print("Omitting gsea module from adex.")
@@ -257,7 +283,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
                 # select data reader for this plot
                 DegByCovariatesFactory().select_reader(
-                    input_files=config.dict["adex"]["data"]["differential"]["files"],
+                    input_files=files["differential"],
                     file_type=config["adex"].data.differential.specifications.file_type,
 
                     p_col=deseq2_columns.padj_col,

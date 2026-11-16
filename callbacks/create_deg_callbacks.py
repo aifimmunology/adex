@@ -31,6 +31,7 @@ from src.utils import add_labeled_point_slot
 from src.utils import write_labeled_point_figure
 from src.utils import write_labeled_point_patch
 
+from components.create_deg_components import output_files
 from src.mediators.GeneSelectionMediator import GeneSelectionMediator
 from src.mediators.PathwaySelectionMediator import PathwaySelectionMediator
 
@@ -557,8 +558,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 if barcode is None:
                     return no_update
 
-                log2fc = pl.scan_parquet(config["adex"].data.differential.files.log2fc)
-                means = pl.scan_parquet(config["adex"].data.differential.files.means)
+                log2fc = pl.scan_parquet(output_files(config)["differential"]["log2fc"])
+                means = pl.scan_parquet(output_files(config)["differential"]["means"])
                 foreground = barcode.split(delimiter)[0]
                 background = barcode.split(delimiter)[1]
 
@@ -773,14 +774,18 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 return df.collect().to_dicts(), fields, className, row_style, scroll_index
 
         # establish callbacks for gsea pathway analysis
-        if components.get("volcano_gsea"):
+        if components.get("volcano_enrichment"):
 
-            volcano_gsea = components["volcano_gsea"]
+            volcano_enrichment = components["volcano_enrichment"]
+            enrichment_p_col = config["adex"]["preprocess"]["enrichment"]["columns"]["padj_col"]
+            enrichment_es_col = config["adex"]["preprocess"]["enrichment"]["columns"]["es_col"]
+            enrichment_source_col = config["adex"]["preprocess"]["enrichment"]["columns"]["source_col"]
+            enrichment_pathway_col = config["adex"]["preprocess"]["enrichment"]["columns"]["pathway_col"]
+            enrichment_leading_edge_col = config["adex"]["preprocess"]["enrichment"]["columns"]["leading_edge_col"]
 
             # allow source dropdown to change the options in the pathways
             @callback(
                 Output("dropdown_pathway", "options"),
-                Output("pathway-label-store", "data"),
                 Output("pathway-gene-store", "data"),
                 Input("dropdown_pathway_source", "value"),
                 Input("pathway_gene_set_radio", "value"),
@@ -788,71 +793,26 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
             )
             def update_pathway_options_given_pathway_source(source, pathway_gene_set_radio, barcode):
                 """
-                This callback accomplishes the following tasks:
-
-                    0. Determine which file to read based on viewing leading edge genes or pathway genes.
-                    if leadingEdge, then read from {source}.parquet
-                    if pathway genes, then read from {source}_meta.parquet
-
-                    1. Sets the GSEA database options via the config file.
-
-                    2. Reads a meta.parquet file to establish
-                        which gene members are in a pathway via dict, which looks like...
-                        {
-                            "HALLMARK_IL2_STAT5_SIGNALING": ('ABCB1', 'ADAM19', 'AGER', ...),
-                            "HALLMARK_ADIPOGENESIS": ('ADD1', 'AIFM3', 'ANKH', ...)
-                        }
-
-                    3. Reads a a meta.parquet file to establish
-                        relation between pathway code and pathway label, which looks like...
-                        {
-                            "HALLMARK_IL2_STAT5_SIGNALING": "IL-2/STAT5 Signaling",
-                            "HALLMARK_ADIPOGENESIS": "Adipogenesis"
-                        }
-
-                These operations are placed inside a callback because GSEA
-                sources can change during app operation, which differ from other
-                data-loading schemes that are determined from app startup.
+                List the pathways for the selected source and comparison, and map each
+                pathway to its gene members, e.g. {"HALLMARK_ADIPOGENESIS": ["ADD1", "AIFM3", ...]}.
+                Members are the full pathway or its leading edge, per the radio selection.
                 """
 
-                # this dict stores pathway and gene members (for #2 above)
-                pathway_gene_dict = dict()
+                gene_col = "Pathway Genes" if pathway_gene_set_radio == "Pathway Genes" else enrichment_leading_edge_col
 
-                # this dict stores pathway and label (for #3 above)
-                pathway_label_dict = dict()
-
-                # read the config file to pull up the correct file with respect to gsea source
-                gsea_files = config.dict["adex"]["data"]["enrichment"]["files"]
-
-                # 0. the following pulls the correct set of pathway and genes based on user selection on the radio
-
-                # establish pathway and labels
-                gsea_lf = pl.scan_parquet(gsea_files["results"]).filter(
+                rows = pl.scan_parquet(output_files(config)["enrichment"]["results"]).filter(
                     pl.col("barcode") == barcode,
-                    pl.col("Source") == source
-                )
-                pathways = gsea_lf.select("Pathway").collect().to_series()
-                pathway_labels = gsea_lf.select("Pathway Label").collect().to_series()
+                    pl.col(enrichment_source_col) == source
+                ).select(enrichment_pathway_col, gene_col).collect().iter_rows()
 
-                if pathway_gene_set_radio == "Pathway Genes":
-                    pathway_genes = gsea_lf.select("Pathway Genes").collect().to_series()
-                elif pathway_gene_set_radio == "leadingEdge":
-                    pathway_genes = gsea_lf.select("leadingEdge").collect().to_series()
+                pathway_gene_dict = {
+                    pathway: genes.split(";") if genes else []
+                    for pathway, genes in rows
+                }
 
-                # use this loop to populate dicts for tasks #2 and #3
-                for pathway, label, genes in zip(pathways, pathway_labels, pathway_genes):
-                    if label is not None and genes is not None:
-                        pathway_label_dict[pathway] = label
-                        pathway_gene_dict[pathway] = tuple(genes.split(";"))
-
-                # serialize dictionaries and send as output
-                pathway_label_serialized = b64encode(dumps(pathway_label_dict).encode('utf-8')).decode('utf-8')
                 pathway_gene_serialized = b64encode(dumps(pathway_gene_dict).encode('utf-8')).decode('utf-8')
 
-                # options for gsea dropdown
-                gsea_dropdown = sorted(tuple(pathway_label_dict.values()))
-
-                return gsea_dropdown, pathway_label_serialized, pathway_gene_serialized
+                return sorted(pathway_gene_dict), pathway_gene_serialized
 
             @callback(
                 Output("gsea-df-store", 'data'),
@@ -862,7 +822,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 Input("barcode", "data"),
                 prevent_initial_call=True
             )
-            def build_volcano_gsea_df_pq(
+            def build_volcano_enrichment_df_pq(
                 source,
                 labels,
                 values,
@@ -872,9 +832,10 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 if barcode is None:
                     return no_update
 
-                file_type=config.dict["adex"]["data"]["enrichment"]["specifications"]["file_type"]
+                # adex-preprocess always writes enrichment results as parquet
+                file_type = "parquet"
 
-                results_file=config.dict["adex"]["data"]["enrichment"]["files"]["results"]
+                results_file = output_files(config)["enrichment"]["results"]
 
                 p_cutoff = config.dict["adex"]["preprocess"]["enrichment"]["adjp_cutoff"]
                 es_cutoff = config.dict["adex"]["preprocess"]["enrichment"]["nes_cutoff"]
@@ -882,30 +843,30 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 if file_type == "parquet":
 
                     # define input columns to read
-                    df_columns = [volcano_gsea.lfc_col, volcano_gsea.p_col, "Pathway", "Source", "Pathway Label", "barcode"]
+                    df_columns = [volcano_enrichment.lfc_col, volcano_enrichment.p_col, enrichment_pathway_col, enrichment_source_col, "barcode"]
 
                     # import gsea results
                     df = pl.scan_parquet(results_file).select(
                         df_columns
                     ).filter(
                         pl.col("barcode") == barcode,
-                        pl.col("Source") == source
+                        pl.col(enrichment_source_col) == source
                     )
                     if df.head(1).collect().is_empty():
                         return None
 
                     # assume pval needs negative log2 normalization
                     df = df.with_columns(
-                        (-1 * pl.col(volcano_gsea.p_col).log(2)).alias( volcano_gsea.nlp_col )
+                        (-1 * pl.col(volcano_enrichment.p_col).log(2)).alias( volcano_enrichment.nlp_col )
                     )
 
                     # label genes as up or down regulated
                     df = df.with_columns(
-                        pl.when(pl.col(volcano_gsea.nlp_col).gt(p_cutoff))
+                        pl.when(pl.col(volcano_enrichment.nlp_col).gt(p_cutoff))
                         .then(
-                            pl.when(pl.col(volcano_gsea.lfc_col).lt(-1 * es_cutoff))
+                            pl.when(pl.col(volcano_enrichment.lfc_col).lt(-1 * es_cutoff))
                                 .then(pl.lit("down-regulated"))
-                            .when(pl.col(volcano_gsea.lfc_col).gt(es_cutoff))
+                            .when(pl.col(volcano_enrichment.lfc_col).gt(es_cutoff))
                                 .then(pl.lit("up-regulated"))
                             .otherwise(pl.lit("not significant"))
                         )
@@ -924,22 +885,23 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
             # Patch for theme / pathway-point selection. Single labeled-point
             # highlight slot: data[-1] point, annotations[-1] arrow label.
             @callback(
-                Output(volcano_gsea.id, 'figure'),
+                Output(volcano_enrichment.id, 'figure'),
                 Input('gsea-df-store', 'data'),
                 State('toggle-dark-mode', 'value'),
                 State('pathway-selection-store', 'data'),
-                State('pathway-label-store', 'data'),
                 State('covariate-values', 'data'),
                 prevent_initial_call=True
             )
-            def plot_volcano_gsea(
+            def plot_volcano_enrichment(
                 df,
                 light,
                 pathway_selection_store,
-                pathway_label_store,
                 covariates
             ):
                 """Full (re)build of the GSEA figure. Runs only when the data changes."""
+
+                foreground = covariates[0]
+                background = covariates[1]
 
                 if df is None:
                     template = "plotly_white" if light else "plotly_dark"
@@ -959,37 +921,33 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 df = deserialize_lazyframe(df).collect()
 
                 # plot figure
-                fig = volcano_gsea.plot(
+                fig = volcano_enrichment.plot(
                     df,
                     template="plotly_white" if light else "plotly_dark",
-                    custom_data=["Pathway Label", volcano_gsea.p_col]
+                    custom_data=[enrichment_pathway_col, volcano_enrichment.p_col]
                 )
 
                 fig.update_traces(
                     hovertemplate=
                     '<b> ' + "%{customdata[0]}" + '</b><br>' +
                     "<br>" +
-                    f"{volcano_gsea.p_col} = " + "%{customdata[1]:.2e}<br>" +
-                    f"{volcano_gsea.nlp_col} = " + "%{y:.2f}<br>" +
-                    f"{volcano_gsea.lfc_col} = " + "%{x:.3f}<br>" +
+                    f"{volcano_enrichment.p_col} = " + "%{customdata[1]:.2e}<br>" +
+                    f"{volcano_enrichment.nlp_col} = " + "%{y:.2f}<br>" +
+                    f"{volcano_enrichment.lfc_col} = " + "%{x:.3f}<br>" +
                     "<extra></extra>"
                 )
 
-                fig.add_annotation(text=f'Higher in {covariates[0]}', showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
-                fig.add_annotation(text=f'Higher in {covariates[1]}', showarrow=False, x=0, y=1.05, xanchor='left', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
-
-                # resolve selected pathway's label, then highlight that point
-                pathway_label = None
-                if pathway_selection_store is not None and pathway_label_store is not None:
-                    label_map = loads(b64decode(pathway_label_store.encode('utf-8')).decode('utf-8'))
-                    pathway_label = label_map[pathway_selection_store]
+                left_annotation_text = "Higher in <span style='color:{color}'>{text}</span>".format(color=volcano_enrichment.point_colors["up-regulated"], text=foreground)
+                right_annotation_text = "Higher in <span style='color:{color}'>{text}</span>".format(color=volcano_enrichment.point_colors["down-regulated"], text=background)
+                fig.add_annotation(text=left_annotation_text, showarrow=False, x=1, y=1.05, xanchor='right', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
+                fig.add_annotation(text=right_annotation_text, showarrow=False, x=0, y=1.05, xanchor='left', yanchor='top', xref='paper', yref='paper', font=dict(size=16))
 
                 add_labeled_point_slot(fig)
                 write_labeled_point_figure(
                     fig,
                     labeled_point_fields(
-                        df, "Pathway Label", pathway_label,
-                        volcano_gsea.lfc_col, volcano_gsea.nlp_col, volcano_gsea.point_colors,
+                        df, enrichment_pathway_col, pathway_selection_store,
+                        volcano_enrichment.lfc_col, volcano_enrichment.nlp_col, volcano_enrichment.point_colors,
                     ),
                     set_title=True,
                 )
@@ -997,14 +955,13 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 return fig
 
             @callback(
-                Output(volcano_gsea.id, 'figure', allow_duplicate=True),
+                Output(volcano_enrichment.id, 'figure', allow_duplicate=True),
                 Input('toggle-dark-mode', 'value'),
                 Input('pathway-selection-store', 'data'),
-                State('pathway-label-store', 'data'),
                 State('gsea-df-store', 'data'),
                 prevent_initial_call=True
             )
-            def patch_volcano_gsea(light, pathway_selection_store, pathway_label_store, df):
+            def patch_volcano_enrichment(light, pathway_selection_store, df):
                 """Lightweight Patch for theme / pathway-point selection on the GSEA plot."""
 
                 patched = Patch()
@@ -1016,16 +973,11 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
 
                 df = deserialize_lazyframe(df).collect()
 
-                pathway_label = None
-                if pathway_selection_store is not None and pathway_label_store is not None:
-                    label_map = loads(b64decode(pathway_label_store.encode('utf-8')).decode('utf-8'))
-                    pathway_label = label_map[pathway_selection_store]
-
                 write_labeled_point_patch(
                     patched,
                     labeled_point_fields(
-                        df, "Pathway Label", pathway_label,
-                        volcano_gsea.lfc_col, volcano_gsea.nlp_col, volcano_gsea.point_colors,
+                        df, enrichment_pathway_col, pathway_selection_store,
+                        volcano_enrichment.lfc_col, volcano_enrichment.nlp_col, volcano_enrichment.point_colors,
                     ),
                     set_title=True,
                 )
@@ -1066,8 +1018,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 df = pl.LazyFrame.deserialize(BytesIO(b64decode(df)))
 
                 # clean data
-                df = df.sort("Pathway Label").filter(
-                    pl.col("Pathway Label").is_not_null()
+                df = df.sort(enrichment_pathway_col).filter(
+                    pl.col(enrichment_pathway_col).is_not_null()
                 )
 
                 if pathway is None:
@@ -1076,7 +1028,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 else:
                     # filter for feature
                     filtered_df = df.with_row_index().filter(
-                        pl.col("Pathway") == pathway
+                        pl.col(enrichment_pathway_col) == pathway
                     ).collect()
 
                     if filtered_df.is_empty():
@@ -1086,7 +1038,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
 
                         # make scroll index
                         data_row = df.filter(
-                            pl.col("Pathway") == pathway
+                            pl.col(enrichment_pathway_col) == pathway
                         )
 
                         scroll_index = {
@@ -1097,17 +1049,17 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                         # make row style
                         row_style = {
                             "styleConditions": [{
-                                "condition": f"params.data.Pathway === '{pathway}'",
+                                "condition": f"params.data[{dumps(enrichment_pathway_col)}] === {dumps(pathway)}",
                                 "style": {"backgroundColor": "rgba(25, 118, 210, 0.40)"}
                             }]
                         }
 
                 # sort and define all column fields
                 df = df.select(
-                    ["Pathway", "Pathway Label", pl.all().exclude(["Pathway", "Pathway Label"])]
+                    [enrichment_pathway_col, pl.all().exclude(enrichment_pathway_col)]
                 )
 
-                fields = make_ag_grid_column_filters(df, exclude=["Pathway", "barcode"])
+                fields = make_ag_grid_column_filters(df, exclude=["barcode"])
 
                 # trigger callback if active tab
                 if active_tab == "Pathway Table":
@@ -1118,9 +1070,10 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
 
             pathway_selection_mediator = PathwaySelectionMediator()
             pathway_selection_mediator.mediate(
-                gsea_plot=volcano_gsea,
+                gsea_plot=volcano_enrichment,
                 dropdown_covariates=components["dropdown_covariates"],
-                dropdown_pathway=components["dropdown_pathway"]
+                dropdown_pathway=components["dropdown_pathway"],
+                pathway_col=enrichment_pathway_col,
             )
 
         if config["adex"].data.differential.specifications.deg_by_covariates:
@@ -1281,7 +1234,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                     return no_update
 
                 # load data
-                df = pl.scan_parquet(config["adex"].data.differential.files.summaries)
+                df = pl.scan_parquet(output_files(config)["differential"]["summaries"])
 
                 # get DF using covariates that don't vary like cytokine or treatment.
                 for covariate in deg_summaries_plot.const_covariates:

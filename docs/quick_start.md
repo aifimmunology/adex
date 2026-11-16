@@ -35,6 +35,10 @@ Both commands use `--config` when provided, otherwise `template.json` in the
 current directory. They do not fall back to another configuration. If it is missing,
 run `adex-init` or provide `--config`.
 
+Preprocessing writes to `adex.preprocess.outdir`, defaulting to `.adex`.
+Override it with `adex-preprocess --outdir results`. Generated differential
+and enrichment file paths are saved in the same configuration for app startup.
+
 ## Start your own project
 
 Edit the generated `template.json` so that `adex.preprocess.differential.file`
