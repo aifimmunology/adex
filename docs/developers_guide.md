@@ -7,10 +7,14 @@ This section is intended for contributors and maintainers working on the ADEX pr
 ADEX receives a csv.gz file of differential results with additional columns of covariates, and transforms that data into [Apache Parquet](https://parquet.apache.org/) files for fast and selective read operations. ADEX splits data preprocessing by input data type into files found in `src/preprocessors`:
 
 * deseq2.py
-* gsea.py
+* enrichment.py
 * pseudobulk.py
 
-Finally, output parquet files are defined by the `adex.data.differential.files` value. By default, results are written to `.adex/{deg/gsea/pseudobulk}` folder.
+The parent output folder is selected by `--outdir`, then `adex.preprocess.outdir`,
+then the default `.adex`. Processors write to `differential`, `enrichment`, and
+`pseudobulk` subfolders; downloaded gene sets go in `databases`. Differential
+and enrichment output paths are generated during preprocessing and saved to the
+configuration for the app. Do not predeclare `adex.data.differential.files`.
 
 ## ADEX Application
 

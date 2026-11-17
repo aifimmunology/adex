@@ -35,10 +35,13 @@ Both commands use `--config` when provided, otherwise `template.json` in the
 current directory. They do not fall back to another configuration. If it is missing,
 run `adex-init` or provide `--config`.
 
+Processed files are written to `adex.preprocess.outdir` (default `.adex`); see
+[Project Configuration](input_files/config.md#5-locations-of-processed-files).
+
 ## Start your own project
 
 Edit the generated `template.json` so that `adex.preprocess.differential.file`
-points at your own combined differential-results file, update the covariates
-and default selections to match your experiment, and customize the generated
+points at your own combined differential-results file, set `species`, update the
+covariates and default selections to match your experiment, and customize the generated
 Markdown files. Then rerun `adex-preprocess` and `adex-app` with your edited
 configuration.

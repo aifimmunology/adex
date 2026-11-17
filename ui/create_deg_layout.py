@@ -10,6 +10,8 @@ import polars as pl
 
 import src.app as adm
 
+from components.create_deg_components import output_files
+
 def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: str) -> list:
 
     def make_stores(config: adm.ConfigSingleton) -> list:
@@ -19,9 +21,9 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         """
 
         # read and encode DEG meta.parquet file
-        deg_meta_parquet = pl.scan_parquet(config["adex"].data.differential.files.meta)
+        deg_meta_parquet = pl.scan_parquet(output_files(config)["differential"]["meta"])
         deg_meta_parquet = b64encode(deg_meta_parquet.serialize()).decode('utf-8')
-        
+
         default_gene = config["adex"]["experiment"]["default_gene"]
         default_gene = default_gene if type(default_gene) == str and default_gene != "" else "PDE4B"
 
@@ -45,7 +47,6 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
             dcc.Store("covariates-df-store", data=deg_meta_parquet),
 
             dcc.Store("pathway-selection-store", data=None),
-            dcc.Store("pathway-label-store", data=None),
             dcc.Store("pathway-gene-store", data=None),
 
             dcc.Store("startup-modal-store", storage_type='local', data=True)
@@ -78,8 +79,8 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
 
         # instantiate components to append to settings page
         # use a list group to visually separate each pathway setting block
-        try:
-            config["adex"].data.enrichment
+        # gate on the built component: the GSEA module can be omitted even when enrichment is configured
+        if "sticky_pathway_checkbox" in components:
 
             settings_page_content = [
                 html.H3("Pathway Settings", className="mb-3"),
@@ -111,7 +112,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
                 )
             ]
 
-        except AttributeError:
+        else:
             settings_page_content = []
 
         header.settings_page.ui = header.settings_page.build_settings_panel(
@@ -204,7 +205,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
                         [
                             dbc.PopoverBody("Select the source of a GSEA gene set (either Hallmark or \
                                             Reactome) and a pathway using the following dropdown OR under \
-                                            the 'Pathway Label' column under the 'Pathway Table' tab.")
+                                            the pathway column under the 'Pathway Table' tab.")
                         ],
                         target="pathway-popover",
                         trigger="hover"
@@ -302,8 +303,8 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
             tertiary_window_content = {}
 
             # define secondary windows given components...
-            if components.get("volcano_gsea"):
-                secondary_window_content["Pathway"] = components["volcano_gsea"].ui
+            if components.get("volcano_enrichment"):
+                secondary_window_content["Enrichment"] = components["volcano_enrichment"].ui
 
             if components.get("boxplot_pb"):
                 secondary_window_content["Pseudo-Bulk"] = components["boxplot_pb"].ui
@@ -322,7 +323,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
 
             tertiary_window_content["DEG Table"] = html.Div(components["volcano_deg_grid"])
 
-            if components.get("volcano_gsea"):
+            if components.get("volcano_enrichment"):
                 tertiary_window_content["Pathway Table"] = html.Div(components["gsea_df_grid"])
 
             if components.get("boxplot_pb"):

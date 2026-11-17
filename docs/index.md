@@ -1,17 +1,17 @@
 # Overview
 
+![](_static/myeloma-bone-deseq2.png)
+
 [![PyPI version](https://img.shields.io/pypi/v/ADEX)](https://pypi.org/project/ADEX/)
 [![Documentation build](https://img.shields.io/github/actions/workflow/status/aifimmunology/adex/docs.yml?branch=development&label=Documentation)](https://github.com/aifimmunology/adex/actions/workflows/docs.yml)
 [![License](https://img.shields.io/badge/License-Allen%20Institute%20Software%20License-blue)](https://github.com/aifimmunology/adex/blob/HEAD/LICENSE)
 [![Maintainer](https://img.shields.io/badge/Maintainer-gartician-blue)](https://github.com/gartician)
 
-![](_static/myeloma-bone-deseq2.png)
-
 ADEX allows life scientists to interactively and efficiently explore large volumes of differential features (genes, peaks, etc.) with minimal coding experience. Given the results of one or (more often) several differential tests and a configuration file, ADEX enable users to:
 
 - **Explore DEGs** through interactive volcano plots, MA plots, and per-covariate DEG views.
 - **Investigate gene expression** for any selected gene using pseudo-bulk box plots stratified by donor, condition, or cell type.
-- **Analyze pathway enrichment** results via GSEA volcano plots and pathway selection dropdowns.
+- **Analyze pathway enrichment** results (GSEA or ORA) via volcano plots and pathway selection dropdowns.
 - **Filter by cell type and experimental covariates** (e.g., day, treatment, cytokine) using sidebar dropdowns that dynamically update all plots.
 - **Browse gene panels** to quickly navigate to genes of interest.
 

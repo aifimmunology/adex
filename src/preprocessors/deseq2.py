@@ -5,16 +5,16 @@ import polars as pl
 
 def run(
     config: dict,
-    output_dir: str = ".adex",
+    output_dir: str | None = None,
     write_means: bool = True,
     delimiter: str = "_",
 ) -> None:
     """
-    Process differential results into the configured Parquet output files.
+    Process differential results into Parquet files under the output directory.
 
     Args:
         config:     Parsed project config dict.
-        output_dir: Root for the extra deg.parquet file when no "deg" path is configured.
+        output_dir: Override adex.preprocess.outdir (default: ".adex").
     """
 
     # import important config details
@@ -33,17 +33,12 @@ def run(
     lfc_col = columns_config["lfc_col"]
     mean_col = columns_config["mean_col"]
 
-    output_files = sde_config["data"]["differential"]["files"]
-    output_paths = {}
-    for key in ("meta", "summaries", "adjp", "t_adjp", "log2fc", "t_log2fc", "means", "deg"):
-        value = (
-            output_files.get(key, os.path.join(output_dir, "deg", "deg.parquet"))
-            if key == "deg"
-            else output_files[key]
-        )
-        if not isinstance(value, (str, os.PathLike)) or not os.fspath(value).strip():
-            raise ValueError(f"adex.data.differential.files.{key} must be a nonempty file path.")
-        output_paths[key] = Path(value)
+    if output_dir is None:
+        output_dir = sde_config["preprocess"].get("outdir", ".adex")
+    output_paths = {
+        key: Path(output_dir) / "differential" / f"{key.replace('_', '-')}.parquet"
+        for key in ("meta", "summaries", "adjp", "t_adjp", "log2fc", "t_log2fc", "means", "deg")
+    }
 
     for key, path in output_paths.items():
         if key != "means" or write_means:

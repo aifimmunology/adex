@@ -614,3 +614,12 @@ def write_labeled_point_patch(patched, fields, set_title=True) -> None:
     patched['layout']['annotations'][-1]['visible'] = True
     if set_title:
         patched['layout']['title']['text'] = fields["title"]
+
+def detect_gene_annotation_type(genes: pl.Series) -> str:
+    """Classify gene ids as 'ensembl', 'entrez', or 'symbol' by majority vote."""
+    genes = genes.drop_nulls().cast(pl.String)
+    if genes.str.contains(r"^ENS[A-Z]*\d+(\.\d+)?$").mean() > 0.5:
+        return "ensembl"
+    if genes.str.contains(r"^\d+$").mean() > 0.5:
+        return "entrez"
+    return "symbol"
