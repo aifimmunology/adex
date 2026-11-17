@@ -23,7 +23,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         # read and encode DEG meta.parquet file
         deg_meta_parquet = pl.scan_parquet(output_files(config)["differential"]["meta"])
         deg_meta_parquet = b64encode(deg_meta_parquet.serialize()).decode('utf-8')
-        
+
         default_gene = config["adex"]["experiment"]["default_gene"]
         default_gene = default_gene if type(default_gene) == str and default_gene != "" else "PDE4B"
 

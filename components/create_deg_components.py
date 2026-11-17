@@ -14,6 +14,7 @@ import src.app as adm
 from src.readers.Deseq2Readers import Deseq2Factory
 from src.readers.DegByCovariatesReader import DegByCovariatesFactory
 from src.utils import load_markdown
+from src.utils import detect_gene_annotation_type
 
 DIFFERENTIAL_FILES = ("meta", "summaries", "adjp", "t_adjp", "log2fc", "t_log2fc", "means", "deg")
 ENRICHMENT_FILES = ("results", "meta", "summaries")
@@ -62,6 +63,11 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
             gene_col=deseq2_columns.gene_col
         )
 
+        # constant for the app's lifetime; stored so callbacks can read .data at registration time
+        genes = pl.scan_parquet(files["differential"]["adjp"]).select(deseq2_columns.gene_col).unique().collect().to_series()
+        species_store = dcc.Store("species", data=config.dict["adex"]["experiment"]["species"])
+        gene_annotation_type_store = dcc.Store("gene-annotation-type", data=detect_gene_annotation_type(genes))
+
         # 4. create callback to use covariate values to parse DEG meta.parquet to get a barcode
         barcode_alert = dbc.Alert(
             children="",
@@ -108,6 +114,8 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
         minimal_components[volcano_deg_plot.id] = volcano_deg_plot
         minimal_components[volcano_deg_grid.id] = volcano_deg_grid
         minimal_components[covariates_df_grid.id] = covariates_df_grid
+        minimal_components[species_store.id] = species_store
+        minimal_components[gene_annotation_type_store.id] = gene_annotation_type_store
 
         return minimal_components
 
@@ -210,10 +218,17 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                 enrichment_p_col = config["adex"]["preprocess"]["enrichment"]["columns"]["padj_col"]
                 enrichment_es_col = config["adex"]["preprocess"]["enrichment"]["columns"]["es_col"]
                 enrichment_source_col = config["adex"]["preprocess"]["enrichment"]["columns"]["source_col"]
+                enrichment_analysis_type = config["adex"]["preprocess"]["enrichment"]["analysis_type"].lower()
+
+                section_title_mapping = {
+                    "gsea": "GSEA Results",
+                    "ora": "ORA Results",
+                    "go": "GO Results"
+                }
 
                 volcano_enrichment = adm.VolcanoPlot(
                     id="volcano_enrichment",
-                    section_title="GSEA Pathways",
+                    section_title=section_title_mapping[enrichment_analysis_type],
                     p_col=enrichment_p_col,
                     lfc_col=enrichment_es_col
                 )

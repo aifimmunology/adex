@@ -3,6 +3,8 @@ import json
 import polars as pl
 import gseapy as gp
 
+from src.preprocessors.build_gene_aliases import build_gene_aliases
+
 def download_gene_sets(
     species: str = "human", source: list[str] | None = None, output_dir: str = ".adex"
 ) -> dict[str, list[str]]:
@@ -65,6 +67,7 @@ def run(
         {output_dir}/enrichment/results.parquet
         {output_dir}/enrichment/meta.parquet
         {output_dir}/enrichment/summaries.parquet
+        {output_dir}/databases/{species}-gene-aliases.parquet (built only if missing)
 
     Args:
         config:     Parsed project config dict.
@@ -74,6 +77,8 @@ def run(
         output_dir = config["adex"]["preprocess"].get("outdir", ".adex")
     species = config["adex"]["experiment"]["species"]
     species_code = "Hs" if species == "human" else "Ms"
+
+    build_gene_aliases(output_dir=output_dir, species=species)
 
     enrichment_config = config["adex"]["preprocess"]["enrichment"]
     input_file = enrichment_config["file"]

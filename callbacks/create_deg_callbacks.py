@@ -1,6 +1,7 @@
 import sys
+import os
 from io import BytesIO
-from json import loads, dumps
+from json import dumps
 from base64 import b64encode, b64decode
 
 from dash import html, Input, Output, State, callback, clientside_callback, ALL, no_update, Patch
@@ -776,14 +777,48 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
         # establish callbacks for gsea pathway analysis
         if components.get("volcano_enrichment"):
 
+            # define data-getting properties
             volcano_enrichment = components["volcano_enrichment"]
-            enrichment_p_col = config["adex"]["preprocess"]["enrichment"]["columns"]["padj_col"]
-            enrichment_es_col = config["adex"]["preprocess"]["enrichment"]["columns"]["es_col"]
             enrichment_source_col = config["adex"]["preprocess"]["enrichment"]["columns"]["source_col"]
             enrichment_pathway_col = config["adex"]["preprocess"]["enrichment"]["columns"]["pathway_col"]
             enrichment_leading_edge_col = config["adex"]["preprocess"]["enrichment"]["columns"]["leading_edge_col"]
 
-            # allow source dropdown to change the options in the pathways
+            # if differential analysis was originally performed on gene IDs and not symbols,
+            # then convert from pathway: [gene symbols] (originally from gseapy.get_library function) to pathway: [gene IDs]
+            gene_annotation_type = components["gene-annotation-type"].data
+            species = components["species"].data
+
+            # empty mapping leaves symbols unchanged
+            gene_symbol_id_mapping = {}
+
+            if gene_annotation_type != "symbol":
+                gene_alias_column_mapping = {
+                    "ensembl": "Ensembl",
+                    "entrez": "Entrez"
+                }
+                gene_alias_file = os.path.join(config.dict["adex"]["preprocess"].get("outdir", ".adex"), "databases", f"{species}-gene-aliases.parquet")
+                gene_alias_col = gene_alias_column_mapping[gene_annotation_type]
+
+                # multiple IDs are ";"-joined in one cell; keep the first
+                gene_symbol_id_mapping = dict(
+                    pl.scan_parquet(gene_alias_file)
+                    .select(
+                        pl.col("Symbol"),
+                        pl.col(gene_alias_col).str.split(";").list.first().alias(gene_alias_col),
+                    )
+                    .drop_nulls()
+                    .unique(subset="Symbol", keep="first", maintain_order=True)
+                    .collect()
+                    .iter_rows()
+                )
+
+            def to_gene_ids(genes: str | None) -> list[str]:
+                """Split ';'-joined pathway members and convert symbols to IDs; unmapped values pass through."""
+                if not genes:
+                    return []
+                return [gene_symbol_id_mapping.get(gene, gene) for gene in genes.split(";")]
+
+            # allow pathway source dropdown to change the pathway options
             @callback(
                 Output("dropdown_pathway", "options"),
                 Output("pathway-gene-store", "data"),
@@ -805,10 +840,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                     pl.col(enrichment_source_col) == source
                 ).select(enrichment_pathway_col, gene_col).collect().iter_rows()
 
-                pathway_gene_dict = {
-                    pathway: genes.split(";") if genes else []
-                    for pathway, genes in rows
-                }
+                pathway_gene_dict = {pathway: to_gene_ids(genes) for pathway, genes in rows}
 
                 pathway_gene_serialized = b64encode(dumps(pathway_gene_dict).encode('utf-8')).decode('utf-8')
 
