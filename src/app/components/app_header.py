@@ -7,7 +7,7 @@ and a light/dark mode toggle switch.
 
 from dash_iconify import DashIconify
 from dash import Input, Output, html, clientside_callback
-from dash_bootstrap_components import Container, Navbar, NavbarBrand, Switch, NavLink, Row, Col
+from dash_bootstrap_components import Alert, Container, Navbar, NavbarBrand, Switch, NavLink, Row, Col
 
 from .app_settings import SettingsPanel
 from .app_help import HelpPanel
@@ -92,6 +92,10 @@ class AppHeader:
         self.help_button_id: str = "toggle-help-page"
         self.help_page: HelpPanel
 
+        self.share_button_id: str = "share-url-button"
+        self.share_alert_id: str = "share-url-alert"
+        self.share_clientside_callback(self.share_button_id, self.share_alert_id)
+
         if self.toggle_theme:
             self.theme_clientside_callback(self.theme_switch_id)
 
@@ -148,6 +152,27 @@ class AppHeader:
             ]
         else:
             settings_obj = []
+
+        share_obj = [
+            " | ",
+            header_button(self.share_button_id, "material-symbols:share-outline"),
+            Alert(
+                "Link copied to clipboard!",
+                id=self.share_alert_id,
+                color="success",
+                fade=True,
+                duration=1000,
+                is_open=False,
+                style={
+                    "position": "fixed",
+                    "top": "1rem",
+                    "right": "1rem",
+                    "zIndex": 2000,
+                    "margin": 0,
+                    "width": "20rem"
+                },
+            ),
+        ]
 
         if self.toggle_theme:
             mode_obj = [
@@ -263,6 +288,7 @@ class AppHeader:
                                         )
                                     ]
                                     + settings_obj
+                                    + share_obj
                                     + mode_obj
                                     + help_obj,
                                 ),
@@ -277,6 +303,48 @@ class AppHeader:
         )
 
         return header
+
+    def share_clientside_callback(self, button, alert):
+        """
+        Sets up a clientside callback that copies the current page URL to the
+        clipboard and opens a temporary success alert.
+
+        Parameters
+        ----------
+        button : str
+            The ID of the share button.
+        alert : str
+            The ID of the Alert component to open after copying.
+
+        Returns
+        -------
+        None
+        """
+        clientside_callback(
+            """
+            (n_clicks) => {
+            if (!n_clicks) { return window.dash_clientside.no_update; }
+            const url = window.location.href;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url);
+            } else {
+                // fallback for non-HTTPS contexts where the Clipboard API is unavailable
+                const textarea = document.createElement("textarea");
+                textarea.value = url;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textarea);
+            }
+            return true;
+            }
+            """,
+            Output(alert, "is_open"),
+            Input(button, "n_clicks"),
+            prevent_initial_call=True,
+        )
 
     def theme_clientside_callback(self, toggle):
         """
