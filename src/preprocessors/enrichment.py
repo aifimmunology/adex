@@ -139,7 +139,7 @@ def run(
     df.sink_parquet(results_parquet) # slightly redundant with repeating pathway genes
 
     # write pathway-gene member relation. contains pathway, and pathway members
-    pathway_gene_df = df.select([pathway_col, "Pathway Genes", "Source"]).unique()
+    pathway_gene_df = df.select([pathway_col, "Pathway Genes", source_col]).unique()
     print(f"Writing to {meta_parquet}")
     pathway_gene_df.sink_parquet(meta_parquet)
 

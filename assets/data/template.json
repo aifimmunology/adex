@@ -13,6 +13,7 @@
     },
     "adex": {
         "experiment": {
+            "species": "human",
             "_comment": "What are the independent variables in your experiment? These must match column names.",
             "covariates": [
                 "group1",

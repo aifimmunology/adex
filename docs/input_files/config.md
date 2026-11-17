@@ -36,11 +36,11 @@ content:
         "institute_link": "https://alleninstitute.org/division/immunology",
         "study_overview_link": "https://alleninstitute.org/division/immunology/",
         "modules": {
-            "help_page_content": "input-data-examples/deseq2-sound-life-wb-rna-seq/help_page.md",
-            "startup_modal_content": "input-data-examples/deseq2-sound-life-wb-rna-seq/startup_modal.md",
+            "help_page_content": "assets/markdown/help_page.md",
+            "startup_modal_content": "assets/markdown/startup_modal.md",
             "schema": "tests/schema.json",
             "gene_panel": true,
-            "covariate_help": "input-data-examples/deseq2-sound-life-wb-rna-seq/covariate-help.md"
+            "covariate_help": "assets/markdown/covariate-help.md"
         }
     }
 }
@@ -58,10 +58,8 @@ content:
 | `modules.covariate_help` | Path to a Markdown file explaining the comparison dropdowns and their labels. |
 
 For your own study, replace the example title, links, and Markdown paths.
-Alternatively, the installed package supplies generic help files at
-`assets/markdown/help_page.md`, `assets/markdown/startup_modal.md`, and
-`assets/markdown/covariate-help.md`; the application can resolve these packaged
-paths when they are not present locally.
+The template's Markdown paths point to generic help files installed with ADEX;
+the application resolves these packaged paths when they are not present locally.
 
 ## 2. Experimental labels and starting selections
 
@@ -71,6 +69,7 @@ Start with its `experiment` section:
 ```json
 {
     "experiment": {
+        "species": "human",
         "covariates": ["group1", "group2", "contrast"],
         "default_features": {
             "group1": "LPS",
@@ -143,11 +142,12 @@ reverse the input fold changes.
 
 This is the order of the names in the configuration list, not the physical
 order of columns in the CSV. Keep covariate names, values, and ordering
-consistent across differential and optional GSEA inputs/configuration, and
+consistent across differential and optional enrichment inputs/configuration, and
 rerun preprocessing if you change the list.
 
 | Field | How to fill it |
 | --- | --- |
+| `species` | `"human"` or `"mouse"`. Required. Used to download pathway gene sets and to convert pathway gene symbols to Ensembl or Entrez IDs when your results use IDs. |
 | `covariates` | An ordered list of exact input-column names, following the group ordering above. |
 | `default_features` | One starting value for each covariate. Choose a **combination that actually occurs together** in your results, not just values that exist separately. |
 | `default_gene` | An identifier present in the configured gene column. Use a gene symbol if the file uses symbols, or an Ensembl ID if it uses Ensembl IDs. |
@@ -162,6 +162,7 @@ Under `adex.preprocess`, configure the input table:
 ```json
 {
     "preprocess": {
+        "outdir": ".adex",
         "differential": {
             "file": "assets/data/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz",
             "no-means": false,
@@ -186,6 +187,7 @@ the key identifies the type of data, not the method used to analyze it.
 
 | Field | How to fill it |
 | --- | --- |
+| `outdir` | Parent folder for processed files, default `.adex`. See [section 5](#5-locations-of-processed-files). |
 | `file` | Path to your combined differential-results `.csv` or `.csv.gz`. This is not a raw count matrix. |
 | `no-means` | Keep `false` for the supported template workflow. The current differential preprocessor does not use this flag to skip mean processing: a valid `mean_col` is still required. |
 | `adjp_cutoff` | Adjusted p-value threshold for precomputed counts of up- and down-regulated genes, usually `0.05`. These summaries use adjusted p-value **less than** this cutoff and the sign of the fold change. Rerun preprocessing after changing it. |
@@ -236,45 +238,28 @@ Under `adex.data.differential`, `specifications` selects which views to display:
 
 ## 5. Locations of processed files
 
-The `files` section sits next to `specifications` under `adex.data.differential`:
+You do **not** list output files in the configuration. `adex-preprocess` writes
+Parquet files under `adex.preprocess.outdir` (default `.adex`), and `adex-app`
+finds them from the same setting:
 
-```json
-{
-    "files": {
-        "adjp": ".adex/differential/adjp.parquet",
-        "log2fc": ".adex/differential/log2fc.parquet",
-        "t_adjp": ".adex/differential/t-adjp.parquet",
-        "t_log2fc": ".adex/differential/t-log2fc.parquet",
-        "meta": ".adex/differential/meta.parquet",
-        "means": ".adex/differential/means.parquet",
-        "summaries": ".adex/differential/summaries.parquet",
-        "deg": ".adex/differential/deg.parquet"
-    }
-}
+```text
+{outdir}/
+    differential/    adjp, log2fc, t-adjp, t-log2fc, meta, means, summaries, deg (.parquet)
+    enrichment/      results, meta, summaries (.parquet; only with enrichment)
+    pseudobulk/      only with pseudobulk
+    databases/       downloaded gene sets and gene aliases (only with enrichment)
 ```
 
-| Field | File contents |
+| Differential file | Contents |
 | --- | --- |
-| `adjp` | Adjusted p-values, organized by gene and comparison. |
-| `log2fc` | Log2 fold changes, organized by gene and comparison. |
-| `t_adjp` | The adjusted p-value matrix transposed so comparisons are rows. |
-| `t_log2fc` | The fold-change matrix transposed so comparisons are rows. |
+| `adjp`, `log2fc` | Adjusted p-values and log2 fold changes, organized by gene and comparison. |
+| `t-adjp`, `t-log2fc` | The same matrices transposed so comparisons are rows. |
 | `meta` | The mapping between comparison identifiers and their covariate labels. |
 | `means` | Log2-transformed expression summaries for the MA plot. |
 | `summaries` | Numbers of tested, up-regulated, and down-regulated genes for each comparison. |
+| `deg` | All results in long format. |
 
-**These paths are generated by `adex-preprocess` for the app to read.** Omit
-`adex.data.differential.files` from the input configuration. Set
-`adex.preprocess.outdir` to choose the parent output folder (default: `.adex`),
-or override it with `adex-preprocess --outdir results`. The command saves the
-selected folder and generated paths back to the configuration, including when
-enrichment is not enabled. Existing differential file paths are replaced.
-Preprocessing creates missing folders. Relative paths are resolved from your
-working directory; absolute paths are also supported.
-
-Give each independent project or method distinct output paths, or use separate
-working directories, to avoid overwriting another analysis. Use the same
-configuration for preprocessing and app startup.
+To write elsewhere for one run, use `adex-preprocess --outdir results`.
 
 ## Optional analyses
 
@@ -298,12 +283,15 @@ versus Null** for `geo.stimulation`, displaying `TSPAN6`.
 The `schema` entry and disabled summary-plot placeholders are retained here to
 show the template exactly as distributed; their limitations are explained
 above. This example does not require the file named in `modules.schema`.
+The template also includes an `enrichment` section; remove it unless you have
+enrichment results, as described in the
+[enrichment input guide](../data_input_format/enrichment.md).
 
-To try it, make sure the Sound Life input file is present under `assets/data`
-and the Markdown files under `input-data-examples/deseq2-sound-life-wb-rna-seq`;
-both ship with the repository. Alternatively, run `adex-init` to scaffold a
-self-contained, ready-to-run copy of this example in any directory (see
-[Quick Start](../quick_start.md)). Use this directory layout:
+To try it, make sure the Sound Life input file is present under `assets/data`;
+it ships with the repository, and the Markdown help files are installed with
+ADEX. Alternatively, run `adex-init` to scaffold a self-contained, ready-to-run
+copy of this example in any directory (see [Quick Start](../quick_start.md)).
+Use this directory layout:
 
 ```text
 project-root/
@@ -311,11 +299,6 @@ project-root/
     assets/
         data/
             deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz
-    input-data-examples/
-        deseq2-sound-life-wb-rna-seq/
-            help_page.md
-            startup_modal.md
-            covariate-help.md
 ```
 
 From `project-root`, with ADEX installed, validate the JSON syntax, preprocess,

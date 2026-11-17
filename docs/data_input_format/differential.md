@@ -45,10 +45,11 @@ comparison for each result
 
 Start with a copy of
 [`config/template.json`](https://github.com/aifimmunology/adex/blob/development/config/template.json).
-In `adex.experiment`, list the covariate column names in `covariates`.
-Every name must exactly match a header in the combined file. Set
+In `adex.experiment`, set `species` and list the covariate column names in
+`covariates`. Every name must exactly match a header in the combined file. Set
 `default_features` to values present in those columns, and `default_gene` to
-a gene or feature in your data.
+a gene or feature in your data. See
+[Project Configuration](../input_files/config.md) for every setting.
 
 Under `adex.preprocess.differential`, set `file` to the combined results file
 and map ADEX's column settings to the exact headers in your file. For the
@@ -72,6 +73,7 @@ are configured separately in `adex.experiment`, for example:
 
 ```json
 "experiment": {
+  "species": "human",
   "covariates": ["group1", "group2", "contrast"],
   "default_features": {
     "group1": "LPS",
