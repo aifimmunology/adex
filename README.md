@@ -3,6 +3,7 @@
 ![](docs/_static/myeloma-bone-deseq2.png)
 
 [![PyPI version](https://img.shields.io/pypi/v/ADEX)](https://pypi.org/project/ADEX/)
+[![Monthly downloads](https://img.shields.io/pypi/dm/ADEX)](https://pypistats.org/packages/adex)
 [![License](https://img.shields.io/badge/License-Allen%20Institute%20Software%20License-blue)](LICENSE)
 [![Maintainer](https://img.shields.io/badge/Maintainer-gartician-blue)](https://github.com/gartician)
 
@@ -14,7 +15,7 @@ ADEX allows life scientists to interactively and efficiently explore large volum
 - **Filter by cell type and experimental covariates** (e.g., day, treatment, cytokine) using sidebar dropdowns that dynamically update all plots.
 - **Browse gene panels** to quickly navigate to genes of interest.
 
-ADEX was built upon [Python](https://www.python.org/) and [Dash](https://dash.plotly.com/), and installation is conveniently facilitated by tools like [pip](https://pypi.org/project/pip/) and [uv](https://docs.astral.sh/uv/). The package itself is hosted by [PyPI](https://pypi.org/project/ADEX). A complete documentation site with examples and user guide is available here: https://www.google.com
+ADEX was built upon [Python](https://www.python.org/) and [Dash](https://dash.plotly.com/), and installation is conveniently facilitated by tools like [pip](https://pypi.org/project/pip/) and [uv](https://docs.astral.sh/uv/). The package itself is hosted by [PyPI](https://pypi.org/project/ADEX). A complete documentation site with examples and user guide is available [here](https://crispy-adventure-qqm5lyk.pages.github.io/).
 
 ---
 
