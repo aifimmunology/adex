@@ -6,7 +6,6 @@ import polars as pl
 def run(
     config: dict,
     output_dir: str | None = None,
-    write_means: bool = True,
     delimiter: str = "_",
 ) -> None:
     """
@@ -15,6 +14,8 @@ def run(
     Args:
         config:     Parsed project config dict.
         output_dir: Override adex.preprocess.outdir (default: ".adex").
+
+    When columns.mean_col is null or "", no means file is written and the MA plot is disabled.
     """
 
     # import important config details
@@ -31,7 +32,12 @@ def run(
     gene_col = columns_config["gene_col"]
     padj_col = columns_config["padj_col"]
     lfc_col = columns_config["lfc_col"]
-    mean_col = columns_config["mean_col"]
+    mean_col = columns_config.get("mean_col") or None
+    if mean_col is not None and not isinstance(mean_col, str):
+        print(f"Error: configured DESeq2 column 'mean_col' must be a string or null, got {mean_col!r}.")
+        print("DESeq2 preprocessing aborted due to an invalid mean_col.")
+        return
+    write_means = mean_col is not None
 
     if output_dir is None:
         output_dir = sde_config["preprocess"].get("outdir", ".adex")
@@ -40,9 +46,8 @@ def run(
         for key in ("meta", "summaries", "adjp", "t_adjp", "log2fc", "t_log2fc", "means", "deg")
     }
 
-    for key, path in output_paths.items():
-        if key != "means" or write_means:
-            path.parent.mkdir(parents=True, exist_ok=True)
+    for path in output_paths.values():
+        path.parent.mkdir(parents=True, exist_ok=True)
 
     parquet_deg = output_paths["deg"]
     parquet_meta = output_paths["meta"]
@@ -54,15 +59,17 @@ def run(
     parquet_means = output_paths["means"]
 
     # import DEG (CSV) results; force means column to float to avoid integer inference errors
-    df = pl.scan_csv(input_file, null_values=["NA"], schema_overrides={mean_col: pl.Float64})
+    schema_overrides = {mean_col: pl.Float64} if write_means else None
+    df = pl.scan_csv(input_file, null_values=["NA"], schema_overrides=schema_overrides)
 
     # Validate configured source columns exist in the input file before processing.
     source_columns = {
         "gene_col": gene_col,
         "padj_col": padj_col,
         "lfc_col": lfc_col,
-        "mean_col": mean_col,
     }
+    if write_means:
+        source_columns["mean_col"] = mean_col
     input_columns = set(df.collect_schema().names())
     missing_columns = [(key, col) for key, col in source_columns.items() if col not in input_columns]
     if missing_columns:
@@ -104,7 +111,8 @@ def run(
 
     # write monolithic parquet file
     print(f"Writing to {parquet_deg}")
-    df.select(covariates + ["barcodes", padj_col, lfc_col, mean_col]).sink_parquet(parquet_deg)
+    value_cols = [padj_col, lfc_col] + ([mean_col] if write_means else [])
+    df.select(covariates + ["barcodes"] + value_cols).sink_parquet(parquet_deg)
 
     # write metadata (unique barcode-to-covariate mapping)
     print(f"Writing to {parquet_meta}")
@@ -136,8 +144,12 @@ def run(
     ).write_parquet(parquet_tlog2fc)
 
     # mean expression matrix (genes x barcodes)
-    print(f"Writing to {parquet_means}")
     if write_means:
+        print(f"Writing to {parquet_means}")
         df.with_columns(
             pl.col(mean_col).log(base=2)
         ).pivot(on="barcodes", index=gene_col, values=mean_col).write_parquet(parquet_means)
+    else:
+        print("Skipping means: columns.mean_col is not set, so the MA plot will be disabled.")
+        # drop means left over from an earlier run so they can't be mistaken for current data
+        parquet_means.unlink(missing_ok=True)

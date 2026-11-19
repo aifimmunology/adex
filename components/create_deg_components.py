@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import polars as pl
@@ -19,14 +20,26 @@ from src.utils import detect_gene_annotation_type
 DIFFERENTIAL_FILES = ("meta", "summaries", "adjp", "t_adjp", "log2fc", "t_log2fc", "means", "deg")
 ENRICHMENT_FILES = ("results", "meta", "summaries")
 
+# column names like "olink.panel" or "adj.P.Val" must not be read as nested paths
+GRID_OPTIONS = {"suppressFieldDotNotation": True}
+
+
+def mean_col(config: adm.ConfigSingleton) -> str | None:
+    """Configured mean-expression column, or None when results were supplied without gene means."""
+    return config.dict["adex"]["preprocess"]["differential"]["columns"].get("mean_col") or None
+
 
 def output_files(config: adm.ConfigSingleton) -> dict:
-    """Parquet paths written by adex-preprocess under adex.preprocess.outdir; enrichment is None when not configured."""
+    """Parquet paths written by adex-preprocess under adex.preprocess.outdir; enrichment is None when not configured.
+
+    The differential "means" key is omitted when no mean_col is configured.
+    """
     preprocess_config = config.dict["adex"]["preprocess"]
     root = Path(preprocess_config.get("outdir", ".adex"))
+    differential_files = DIFFERENTIAL_FILES if mean_col(config) else tuple(k for k in DIFFERENTIAL_FILES if k != "means")
     return {
         "differential": {
-            key: str(root / "differential" / f"{key.replace('_', '-')}.parquet") for key in DIFFERENTIAL_FILES
+            key: str(root / "differential" / f"{key.replace('_', '-')}.parquet") for key in differential_files
         },
         "enrichment": {
             key: str(root / "enrichment" / f"{key}.parquet") for key in ENRICHMENT_FILES
@@ -101,10 +114,10 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
         )
 
         # 6. table for deg...
-        volcano_deg_grid = dag.AgGrid(id="volcano_deg_grid")
+        volcano_deg_grid = dag.AgGrid(id="volcano_deg_grid", dashGridOptions=GRID_OPTIONS)
 
         # 7. table for covariates
-        covariates_df_grid = dag.AgGrid(id="covariates_df_grid")
+        covariates_df_grid = dag.AgGrid(id="covariates_df_grid", dashGridOptions=GRID_OPTIONS)
 
         # add components to the minimal_components dictionary
         minimal_components["dropdown_plot_filters"] = tuple([dropdown_pval, dropdown_es])
@@ -153,15 +166,18 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
             print(e)
             pass
 
-        # include an MA plot if specified
+        # include an MA plot if specified and gene means were supplied
         try:
-            if config["adex"].data.differential.specifications.ma_plot:
+            if config["adex"].data.differential.specifications.ma_plot and mean_col(config) is None:
+                print("WARNING: ma_plot is enabled but columns.mean_col is not set; the MA plot will not be shown.")
+
+            elif config["adex"].data.differential.specifications.ma_plot:
 
                 # initialize plot
                 ma_plot = adm.MAPlot(
                     id="ma_plot",
                     section_title="MA Plot",
-                    mean_col=deseq2_columns.mean_col,
+                    mean_col=mean_col(config),
                     lfc_col=deseq2_columns.lfc_col,
                     gene_col=deseq2_columns.gene_col,
                 )
@@ -198,7 +214,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                     )
 
                 optional_components["pb-df-store"] = dcc.Store("pb-df-store")
-                optional_components["pb_df_grid"] = dag.AgGrid(id="pb_df_grid")
+                optional_components["pb_df_grid"] = dag.AgGrid(id="pb_df_grid", dashGridOptions=GRID_OPTIONS)
                 optional_components[pb.id] = pb
 
         except AttributeError as e:
@@ -273,7 +289,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
                 # place all created components to output dict
                 optional_components["gsea-df-store"] = dcc.Store("gsea-df-store")
-                optional_components["gsea_df_grid"] = dag.AgGrid(id="gsea_df_grid")
+                optional_components["gsea_df_grid"] = dag.AgGrid(id="gsea_df_grid", dashGridOptions=GRID_OPTIONS)
                 optional_components[dropdown_pathway_source.id] = dropdown_pathway_source
                 optional_components["sticky_pathway_checkbox"] = sticky_pathway_checkbox
                 optional_components["pathway_gene_set_radio"] = pathway_gene_set_radio
@@ -467,8 +483,8 @@ def create_covariate_dropdowns(meta_df, covariates: list, default_features: dict
 
     for covariate in covariates:
 
-        # if there is a space in covariate, replace space with double underscore (will be removed during data parsing steps)
-        dd_id = f"dropdown_{covariate}" if ' ' not in covariate else f"dropdown_{covariate.replace(' ', '__')}"
+        # Dash IDs can't contain "." or "{"; covariate labels are read from config, not the ID
+        dd_id = "dropdown_" + re.sub(r"[\s.{}]", "__", covariate)
 
         # the options for a dropdown is the sorted values in the metadata df column of that covariate.
         options = sorted(meta_df[covariate].unique().to_list())

@@ -1,6 +1,6 @@
 {
     "app": {
-        "app_title": "Sound Life whole blood RNA-Seq analyzed with DESeq2",
+        "app_title": " Systemic Inflammation in At-Risk Individuals Advancing to Clinical Rheumatoid Arthritis ",
         "institute_link": "https://alleninstitute.org/division/immunology",
         "study_overview_link": "https://alleninstitute.org/division/immunology/",
         "modules": {
@@ -16,52 +16,34 @@
             "species": "human",
             "_comment": "What are the independent variables in your experiment? These must match column names.",
             "covariates": [
-                "group1",
-                "group2",
-                "contrast"
+                "fg",
+                "bg",
+                "olink.panel"
             ],
             "default_features": {
                 "_comment": "Define the default value of dropdowns for each covariate. These values come from the input DE CSV file, and should represent a valid combination of conditions.",
-                "group1": "LPS",
-                "group2": "Null",
-                "contrast": "geo.stimulation"
+                "fg": "Control (HC1)",
+                "bg": "ACPA+ At risk (ARI)",
+                "olink.panel": "Cardiometabolic"
             },
-            "default_gene": "TSPAN6"
+            "default_gene": "NPPB"
         },
         "preprocess": {
             "outdir": ".adex",
             "differential": {
-                "file": "assets/data/deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz",
+                "file": "all-olink-differential-results.csv.gz",
                 "columns": {
-                    "_comment": "Please point the program to specific columns in your input CSV file.",
+                    "_comment": "Please point the program to specific columns in your input CSV file. If no means data, then use value null",
                     "gene_col": "gene",
-                    "padj_col": "padj",
-                    "lfc_col": "log2FoldChange",
-                    "mean_col": "baseMean"
+                    "padj_col": "pvalue",
+                    "lfc_col": "logfc",
+                    "mean_col": null
                 },
-                "no-means": false,
                 "adjp_cutoff": 0.05,
                 "cell_type_annotation": {
                     "_comment": "[file] is either a path to a csv file or empty string",
                     "file": ""
                 }
-            },
-            "enrichment": {
-                "analysis_type": "gsea",
-                "file": "/Users/garth.kong/Desktop/projects/git/adex-paper-enrich/results/deseq2/sound-life-wb-rna-seq/all-gsea-results.tsv.gz",
-                "columns": {
-                    "_comment": "Please point the program to specific columns in your input TSV file.",
-                    "padj_col": "FDR q-val",
-                    "es_col": "NES",
-                    "pathway_col": "Term",
-                    "source_col": "Source",
-                    "leading_edge_col": "Lead_genes"
-                },
-                "optional": {
-                    "custom_gmt": ""
-                },
-                "adjp_cutoff": 0.05,
-                "nes_cutoff": 1.5
             }
         },
         "data": {
@@ -69,7 +51,7 @@
                 "specifications": {
                     "data_type": "deg",
                     "file_type": "parquet",
-                    "ma_plot": true,
+                    "ma_plot": false,
                     "deg_by_covariates": true,
                     "summaries_plot": {
                         "make": false,

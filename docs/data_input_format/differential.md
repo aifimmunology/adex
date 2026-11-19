@@ -24,7 +24,7 @@ each test's rows need the covariate values that identify that test.
 The combined file must include:
 
 - A feature or gene identifier column.
-- Adjusted p-value, log fold change, and mean-expression columns.
+- Adjusted p-value and log fold change columns, plus an optional mean-expression column (required only for the MA plot).
 - One column for each covariate listed in `adex.experiment.covariates`.
 
 The following example is from a perturbation experiment where whole-blood

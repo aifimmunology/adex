@@ -32,14 +32,13 @@
             "outdir": ".adex",
             "differential": {
                 "file": "deseq2-sound-life-wb-rna-seq-all-differential-results.csv.gz",
-                "no-means": false,
                 "adjp_cutoff": 0.05,
                 "cell_type_annotation": {
                     "_comment": "[file] is either a path to a csv file or empty string",
                     "file": ""
                 },
                 "columns": {
-                    "_comment": "Please point the program to specific columns in your input CSV file.",
+                    "_comment": "Please point the program to specific columns in your input CSV file. Set mean_col to null if your results have no gene means; the MA plot is then disabled.",
                     "gene_col": "gene",
                     "padj_col": "padj",
                     "lfc_col": "log2FoldChange",

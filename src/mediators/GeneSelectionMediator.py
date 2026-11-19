@@ -10,21 +10,24 @@ class GeneSelectionMediator:
     def __init__(self):
         pass
 
-    def mediate(self, deg_plot, dropdown_gene):
+    def mediate(self, deg_plot, dropdown_gene, ma_plot=None):
+        # the MA plot is absent when results were supplied without gene means
+        ma_inputs = [Input(ma_plot.id, "clickData")] if ma_plot is not None else []
+
         @callback(
             Output("gene-selection-store", 'data'),
             Output(dropdown_gene.id, "value"),
             Input(dropdown_gene.id, "value"),
             Input(deg_plot.id, 'clickData'),
-            Input("ma_plot", "clickData"),
             Input("volcano_deg_grid", "cellClicked"),
+            *ma_inputs,
             prevent_initial_call=True
         )
         def gene_selection_mediator(
             dropdown_gene_selection,
             click_figure,
-            click_ma,
-            click_table
+            click_table,
+            click_ma=None,
         ):
 
             # update gene selection store via user click on table
@@ -37,7 +40,7 @@ class GeneSelectionMediator:
                 else:
                     return no_update, no_update
                 
-            if ctx.triggered_id == 'ma_plot':
+            if ma_plot is not None and ctx.triggered_id == ma_plot.id:
                 selected_gene=click_ma['points'][0]['customdata'][0]
                 return selected_gene, selected_gene
 

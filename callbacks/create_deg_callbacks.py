@@ -535,7 +535,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
         gene_selection_mediator = GeneSelectionMediator()
         gene_selection_mediator.mediate(
             deg_plot=volcano_deg_plot,
-            dropdown_gene=components["dropdown_gene"]
+            dropdown_gene=components["dropdown_gene"],
+            ma_plot=components.get("ma_plot"),
         )
 
     def create_optional_deg_callbacks(config: adm.ConfigSingleton, components: dict):

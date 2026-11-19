@@ -70,6 +70,8 @@ class ConfigSingleton:
         for value in d.values():
             if isinstance(value, dict):
                 self._check_files_and_url(value)
+            elif value is None:
+                continue
             elif isinstance(value, bool):
                 continue
             elif isinstance(value, float):
