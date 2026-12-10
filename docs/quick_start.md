@@ -38,6 +38,11 @@ run `adex-init` or provide `--config`.
 Processed files are written to `adex.preprocess.outdir` (default `.adex`); see
 [Project Configuration](input_files/config.md#5-locations-of-processed-files).
 
+Use the settings gear and **Color Options** to enter six-digit hex colors for
+background (down-regulated) and foreground (up-regulated) points. Select
+**Submit** to apply both colors to the volcano, MA, GSEA volcano, and DEG by
+all covariates plots. Gray continues to indicate non-significant results.
+
 ## Start your own project
 
 Edit the generated `template.json` so that `adex.preprocess.differential.file`

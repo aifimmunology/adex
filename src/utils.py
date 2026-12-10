@@ -402,7 +402,7 @@ def patch_figure_theme(light: bool) -> Patch:
 #   patch callback -> Patch(); write_*_patch(patched, ...)  (+ theme template)
 # -----------------------------------------------------------------------------
 
-def gene_highlight_fields(df, plot, gene, x_col, y_col):
+def gene_highlight_fields(df, plot, gene, x_col, y_col, color_map=None):
     """Fields for the selected-gene highlight. Returns {'missing': True} if the
     gene is absent from df, or None when no gene is selected."""
     if gene is None:
@@ -413,10 +413,10 @@ def gene_highlight_fields(df, plot, gene, x_col, y_col):
     return {
         "x": gene_df[x_col].to_list(),
         "y": gene_df[y_col].to_list(),
-        "color": plot.point_colors[gene_df["Category"][0]],
+        "color": (plot.point_colors if color_map is None else color_map)[gene_df["Category"][0]],
     }
 
-def pathway_highlight_fields(df, plot, pathway_selection, pathway_gene_store, x_col, y_col):
+def pathway_highlight_fields(df, plot, pathway_selection, pathway_gene_store, x_col, y_col, color_map=None):
     """Fields for the pathway-member highlight, or None when nothing to show."""
     if pathway_selection is None or pathway_gene_store is None:
         return None
@@ -428,7 +428,7 @@ def pathway_highlight_fields(df, plot, pathway_selection, pathway_gene_store, x_
     return {
         "x": filtered[x_col].to_list(),
         "y": filtered[y_col].to_list(),
-        "color": [plot.point_colors[c] for c in filtered["Category"]],
+        "color": [(plot.point_colors if color_map is None else color_map)[c] for c in filtered["Category"]],
     }
 
 def add_gene_pathway_slots(fig) -> None:

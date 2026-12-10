@@ -11,6 +11,7 @@ import polars as pl
 import src.app as adm
 
 from components.create_deg_components import output_files
+from src.app.plots.colors import DEFAULT_BACKGROUND_COLOR, DEFAULT_FOREGROUND_COLOR
 
 def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: str) -> list:
 
@@ -49,6 +50,9 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
             dcc.Store("pathway-selection-store", data=None),
             dcc.Store("pathway-gene-store", data=None),
 
+            dcc.Store("backgroundColor", data=DEFAULT_BACKGROUND_COLOR),
+            dcc.Store("foregroundColor", data=DEFAULT_FOREGROUND_COLOR),
+
             dcc.Store("startup-modal-store", storage_type='local', data=True)
         ]
 
@@ -76,6 +80,31 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         header.help_page.ui = header.help_page.build_help_panel(
             markdown_file=config.app.modules.help_page_content
         )
+
+        settings_page_content = []
+
+        color_options_section = html.Div([
+            html.H3("Color Options", className="mb-3"),
+            dbc.Row([
+                dbc.Col([
+                    dbc.Label("Background", html_for="background-color-input"),
+                    dbc.InputGroup([
+                        html.Div(id="background-color-preview", className="color-preview", style={"backgroundColor": DEFAULT_BACKGROUND_COLOR}),
+                        dbc.Input(id="background-color-input", type="text", value=DEFAULT_BACKGROUND_COLOR, maxLength=7),
+                    ]),
+                ], width=6),
+                dbc.Col([
+                    dbc.Label("Foreground", html_for="foreground-color-input"),
+                    dbc.InputGroup([
+                        html.Div(id="foreground-color-preview", className="color-preview", style={"backgroundColor": DEFAULT_FOREGROUND_COLOR}),
+                        dbc.Input(id="foreground-color-input", type="text", value=DEFAULT_FOREGROUND_COLOR, maxLength=7),
+                    ]),
+                ], width=6),
+            ]),
+            dbc.Alert(id="color-options-error", color="danger", is_open=False, className="mt-2"),
+            dbc.Button("Submit", id="submit-color-options", color="primary", className="mt-2"),
+            html.Hr(),
+        ], className="mt-4")
 
         # instantiate components to append to settings page
         # use a list group to visually separate each pathway setting block
@@ -112,8 +141,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
                 )
             ]
 
-        else:
-            settings_page_content = []
+        settings_page_content.append(color_options_section)
 
         header.settings_page.ui = header.settings_page.build_settings_panel(
             children=dbc.Offcanvas(
