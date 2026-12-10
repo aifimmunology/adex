@@ -348,9 +348,9 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                         "Gene Expression for all Conditions"
                     ],
                     id="deg_by_covariates_button",
-                    outline=True,
-                    color="primary",
-                    style={'width': '100%'}
+                    outline=False,
+                    style={'width': '100%', 'backgroundColor': '#3E6ACE'},
+                    className="dbc"
                 )
 
                 # include stores and components into optional_components dict
