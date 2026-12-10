@@ -200,21 +200,21 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 "Please inspect experimental setup and configuration.")
                 return None
 
-        # pval dropdown --> pval-cutoff-store
+        # pval slider --> pval-cutoff-store
         @callback(
             Output("p-cutoff-store", "data"),
-            Input("dropdown_pval", "value")
+            Input("slider_pval", "value")
         )
         def return_pval_cutoff_store(value):
             """
-            Expected output is the p-value cutoff as a float
+            Slider is in -log10(p); expected output is the p-value cutoff as a float
             """
-            return value
+            return 10 ** -value
 
-        # log2fc dropdown --> log2fc-cutoff-store
+        # log2fc slider --> log2fc-cutoff-store
         @callback(
             Output("es-cutoff-store", "data"),
-            Input("dropdown_es", "value")
+            Input("slider_es", "value")
         )
         def return_es_cutoff_store(value):
             """

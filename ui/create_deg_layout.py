@@ -236,7 +236,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
 
             # assemble minimal sub-sections of the sidebar
             covariates_section = [sidebar_headers["header1"]] + [ comp.ui for comp in components["dropdown_covariates"]] + [html.Hr(style={'margin': '1rem 0rem 1rem 0rem'})]
-            cutoff_section = [sidebar_headers["header2"]] + [ comp.ui for comp in components["dropdown_plot_filters"] ] + [html.Hr(style={'margin': '1rem 0rem 1rem 0rem'})]
+            cutoff_section = [sidebar_headers["header2"]] + [ comp.ui for comp in components["cutoff_sliders"] ] + [html.Hr(style={'margin': '1rem 0rem 1rem 0rem'})]
             gene_section = [sidebar_headers["header4"], components["dropdown_gene"].ui]
 
             # insert additional logic here to supplement sidebar sub-sections with optional components

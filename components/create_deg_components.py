@@ -56,9 +56,9 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
         # all finished components will be saved here and passed onto the DEG meta-class
         minimal_components = dict()
 
-        # 1. build pvalue and enrichment score dropdowns
-        dropdown_pval = create_pval_dropdown(id="dropdown_pval")
-        dropdown_es = create_enrichment_score_dropdown(id="dropdown_es")
+        # 1. build pvalue and enrichment score sliders
+        slider_pval = create_pval_slider(id="slider_pval")
+        slider_es = create_enrichment_score_slider(id="slider_es")
 
         # 2. build dropdowns for covariates
         dropdown_covariates = create_covariate_dropdowns(
@@ -120,7 +120,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
         covariates_df_grid = dag.AgGrid(id="covariates_df_grid", dashGridOptions=GRID_OPTIONS)
 
         # add components to the minimal_components dictionary
-        minimal_components["dropdown_plot_filters"] = tuple([dropdown_pval, dropdown_es])
+        minimal_components["cutoff_sliders"] = tuple([slider_pval, slider_es])
         minimal_components["dropdown_covariates"] = dropdown_covariates
         minimal_components[dropdown_gene.id] = dropdown_gene
         minimal_components["barcode_alert"] = barcode_alert
@@ -435,46 +435,27 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
 # supporting functions ----------------------------------------------------------------------------
 
-def create_pval_dropdown(
-    id="dropdown_pval",
-    label="P-Value Cutoff",
-    options=[ x/100.0 for x in range(5, 25, 5) ],
-    **kwargs
-    ):
-
-    # create dropdown pvalue
-    dropdown_pval = adm.DropDown(
+def create_pval_slider(id="slider_pval", label="-log10(P-Value) Cutoff", value=1.3):
+    return adm.CutoffSlider(
         id=id,
         label=label,
-
-        options=options,
-        value=options[0],
-        multi=False,
-        clearable=False,
-        **kwargs
+        min=0,
+        max=10,
+        step=0.01,
+        value=value,
+        marks={x: str(x) for x in range(0, 11, 2)},
     )
 
-    return dropdown_pval
-
-def create_enrichment_score_dropdown(
-        id="dropdown_es",
-        label="Log2FC Cutoff",
-        options=[ x/100.0 for x in range(5, 25, 5) ][::-1],
-        **kwargs
-    ):
-
-    dropdown_es = adm.DropDown(
+def create_enrichment_score_slider(id="slider_es", label="Log2FC Cutoff", value=0.2):
+    return adm.CutoffSlider(
         id=id,
         label=label,
-
-        options=options,
-        value=options[0],
-        multi=False,
-        clearable=False,
-        **kwargs
+        min=0,
+        max=2,
+        step=0.05,
+        value=value,
+        marks={x: str(x) for x in (0, 0.5, 1, 1.5, 2)},
     )
-
-    return dropdown_es
 
 def create_covariate_dropdowns(meta_df, covariates: list, default_features: dict = None):
 

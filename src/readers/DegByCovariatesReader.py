@@ -114,8 +114,8 @@ class DegByCovariatesReaderParquet(DegByCovariatesReader):
             Input("gene-selection-store", "data"),
             Input("covariate-labels", "data"),
             Input("covariate-values", "data"),
-            Input("dropdown_pval", "value"),
-            Input("dropdown_es", "value"),
+            Input("p-cutoff-store", "data"),
+            Input("slider_es", "value"),
             Input("barcode", "data"),
             prevent_initial_call=True
         )
