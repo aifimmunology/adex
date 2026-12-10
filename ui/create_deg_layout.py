@@ -83,26 +83,38 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
 
         settings_page_content = []
 
+        def color_label(text: str, input_id: str, reset_id: str) -> html.Div:
+            return html.Div([
+                dbc.Label(text, html_for=input_id, className="mb-0"),
+                html.Button(
+                    DashIconify(icon="carbon:reset", height=16),
+                    id=reset_id,
+                    className="color-reset-button",
+                    **{"aria-label": "Reset to default color"},
+                ),
+                dbc.Tooltip("Reset to default color", target=reset_id, placement="top", style={'fontSize': '0.9rem'}),
+            ], className="d-flex align-items-center gap-1 mb-2")
+
         color_options_section = html.Div([
             html.H3("Color Options", className="mb-3"),
             dbc.Row([
                 dbc.Col([
-                    dbc.Label("Background", html_for="background-color-input"),
+                    color_label("Background", "background-color-input", "reset-background-color"),
                     dbc.InputGroup([
                         html.Div(id="background-color-preview", className="color-preview", style={"backgroundColor": DEFAULT_BACKGROUND_COLOR}),
                         dbc.Input(id="background-color-input", type="text", value=DEFAULT_BACKGROUND_COLOR, maxLength=7),
                     ]),
-                ], width=6),
+                ], width=5),
                 dbc.Col([
-                    dbc.Label("Foreground", html_for="foreground-color-input"),
+                    color_label("Foreground", "foreground-color-input", "reset-foreground-color"),
                     dbc.InputGroup([
                         html.Div(id="foreground-color-preview", className="color-preview", style={"backgroundColor": DEFAULT_FOREGROUND_COLOR}),
                         dbc.Input(id="foreground-color-input", type="text", value=DEFAULT_FOREGROUND_COLOR, maxLength=7),
                     ]),
-                ], width=6),
-            ]),
+                ], width=5),
+                dbc.Col([dbc.Button("Submit", id="submit-color-options", color="primary", className="mt-2")], width=2)
+            ], align="end"),
             dbc.Alert(id="color-options-error", color="danger", is_open=False, className="mt-2"),
-            dbc.Button("Submit", id="submit-color-options", color="primary", className="mt-2"),
             html.Hr(),
         ], className="mt-4")
 

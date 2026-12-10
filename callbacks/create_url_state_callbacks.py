@@ -1,8 +1,8 @@
 """
 Serialize shareable app state into the URL query string (https://dash.plotly.com/urls).
 
-Only the small set of user inputs is serialized (covariates, gene, cutoffs,
-pathway); all derived state (dcc.Store dataframes, figures, grids)
+Only user inputs are serialized (covariates, gene, cutoffs, pathway, colors,
+and theme); all derived state (dcc.Store dataframes, figures, grids)
 is recomputed by the existing callback chain when a shared link is opened.
 
 Flow:
@@ -19,6 +19,7 @@ PathwaySelectionMediator on covariate changes), so the requested pathway is
 parked in "url-pathway-store" and applied once the options arrive.
 """
 
+import re
 from json import dumps
 from urllib.parse import parse_qs, urlsplit
 
@@ -56,6 +57,12 @@ def create_url_state_callbacks(components: dict) -> None:
         Output(dd.id, "value", allow_duplicate=True) for dd in url_dropdowns.values()
     ] + [
         Output(slider.id, "value", allow_duplicate=True) for slider in url_sliders.values()
+    ] + [
+        Output("backgroundColor", "data", allow_duplicate=True),
+        Output("foregroundColor", "data", allow_duplicate=True),
+        Output("background-color-input", "value"),
+        Output("foreground-color-input", "value"),
+        Output("toggle-dark-mode", "value"),
     ]
     if has_pathways:
         restore_outputs.append(Output("url-pathway-store", "data"))
@@ -76,6 +83,13 @@ def create_url_state_callbacks(components: dict) -> None:
             slider.parse(params[name]) if name in params else no_update
             for name, slider in url_sliders.items()
         ]
+
+        colors = [
+            value.upper() if re.fullmatch(r"#[0-9a-fA-F]{6}", value) else no_update
+            for value in (params.get("background_color", ""), params.get("foreground_color", ""))
+        ]
+        theme = {"light": True, "dark": False}.get(params.get("theme"), no_update)
+        results.extend([*colors, *colors, theme])
 
         if has_pathways:
             results.append(params.get("pathway", None))
@@ -110,6 +124,13 @@ def create_url_state_callbacks(components: dict) -> None:
     ]
     writer_params += ["gene", "nlp", "es"]
 
+    writer_inputs += [
+        Input("backgroundColor", "data"),
+        Input("foregroundColor", "data"),
+        Input("toggle-dark-mode", "value"),
+    ]
+    writer_params += ["background_color", "foreground_color", "theme"]
+
     if has_pathways:
         writer_inputs += [
             Input("dropdown_pathway_source", "value"),
@@ -123,7 +144,10 @@ def create_url_state_callbacks(components: dict) -> None:
             const names = {dumps(writer_params)};
             const query = new URLSearchParams();
             names.forEach((name, i) => {{
-                const value = values[i];
+                let value = values[i];
+                if (name === "theme" && typeof value === "boolean") {{
+                    value = value ? "light" : "dark";
+                }}
                 if (value !== null && value !== undefined && value !== "") {{
                     query.set(name, value);
                 }}
@@ -135,5 +159,5 @@ def create_url_state_callbacks(components: dict) -> None:
         """,
         Output("url-query-store", "data"),
         writer_inputs,
-        prevent_initial_call=True,
+        prevent_initial_call=False,
     )

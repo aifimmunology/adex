@@ -33,8 +33,8 @@ ADEX web applications are build upon [Python](https://www.python.org/), and comp
     * Define [callbacks](https://dash.plotly.com/basic-callbacks) to plot graphs based on user changes.
     * Complex plot-plot/plot-data interactions and error-catching logic were established using callbacks with the [mediator design pattern](https://refactoring.guru/design-patterns/mediator) in `src/mediators`.
 4. Serialize shareable state into the URL (create_url_state_callbacks.py)
-    * User inputs (covariates, gene, cutoffs, pathway) are mirrored into the [URL query string](https://dash.plotly.com/urls) so users can share results by copying the browser URL.
-    * On page load, the query string is read from a `dcc.Location` component and applied back to the sidebar controls; all derived state is recomputed by the normal callback chain.
+    * User inputs (covariates, gene, cutoffs, pathway, foreground and background colors, and light/dark theme) are mirrored into the [URL query string](https://dash.plotly.com/urls) so users can share results by copying the browser URL.
+    * On page load, valid query parameters are applied to the controls; absent or invalid appearance parameters leave the current defaults or saved theme unchanged. All derived state is recomputed by the normal callback chain.
 
 ## Local development
 

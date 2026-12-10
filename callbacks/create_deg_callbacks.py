@@ -5,7 +5,7 @@ from io import BytesIO
 from json import dumps
 from base64 import b64encode, b64decode
 
-from dash import html, Input, Output, State, callback, clientside_callback, ALL, no_update, Patch
+from dash import html, Input, Output, State, callback, clientside_callback, ctx, ALL, no_update, Patch
 
 import plotly.io as pio
 import plotly.graph_objects as go
@@ -36,7 +36,7 @@ from src.utils import write_labeled_point_patch
 from components.create_deg_components import output_files
 from src.mediators.GeneSelectionMediator import GeneSelectionMediator
 from src.mediators.PathwaySelectionMediator import PathwaySelectionMediator
-from src.app.plots.colors import point_colors
+from src.app.plots.colors import DEFAULT_BACKGROUND_COLOR, DEFAULT_FOREGROUND_COLOR, point_colors
 
 # override plot background in plotly_dark template
 pio.templates["plotly_dark"].layout.plot_bgcolor = "#212529"
@@ -59,17 +59,24 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
         @callback(
             Output("backgroundColor", "data"),
             Output("foregroundColor", "data"),
+            Output("background-color-input", "value", allow_duplicate=True),
+            Output("foreground-color-input", "value", allow_duplicate=True),
             Output("color-options-error", "is_open"),
             Output("color-options-error", "children"),
             Input("submit-color-options", "n_clicks"),
+            Input("reset-background-color", "n_clicks"),
+            Input("reset-foreground-color", "n_clicks"),
             State("background-color-input", "value"),
             State("foreground-color-input", "value"),
             prevent_initial_call=True,
         )
-        def submit_color_options(n_clicks, background, foreground):
+        def update_color_options(submit_clicks, reset_background_clicks, reset_foreground_clicks, background, foreground):
+            """Reset the inputs to defaults, or validate and apply both submitted colors."""
+            if ctx.triggered_id in ("reset-background-color", "reset-foreground-color"):
+                return no_update, no_update, DEFAULT_BACKGROUND_COLOR, DEFAULT_FOREGROUND_COLOR, False, ""
             if not all(isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) for value in (background, foreground)):
-                return no_update, no_update, True, "Enter both colors as six-digit hex values, for example #3577B4."
-            return background.upper(), foreground.upper(), False, ""
+                return no_update, no_update, no_update, no_update, True, "Enter both colors as six-digit hex values, for example #3577B4."
+            return background.upper(), foreground.upper(), no_update, no_update, False, ""
 
         @callback(
             Output("background-color-preview", "style"),
