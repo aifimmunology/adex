@@ -31,6 +31,7 @@ class CutoffSlider:
             value=value,
             debounce=True,
             style={"width": "5rem", "fontSize": "0.90rem"},
+            className="form-control form-control-sm"
         )
 
         self.ui = html.Div([
