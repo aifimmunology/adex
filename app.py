@@ -10,6 +10,8 @@ from pathlib import Path
 from dash import Dash
 from preprocess import GLOBAL_DELIMITER
 
+import dash_ag_grid as dag
+
 import assets
 import src.app as adm
 
@@ -22,6 +24,8 @@ from callbacks.create_url_state_callbacks import create_url_state_callbacks
 STYLESHEETS = [
     "https://storage.googleapis.com/aifi-static-assets/hise-style.css",
     "https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css",
+    dag.themes.BASE,
+    dag.themes.ALPINE,
     "/assets/css/dbc.min.css",
     "/assets/css/sidebar.css",
     "/assets/css/markdown.css",

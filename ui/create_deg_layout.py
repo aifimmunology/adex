@@ -11,6 +11,7 @@ import polars as pl
 import src.app as adm
 
 from components.create_deg_components import output_files
+from src.app.plots.colors import DEFAULT_BACKGROUND_COLOR, DEFAULT_FOREGROUND_COLOR
 
 def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: str) -> list:
 
@@ -49,6 +50,9 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
             dcc.Store("pathway-selection-store", data=None),
             dcc.Store("pathway-gene-store", data=None),
 
+            dcc.Store("backgroundColor", data=DEFAULT_BACKGROUND_COLOR),
+            dcc.Store("foregroundColor", data=DEFAULT_FOREGROUND_COLOR),
+
             dcc.Store("startup-modal-store", storage_type='local', data=True)
         ]
 
@@ -77,12 +81,63 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
             markdown_file=config.app.modules.help_page_content
         )
 
+        settings_page_content = [
+            html.Div([
+                html.H3("General Settings", className="mb-3"),
+                dcc.Checklist(
+                    id="display-startup-message",
+                    options=[{"label": "Display startup message at app startup", "value": "display"}],
+                    value=["display"],
+                    inputStyle={"marginRight": "0.5rem"},
+                ),
+                html.Hr(),
+            ], className="mt-4"),
+        ]
+
+        def color_label(text: str, input_id: str, reset_id: str) -> html.Div:
+            return html.Div([
+                dbc.Label(text, html_for=input_id, className="mb-0"),
+                html.Button(
+                    DashIconify(icon="carbon:reset", height=16),
+                    id=reset_id,
+                    className="color-reset-button",
+                    **{"aria-label": "Reset to default color"},
+                ),
+                dbc.Tooltip("Reset to default color", target=reset_id, placement="top", style={'fontSize': '0.9rem'}),
+            ], className="d-flex align-items-center gap-1 mb-2")
+
+        color_options_section = html.Div([
+            html.H3("Color Options", className="mb-3"),
+            html.P("Input hex codes below to change the color schemes."),
+            dbc.Row([
+                dbc.Col([
+                    color_label("Background", "background-color-input", "reset-background-color"),
+                    dbc.InputGroup([
+                        html.Div(id="background-color-preview", className="color-preview", style={"backgroundColor": DEFAULT_BACKGROUND_COLOR}),
+                        dbc.Input(id="background-color-input", type="text", value=DEFAULT_BACKGROUND_COLOR, maxLength=7),
+                    ]),
+                ], width=5),
+                dbc.Col([
+                    color_label("Foreground", "foreground-color-input", "reset-foreground-color"),
+                    dbc.InputGroup([
+                        html.Div(id="foreground-color-preview", className="color-preview", style={"backgroundColor": DEFAULT_FOREGROUND_COLOR}),
+                        dbc.Input(id="foreground-color-input", type="text", value=DEFAULT_FOREGROUND_COLOR, maxLength=7),
+                    ]),
+                ], width=5),
+                dbc.Col([dbc.Button("Submit", id="submit-color-options", color="primary", className="mt-2")], width=2)
+            ], align="end"),
+            dbc.Alert(id="color-options-error", color="danger", is_open=False, className="mt-2"),
+            html.Hr(),
+        ], className="mt-4")
+
+        settings_page_content.append(color_options_section)
+
         # instantiate components to append to settings page
         # use a list group to visually separate each pathway setting block
         # gate on the built component: the GSEA module can be omitted even when enrichment is configured
         if "sticky_pathway_checkbox" in components:
 
-            settings_page_content = [
+            settings_page_content.extend([
                 html.H3("Pathway Settings", className="mb-3"),
                 dbc.ListGroup(
                     [
@@ -110,10 +165,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
                     flush=False,
                     className="shadow-sm"
                 )
-            ]
-
-        else:
-            settings_page_content = []
+            ])
 
         header.settings_page.ui = header.settings_page.build_settings_panel(
             children=dbc.Offcanvas(
@@ -129,16 +181,16 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         Create minimal components like dropdowns, plots, and tables for the app to work.
         """
 
-        def make_startup_modal(config: adm.ConfigSingleton) -> adm.StartupModal:
+        def make_startup_modal(config: adm.ConfigSingleton) -> dbc.Modal:
 
             if config.app.modules.startup_modal_content:
                 startup_modal = adm.StartupModal()
                 startup_modal.ui = startup_modal.build_startup_modal(
                     markdown_file=config.app.modules.startup_modal_content
                 )
-                return startup_modal
+                return startup_modal.ui
             else:
-                return []
+                return dbc.Modal(id="startup-modal", is_open=False)
 
         def make_sidebar(components: dict) -> html.Div:
             """
@@ -236,7 +288,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
 
             # assemble minimal sub-sections of the sidebar
             covariates_section = [sidebar_headers["header1"]] + [ comp.ui for comp in components["dropdown_covariates"]] + [html.Hr(style={'margin': '1rem 0rem 1rem 0rem'})]
-            cutoff_section = [sidebar_headers["header2"]] + [ comp.ui for comp in components["dropdown_plot_filters"] ] + [html.Hr(style={'margin': '1rem 0rem 1rem 0rem'})]
+            cutoff_section = [sidebar_headers["header2"]] + [ comp.ui for comp in components["cutoff_sliders"] ] + [html.Hr(style={'margin': '1rem 0rem 1rem 0rem'})]
             gene_section = [sidebar_headers["header4"], components["dropdown_gene"].ui]
 
             # insert additional logic here to supplement sidebar sub-sections with optional components
@@ -396,7 +448,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
 
         # assemble every component into a list of dbc components or Div -------
         layout = [
-            startup_modal.ui,
+            startup_modal,
             barcode_alert,
             layout,
             all_optional_stores,

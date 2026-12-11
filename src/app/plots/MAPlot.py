@@ -3,6 +3,7 @@ from plotly.express import scatter
 from plotly.graph_objects import Figure
 from dash_bootstrap_components import Card, CardHeader, CardBody
 from dash.dcc import Graph, Loading
+from .colors import DEFAULT_BACKGROUND_COLOR, DEFAULT_FOREGROUND_COLOR, point_colors
 
 class MAPlot:
     def __init__(
@@ -21,11 +22,7 @@ class MAPlot:
 
         self.fig = {}
 
-        self.point_colors:  dict = {
-            'down-regulated': '#3577B4',
-            'up-regulated': '#EB6648',
-            'not significant': '#828282'
-        }
+        self.point_colors = point_colors(DEFAULT_BACKGROUND_COLOR, DEFAULT_FOREGROUND_COLOR)
 
         self.build_ui()
 
@@ -35,6 +32,7 @@ class MAPlot:
         template:       str,
         es_cutoff:      float,
         custom_data:    list | None,
+        color_map:      dict[str, str] | None = None,
         **kwargs
     ) -> Figure:
 
@@ -46,7 +44,7 @@ class MAPlot:
             x=self.mean_col,
             y=self.lfc_col,
             color='Category',
-            color_discrete_map = self.point_colors,
+            color_discrete_map = self.point_colors if color_map is None else color_map,
             render_mode='webgl',
             custom_data=custom_data
         )
