@@ -1,4 +1,4 @@
-# ADEX: Allen Differential Expression eXplorer
+# ADEX: Allen Differential EXplorer
 
 ![](docs/_static/myeloma-bone-deseq2.png)
 
