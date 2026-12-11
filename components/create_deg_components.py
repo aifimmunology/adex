@@ -435,18 +435,18 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
 
 # supporting functions ----------------------------------------------------------------------------
 
-def create_pval_slider(id="slider_pval", label="-log10(P-Value) Cutoff", value=1.3):
+def create_pval_slider(id="slider_pval", label="-log10(P-Value)", value=1.3):
     return adm.CutoffSlider(
         id=id,
         label=label,
         min=0,
-        max=10,
-        step=0.01,
+        max=300,
+        step=0.05,
         value=value,
-        marks={x: str(x) for x in range(0, 11, 2)},
+        marks={x: str(x) for x in [1, 25, 50, 100, 200, 300]}
     )
 
-def create_enrichment_score_slider(id="slider_es", label="Log2FC Cutoff", value=0.2):
+def create_enrichment_score_slider(id="slider_es", label="Log2FC", value=0.2):
     return adm.CutoffSlider(
         id=id,
         label=label,
