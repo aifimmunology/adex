@@ -42,11 +42,31 @@ from src.app.plots.colors import DEFAULT_BACKGROUND_COLOR, DEFAULT_FOREGROUND_CO
 pio.templates["plotly_dark"].layout.plot_bgcolor = "#212529"
 pio.templates["plotly_dark"].layout.paper_bgcolor = "#212529"
 
+
+def create_startup_settings_callbacks(has_startup_modal: bool):
+    @callback(
+        Output("startup-modal-store", "data"),
+        Output("display-startup-message", "value"),
+        Output("startup-modal", "is_open"),
+        Input("startup-modal-store", "data"),
+        Input("display-startup-message", "value"),
+    )
+    def update_startup_settings(stored_preference, selection):
+        if ctx.triggered_id == "display-startup-message":
+            return "display" in (selection or []), no_update, no_update
+        display = stored_preference is not False
+        return no_update, ["display"] if display else [], has_startup_modal and display
+
+
 def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimiter: str):
     """
     The following sub-functions will define the 
     front and back-end behaviors of the app.
     """
+
+    create_startup_settings_callbacks(
+        bool(config.dict.get("app", {}).get("modules", {}).get("startup_modal_content"))
+    )
 
     def create_layout_callbacks():
         """

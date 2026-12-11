@@ -81,7 +81,18 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
             markdown_file=config.app.modules.help_page_content
         )
 
-        settings_page_content = []
+        settings_page_content = [
+            html.Div([
+                html.H3("General Settings", className="mb-3"),
+                dcc.Checklist(
+                    id="display-startup-message",
+                    options=[{"label": "Display startup message at app startup", "value": "display"}],
+                    value=["display"],
+                    inputStyle={"marginRight": "0.5rem"},
+                ),
+                html.Hr(),
+            ], className="mt-4"),
+        ]
 
         def color_label(text: str, input_id: str, reset_id: str) -> html.Div:
             return html.Div([
@@ -97,6 +108,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
 
         color_options_section = html.Div([
             html.H3("Color Options", className="mb-3"),
+            html.P("Input hex codes below to change the color schemes."),
             dbc.Row([
                 dbc.Col([
                     color_label("Background", "background-color-input", "reset-background-color"),
@@ -118,12 +130,14 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
             html.Hr(),
         ], className="mt-4")
 
+        settings_page_content.append(color_options_section)
+
         # instantiate components to append to settings page
         # use a list group to visually separate each pathway setting block
         # gate on the built component: the GSEA module can be omitted even when enrichment is configured
         if "sticky_pathway_checkbox" in components:
 
-            settings_page_content = [
+            settings_page_content.extend([
                 html.H3("Pathway Settings", className="mb-3"),
                 dbc.ListGroup(
                     [
@@ -151,9 +165,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
                     flush=False,
                     className="shadow-sm"
                 )
-            ]
-
-        settings_page_content.append(color_options_section)
+            ])
 
         header.settings_page.ui = header.settings_page.build_settings_panel(
             children=dbc.Offcanvas(
@@ -169,16 +181,16 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
         Create minimal components like dropdowns, plots, and tables for the app to work.
         """
 
-        def make_startup_modal(config: adm.ConfigSingleton) -> adm.StartupModal:
+        def make_startup_modal(config: adm.ConfigSingleton) -> dbc.Modal:
 
             if config.app.modules.startup_modal_content:
                 startup_modal = adm.StartupModal()
                 startup_modal.ui = startup_modal.build_startup_modal(
                     markdown_file=config.app.modules.startup_modal_content
                 )
-                return startup_modal
+                return startup_modal.ui
             else:
-                return []
+                return dbc.Modal(id="startup-modal", is_open=False)
 
         def make_sidebar(components: dict) -> html.Div:
             """
@@ -436,7 +448,7 @@ def create_deg_layout(config: adm.ConfigSingleton, components: dict, delimiter: 
 
         # assemble every component into a list of dbc components or Div -------
         layout = [
-            startup_modal.ui,
+            startup_modal,
             barcode_alert,
             layout,
             all_optional_stores,

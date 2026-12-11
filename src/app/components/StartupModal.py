@@ -49,7 +49,7 @@ class StartupModal():
         modal = Modal(
             children = modal_body,
             id = self.id,
-            is_open=True,
+            is_open=False,
             size='lg',
             fade=True,
             centered=False
