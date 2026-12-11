@@ -21,7 +21,7 @@ DIFFERENTIAL_FILES = ("meta", "summaries", "adjp", "t_adjp", "log2fc", "t_log2fc
 ENRICHMENT_FILES = ("results", "meta", "summaries")
 
 # column names like "olink.panel" or "adj.P.Val" must not be read as nested paths
-GRID_OPTIONS = {"suppressFieldDotNotation": True}
+GRID_OPTIONS = {"suppressFieldDotNotation": True, "theme": "legacy"}
 
 
 def mean_col(config: adm.ConfigSingleton) -> str | None:
@@ -348,9 +348,9 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                         "Gene Expression for all Conditions"
                     ],
                     id="deg_by_covariates_button",
-                    outline=False,
-                    style={'width': '100%', 'backgroundColor': '#3E6ACE'},
-                    className="dbc"
+                    outline=True,
+                    color="primary",
+                    style={'width': '100%'}
                 )
 
                 # include stores and components into optional_components dict
