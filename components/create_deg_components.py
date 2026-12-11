@@ -452,10 +452,10 @@ def create_enrichment_score_slider(id="slider_es", label="Log2FC", value=0.2):
         id=id,
         label=label,
         min=0,
-        max=2,
+        max=10,
         step=0.05,
         value=value,
-        marks={x: str(x) for x in (0, 0.5, 1, 1.5, 2)},
+        marks={x: str(x) for x in range(0, 11, 1)},
     )
 
 def create_covariate_dropdowns(meta_df, covariates: list, default_features: dict = None):
