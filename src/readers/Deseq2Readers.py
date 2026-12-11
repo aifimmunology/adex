@@ -1,6 +1,5 @@
-from io import BytesIO
 from abc import ABC, abstractmethod
-from base64 import b64encode, b64decode
+from base64 import b64encode
 from typing import Literal
 from math import log10
 
@@ -136,9 +135,12 @@ class Deseq2ReaderParquet(Deseq2Reader):
                 pl.scan_parquet(files["log2fc"]).select([self.gene_col, barcode]).rename({barcode: self.lfc_col})
             ], how='align')
 
-            # assume pval needs negative log10 normalization
+            # assume pval needs negative log10 normalization; p == 0 would be inf, so plot it at 300
             df = df.with_columns(
-                (-1 * pl.Expr.log10(pl.col(self.p_col) )).alias(self.nlp_col)
+                pl.when(pl.col(self.p_col).eq(0))
+                .then(pl.lit(300.0))
+                .otherwise(-1 * pl.Expr.log10(pl.col(self.p_col)))
+                .alias(self.nlp_col)
             )
 
             # Remove null values. They appear often when gene analysis was censored.
@@ -155,7 +157,7 @@ class Deseq2ReaderParquet(Deseq2Reader):
 
             # label genes as up or down regulated
             df = df.with_columns(
-                pl.when(pl.col(self.nlp_col).gt(-1*log10(p_cutoff)))
+                pl.when(pl.col(self.nlp_col).gt(p_cutoff))
                 .then(
                     pl.when(pl.col(self.lfc_col).le(-1 * es_cutoff))
                         .then(pl.lit("down-regulated"))

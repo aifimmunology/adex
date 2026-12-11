@@ -33,6 +33,8 @@ class VolcanoPlot:
         template:       str,
         custom_data:    list,
         color_map:      dict[str, str] | None = None,
+        es_cutoff:      float | None = None,
+        p_cutoff:       float | None = None,
         **kwargs
     ) -> Figure:
 
@@ -50,6 +52,14 @@ class VolcanoPlot:
         # add vertical and horizontal lines along axes for styling
         fig.add_vline(x=0, line_width=1, opacity=0.50)
         fig.add_hline(y=0, line_width=1, opacity=0.50)
+
+        # dashed effect size (x) and -log10(p) (y) cutoff lines
+        cutoff_line = dict(line_dash="dash", line_color='rgba(148, 148, 148, 0.58)')
+        if es_cutoff is not None:
+            fig.add_vline(x=es_cutoff, **cutoff_line)
+            fig.add_vline(x=-1*es_cutoff, **cutoff_line)
+        if p_cutoff is not None:
+            fig.add_hline(y=p_cutoff, **cutoff_line)
 
         # set x and y axes ranges
         fig.update_xaxes(

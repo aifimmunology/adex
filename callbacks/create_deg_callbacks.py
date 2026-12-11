@@ -262,7 +262,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
             """
             Slider is in -log10(p); expected output is the p-value cutoff as a float
             """
-            return 10 ** -value
+            return value
 
         # log2fc slider --> log2fc-cutoff-store
         @callback(
@@ -302,6 +302,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
             State('pathway-selection-store', 'data'),
             State('gene-selection-store', 'data'),
             State('pathway-gene-store', 'data'),
+            State('es-cutoff-store', 'data'),
+            State('p-cutoff-store', 'data'),
             prevent_initial_call=True
         )
         def plot_volcano_deg(
@@ -311,7 +313,9 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
             light,
             pathway_selection_store,
             gene,
-            pathway_gene_store
+            pathway_gene_store,
+            es_cutoff,
+            p_cutoff
         ):
             """Full (re)build of the base figure."""
 
@@ -327,6 +331,8 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 template="plotly_white" if light else "plotly_dark",
                 custom_data=[volcano_deg_plot.gene_col, volcano_deg_plot.p_col],
                 color_map=color_map,
+                es_cutoff=es_cutoff,
+                p_cutoff=p_cutoff,
             )
 
             # format hover template
@@ -619,15 +625,17 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 Output("ma-df-store", "data"),
                 Input("barcode", "data"),
                 Input("es-cutoff-store", "data"),
+                Input("p-cutoff-store", "data"),
                 prevent_initial_call=True
             )
-            def ma_df(barcode, es_cutoff):
+            def ma_df(barcode, es_cutoff, p_cutoff):
 
                 if barcode is None:
                     return no_update
 
                 log2fc = pl.scan_parquet(output_files(config)["differential"]["log2fc"])
                 means = pl.scan_parquet(output_files(config)["differential"]["means"])
+                adjp = pl.scan_parquet(output_files(config)["differential"]["adjp"])
                 foreground = barcode.split(delimiter)[0]
                 background = barcode.split(delimiter)[1]
 
@@ -635,6 +643,7 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                 df = pl.concat([
                     means.select([ma_plot.gene_col, barcode]).rename({barcode: ma_plot.mean_col}),
                     log2fc.select([ma_plot.gene_col, barcode]).rename({barcode: ma_plot.lfc_col}),
+                    adjp.select([ma_plot.gene_col, barcode]).rename({barcode: ma_plot.p_col}),
                 ], how='align').drop_nulls()
 
                 # filter away highly-expressing genes
@@ -646,18 +655,22 @@ def create_deg_callbacks(config: adm.ConfigSingleton, components: dict, delimite
                     pl.lit(background).alias("Background"),
                 )
 
-                # cast float64 to float32
-                df = df.cast({pl.Float64: pl.Float32})
-
-                # insert significance cutoffs
+                # insert significance cutoffs; p_cutoff is on the -log10 scale
                 df = df.with_columns(
-                    pl.when(pl.col(ma_plot.lfc_col).lt(-1 * es_cutoff))
-                        .then(pl.lit("down-regulated"))
-                    .when(pl.col(ma_plot.lfc_col).gt(es_cutoff))
-                        .then(pl.lit("up-regulated"))
+                    pl.when((-1 * pl.col(ma_plot.p_col).log10()).gt(p_cutoff))
+                    .then(
+                        pl.when(pl.col(ma_plot.lfc_col).le(-1 * es_cutoff))
+                            .then(pl.lit("down-regulated"))
+                        .when(pl.col(ma_plot.lfc_col).ge(es_cutoff))
+                            .then(pl.lit("up-regulated"))
+                        .otherwise(pl.lit("not significant"))
+                    )
                     .otherwise(pl.lit("not significant"))
                     .alias("Category")
                 )
+
+                # cast float64 to float32
+                df = df.cast({pl.Float64: pl.Float32})
 
                 # serialize data to pass onto next callback
                 serialized_df = serialize_lazyframe(df)

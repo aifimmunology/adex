@@ -179,6 +179,7 @@ def create_deg_components(config: adm.ConfigSingleton, delimiter: str) -> dict:
                     section_title="MA Plot",
                     mean_col=mean_col(config),
                     lfc_col=deseq2_columns.lfc_col,
+                    p_col=deseq2_columns.padj_col,
                     gene_col=deseq2_columns.gene_col,
                 )
 

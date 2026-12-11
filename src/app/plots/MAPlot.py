@@ -12,12 +12,14 @@ class MAPlot:
         section_title:  str,
         mean_col:       str,
         lfc_col:        str,
+        p_col:          str,
         gene_col:       str = "Gene"
     ):
         self.id = id
         self.section_title = section_title
         self.mean_col = mean_col
         self.lfc_col = lfc_col
+        self.p_col = p_col
         self.gene_col = gene_col
 
         self.fig = {}
