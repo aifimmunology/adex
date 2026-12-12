@@ -7,8 +7,8 @@ import hisepy as hp
 from version import VERSION
 
 # define constants
-APPLICATION_DIRS = ["assets", "callbacks", "components", "config", "libs", "results", "src", "ui"]
-APPLICATION_FILES = ["app.py", "pixi.lock", "pixi.toml", "README.md"]
+APPLICATION_DIRS = [".adex", "assets", "callbacks", "components", "config", "src", "ui"]
+APPLICATION_FILES = ["app.py", "pixi.lock", "pixi.toml", "preprocess.py", "pyproject.toml", "template.json", "README.md", "uv.lock"]
 PNG_IMAGE = "assets/images/screenshot.png"
 
 PROJECT_DIRECTORY = os.getcwd().split("/")[-1]
