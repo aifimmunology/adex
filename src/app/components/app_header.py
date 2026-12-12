@@ -231,7 +231,7 @@ class AppHeader:
                                             className="p-1 d-flex align-items-center",
                                             children=[
                                                 html.Img(
-                                                    src="/assets/images/AI_lens_white.svg",
+                                                    src="assets/images/AI_lens_white.svg",
                                                     height=36,
                                                     className="me-1",
                                                 ),
