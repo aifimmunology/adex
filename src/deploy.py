@@ -4,8 +4,6 @@ import json
 
 import hisepy as hp
 
-from version import VERSION
-
 # define constants
 APPLICATION_DIRS = [".adex", "assets", "callbacks", "components", "config", "src", "ui"]
 APPLICATION_FILES = ["app.py", "pixi.lock", "pixi.toml", "preprocess.py", "pyproject.toml", "template.json", "README.md", "uv.lock"]
@@ -56,7 +54,8 @@ def main():
     hise_config = load_config(args.hise)
 
     app_title = config.get('app').get('app_title')
-    deploy_title = f"{app_title} [{VERSION}]"
+    version = hise_config.get('version')
+    deploy_title = f"{app_title} [{version}]"
     uuid = hise_config.get('uuid')
     study_space_id = hise_config.get('study_space_id')
     app_description = hise_config.get('app_description')
@@ -96,15 +95,12 @@ def main():
     print(f"Deployment result: {result}")
     
     # bump version and overwrite current value --------------------------------
-    major, minor, _patch = map(int, VERSION.split("."))
-    new_version = f"{major}.{minor + 1}.0"
+    major, minor, _patch = map(int, version.split("."))
+    hise_config['version'] = f"{major}.{minor + 1}.0"
 
-    version_path = os.path.join(os.path.dirname(__file__), "version.py")
-    with open(version_path, "r") as f:
-        lines = f.readlines()
-    lines = [f'VERSION="{new_version}"\n' if line.startswith("VERSION=") else line for line in lines]
-    with open(version_path, "w") as f:
-        f.writelines(lines)
+    with open(args.hise, "w") as f:
+        json.dump(hise_config, f, indent=4)
+        f.write("\n")
 
 if __name__ == '__main__':
     main()
