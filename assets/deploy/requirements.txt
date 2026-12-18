@@ -1,4 +1,4 @@
-anyio==4.12.1
+anyio==4.14.2
 attrs==25.4.0
 biothings-client==0.4.1
 blinker==1.9.0
