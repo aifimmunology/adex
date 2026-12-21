@@ -1,6 +1,6 @@
 # ADEX: Allen Differential EXplorer
 
-![](docs/_static/myeloma-bone-deseq2.png)
+![](https://raw.githubusercontent.com/aifimmunology/adex/development/docs/_static/myeloma-bone-deseq2.png)
 
 [![PyPI version](https://img.shields.io/pypi/v/ADEX)](https://pypi.org/project/ADEX/)
 [![Monthly downloads](https://img.shields.io/pypi/dm/ADEX)](https://pypistats.org/packages/adex)
@@ -149,7 +149,7 @@ Open [http://localhost:8050](http://localhost:8050) in your web browser. Keep th
 
 ## Example screenshot
 
-![IL6 Screenshot](assets/images/screenshot.png)
+![IL6 Screenshot](https://raw.githubusercontent.com/aifimmunology/adex/development/assets/images/screenshot.png)
 
 ---
 
